@@ -81,11 +81,12 @@ Current operational limits:
 
 ## Remaining implementation and release gates
 
-This migration is the database/security foundation, not the complete client-delivery launch. Before enabling client accounts:
-1. Add authenticated internal workspace and client portal screens.
-2. Add server-side project creation, membership invitation, file-upload validation, signed-download, and billing-link management flows.
-3. Add generated Supabase types from the applied database schema.
-4. Test with two separate client organizations and one contractor; verify cross-client isolation, assignment boundaries, internal-note secrecy, no self-elevation, and storage denial for unauthorized users.
-5. Apply the migration to the correct Supabase project and verify it in a staging environment before production.
+The database migration and interfaces are not yet a production release. Before enabling client accounts:
+1. Complete invitation email / first-time client provisioning.
+2. Harden file upload and signed-download flows and validate stored object metadata server-side.
+3. Add payment-provider integration and payment reconciliation if required.
+4. Generate Supabase types from the applied database schema.
+5. Apply the migration in staging and test two separate client organizations, a billing-only user, a contractor, version approvals, and all negative-access cases.
+6. Review and approve the updated privacy notice and retention process before production.
 
 Do not invite real clients or upload real client documents until those release gates pass.
