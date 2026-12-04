@@ -5,7 +5,7 @@ import { SITE } from "@/lib/site";
 
 const TITLE = "Privacy information — CH Business Services";
 const DESCRIPTION =
-  "How CH Business Services handles information submitted through the inquiry form and Business Backup Check, along with booking and site analytics.";
+  "How CH Business Services handles information submitted through the inquiry form and Business Backup Check, along with project delivery, client portal, booking, and site analytics.";
 
 export const Route = createFileRoute("/privacy/")({
   head: () => ({
@@ -107,6 +107,32 @@ function Privacy() {
               <strong className="font-medium">Retention:</strong> Inquiries are currently kept
               until you ask us to delete them or {SITE.name} removes them; there is no automatic
               deletion. You may ask us to delete your inquiry at any time by emailing {SITE.email}.
+            </p>
+          </Section>
+
+          <Section title="Client projects and portal">
+            <p>
+              If you become a CH client, we may create a private project workspace using the account
+              you use to sign in. Depending on your role and the work agreed, this can include your
+              business and project name, project objective, agreed scope and exclusions, milestones,
+              assigned actions, requested information and your responses, project documents and
+              document versions, review decisions and comments, handover information, and billing
+              links.
+            </p>
+            <p>
+              Project information is stored in a hosted database and private file storage provided
+              through the connected Supabase service. Access is role-based and limited by client
+              organization and project assignment. CH internal notes and internal-preparation
+              documents are not displayed in the client portal. Billing-only accounts are restricted
+              to payment links. Payment links may take you to a separate payment provider, which
+              handles payment details under its own terms.
+            </p>
+            <p>
+              Project records and uploaded files are retained while needed to deliver and administer
+              the engagement, and until CH applies its retention and deletion process. The current
+              delivery system does not yet provide automatic project-file deletion. You may contact
+              CH to request access, correction, or deletion, subject to applicable recordkeeping
+              obligations and any contractual requirements.
             </p>
           </Section>
 
