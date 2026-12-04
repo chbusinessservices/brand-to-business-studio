@@ -10,11 +10,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+async function deliveryHome(userId: string): Promise<"/workspace" | "/portal"> {
+  const client = supabase as any;
+  const [{ data: memberships }, { data: admin }] = await Promise.all([
+    client.from("organization_memberships").select("role").eq("user_id", userId),
+    client.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle(),
+  ]);
+  if (admin || memberships?.some((m: { role: string }) => ["owner", "team_member", "contractor"].includes(m.role))) return "/workspace";
+  return "/portal";
+}
+
 export const Route = createFileRoute("/auth/")({
   ssr: false,
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
-    if (data.user) throw redirect({ to: "/dashboard" });
+    if (data.user) throw redirect({ to: await deliveryHome(data.user.id) });
   },
   head: () => ({
     meta: [
@@ -77,15 +87,15 @@ function AuthPage() {
       const { error } = await supabase.auth.signInWithPassword(parsed.data);
       setBusy(false);
       if (error) return setError(error.message === "Invalid login credentials" ? "Email or password is incorrect." : error.message);
-      navigate({ to: "/dashboard", replace: true });
+      navigate({ to: await deliveryHome((await supabase.auth.getUser()).data.user!.id), replace: true });
     } else {
       const { data, error } = await supabase.auth.signUp({
         ...parsed.data,
-        options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+        options: { emailRedirectTo: `${window.location.origin}/auth` },
       });
       setBusy(false);
       if (error) return setError(error.message);
-      if (data.session) navigate({ to: "/dashboard", replace: true });
+      if (data.session) navigate({ to: await deliveryHome(data.session.user.id), replace: true });
       else setNotice("Check your inbox and confirm your email to finish creating your account.");
     }
   }
@@ -110,7 +120,7 @@ function AuthPage() {
       <p className="mt-3 text-muted-foreground">
         {mode === "forgot"
           ? "Enter your email and we'll send a link to set a new password."
-          : "The inquiry dashboard is available only to authorized CH accounts."}
+          : "Sign in to access your CH workspace or your client project portal."}
       </p>
 
       {notice ? (
