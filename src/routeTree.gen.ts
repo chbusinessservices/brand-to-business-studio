@@ -182,6 +182,8 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/workspace': typeof AuthenticatedWorkspaceRoute
+  '/portal': typeof AuthenticatedPortalRoute
   '/examples/sample-client-handoff': typeof ExamplesSampleClientHandoffRoute
   '/services/cleaning-business-setup': typeof ServicesCleaningBusinessSetupRoute
   '/services/client-journey-systems': typeof ServicesClientJourneySystemsRoute
@@ -253,6 +255,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terms'
     | '/dashboard'
+    | '/workspace'
+    | '/portal'
     | '/examples/sample-client-handoff'
     | '/services/cleaning-business-setup'
     | '/services/client-journey-systems'
@@ -393,6 +397,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/workspace': {
+      id: '/_authenticated/workspace'
+      path: '/workspace'
+      fullPath: '/workspace'
+      preLoaderRoute: typeof AuthenticatedWorkspaceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/portal': {
+      id: '/_authenticated/portal'
+      path: '/portal'
+      fullPath: '/portal'
+      preLoaderRoute: typeof AuthenticatedPortalRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/workspace': {
       id: '/_authenticated/workspace'
