@@ -230,6 +230,18 @@ function InquiriesView() {
         </Button>
       </div>
 
+      <section className="mt-6 border bg-background p-5 md:p-6" aria-label="Recommended lead follow-up workflow">
+        <p className="eyebrow text-muted-foreground">Sales workflow · internal guidance</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div><p className="font-medium">New</p><p className="mt-1 text-sm text-muted-foreground">Review the inquiry, source, and requested service. Make the first response.</p></div>
+          <div><p className="font-medium">Contacted</p><p className="mt-1 text-sm text-muted-foreground">Record the conversation, qualify the need, and set a specific next action.</p></div>
+          <div><p className="font-medium">Scheduled</p><p className="mt-1 text-sm text-muted-foreground">Prepare for the clarity call and review any Business Backup Check answers.</p></div>
+          <div><p className="font-medium">Completed</p><p className="mt-1 text-sm text-muted-foreground">Record the outcome, proposal decision, and any agreed handoff in internal notes.</p></div>
+          <div><p className="font-medium">Archived</p><p className="mt-1 text-sm text-muted-foreground">Close inactive or unsuitable inquiries and preserve the reason in the notes.</p></div>
+        </div>
+        <p className="mt-4 border-t pt-4 text-xs leading-relaxed text-muted-foreground">Use “Assigned owner” for accountability, “Next action” for the next concrete task or follow-up date, and “Internal notes” for qualification, objections, proposal status, and decisions. These are operational labels, not a promise that a sale has closed.</p>
+      </section>
+
       <div className="mt-8 -mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
         <div role="tablist" aria-label="Filter by status" className="flex min-w-max border-b">
           {tabs.map((t) => (
