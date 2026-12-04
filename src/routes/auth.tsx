@@ -107,7 +107,7 @@ function AuthPage() {
     });
     if (result.error) return setError(result.error.message ?? "Sign-in failed. Please try again.");
     if (result.redirected) return;
-    navigate({ to: "/dashboard", replace: true });
+    navigate({ to: await deliveryHome((await supabase.auth.getUser()).data.user!.id), replace: true });
   }
 
   const title =
