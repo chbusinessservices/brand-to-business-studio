@@ -42,9 +42,27 @@ export const CATALOG_PACKAGES: CatalogPackage[] = [
 ];
 
 export const MONTHLY_PLANS = [
-  { name: "CH Essential", startingPrice: "$499/month", note: "Ongoing support plan; exact deliverables and monthly capacity are set in the written proposal." },
-  { name: "CH Growth", startingPrice: "$999/month", note: "Expanded ongoing support plan; exact deliverables and monthly capacity are set in the written proposal." },
-  { name: "CH Business Partner", startingPrice: "$1,999/month", note: "Strategic ongoing partnership; exact deliverables and monthly capacity are set in the written proposal." },
+  {
+    name: "CH Essential",
+    startingPrice: "$499/month",
+    capacity: "Up to 4 hours/month",
+    includes: ["One 30-minute monthly strategy meeting", "One agreed website or digital-presence update (up to 2 hours)", "Monthly business-presence review", "Up to 2 additional hours of agreed support", "Monthly activity summary"],
+    excludes: ["New websites", "Full campaigns", "Complex development", "Third-party fees"],
+  },
+  {
+    name: "CH Growth",
+    startingPrice: "$999/month",
+    capacity: "Up to 8 hours/month",
+    includes: ["Two 45-minute strategy meetings", "One monthly acquisition or operations initiative", "CRM and lead-pipeline review", "Up to two website or content updates", "Monthly performance report", "Priority email support"],
+    excludes: ["Paid advertising budgets", "Complete redesigns", "Unlimited content", "Complex integrations"],
+  },
+  {
+    name: "CH Business Partner",
+    startingPrice: "$1,999/month",
+    capacity: "Up to 16 hours/month",
+    includes: ["Two 60-minute strategic meetings", "Monthly business-development plan", "One agreed implementation or improvement initiative", "CRM and workflow oversight", "Partnership and growth research", "Monthly management report", "Priority communication and project coordination"],
+    excludes: ["Full-time personnel", "Unlimited work", "Advertising budgets", "Specialist fees"],
+  },
 ] as const;
 
 export const PAYMENT_TERMS = [
