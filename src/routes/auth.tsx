@@ -28,9 +28,9 @@ export const Route = createFileRoute("/auth/")({
   },
   head: () => ({
     meta: [
-      { title: "Owner sign-in — CH Business Services" },
-      { name: "description", content: "Sign in to the CH Business Services owner workspace." },
-      { property: "og:title", content: "Owner sign-in — CH Business Services" },
+      { title: "Sign in — CH Business Services" },
+      { name: "description", content: "Sign in to your CH Business Services workspace or client portal." },
+      { property: "og:title", content: "Sign in — CH Business Services" },
       { property: "og:description", content: "Sign in to the CH Business Services owner workspace." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
