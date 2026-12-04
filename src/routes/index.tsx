@@ -25,7 +25,7 @@ import {
 
 const TITLE = "CH Business Services — We build the business behind the brand.";
 const DESCRIPTION =
-  "We help founders connect a clear brand promise with the structure to deliver it—from positioning and websites to organized onboarding, clear responsibilities, and repeatable workflows.";
+  "CH Business Services helps entrepreneurs and established businesses with business strategy, digital implementation, customer connections, and the operating structure behind sustainable growth.";
 
 /** 
  * HOME-01 HEADER
@@ -111,8 +111,8 @@ const PROVIDER_CLARITY = {
  * Local focus + staged expansion
  */
 const AUDIENCE_CLAIM = {
-  primary: "Owner-led residential cleaning businesses in Hudson County, New Jersey",
-  note: "Other service businesses welcome to inquire if our scope fits.",
+  primary: "Entrepreneurs, service-based founders, and established businesses across New Jersey and New York",
+  note: "CH supports businesses through strategy, digital implementation, customer acquisition systems, and business development.",
 };
 
 /** 
