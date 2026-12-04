@@ -5,7 +5,7 @@ import { SITE } from "@/lib/site";
 
 const TITLE = "Privacy information — CH Business Services";
 const DESCRIPTION =
-  "How CH Business Services handles the information you share through the website inquiry form, booking link, and site analytics.";
+  "How CH Business Services handles information submitted through the inquiry form and Business Backup Check, along with booking and site analytics.";
 
 export const Route = createFileRoute("/privacy/")({
   head: () => ({
