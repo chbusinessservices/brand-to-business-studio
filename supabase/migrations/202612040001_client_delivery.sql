@@ -582,6 +582,7 @@ CREATE POLICY org_owner_update ON public.organizations
 CREATE POLICY membership_read_self_or_owner ON public.organization_memberships
   FOR SELECT TO authenticated USING (
     user_id = auth.uid() OR public.can_manage_org(organization_id)
+    OR public.current_org_role(organization_id) = 'client_admin'
   );
 -- No direct membership writes: use create_client_organization/add_organization_member.
 
@@ -655,7 +656,10 @@ CREATE POLICY file_version_insert ON public.project_file_versions
     uploaded_by = auth.uid()
     AND EXISTS (
       SELECT 1 FROM public.project_files f
-      WHERE f.id = project_file_id AND public.can_manage_project(f.project_id)
+      JOIN public.projects p ON p.id = f.project_id
+      WHERE f.id = project_file_id
+        AND public.can_access_project(f.project_id)
+        AND public.current_org_role(p.organization_id) IN ('owner', 'team_member', 'contractor')
     )
   );
 
