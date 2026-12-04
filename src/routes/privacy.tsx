@@ -81,6 +81,22 @@ function Privacy() {
             </p>
           </Section>
 
+          <Section title="Business Backup Check">
+            <p>
+              If you choose to submit the Business Backup Check, we collect the contact details you
+              enter, your business name and optional website, your ten area-by-area ratings, the
+              resulting score, and your explicit consent to send the assessment to CH. The answers
+              and score are included in the inquiry record so an authorized CH account can review
+              your results and respond to your request.
+            </p>
+            <p>
+              The assessment is optional. You can complete it and view the on-screen result without
+              sending your details to CH. If you submit it, the same inquiry handling, access
+              restrictions, anti-spam controls, and retention approach described on this page apply.
+              Submission does not subscribe you to marketing messages.
+            </p>
+          </Section>
+
           <Section title="Where it is stored and who can see it">
             <p>
               Inquiries are stored in a hosted database provided through Lovable Cloud. Access to
