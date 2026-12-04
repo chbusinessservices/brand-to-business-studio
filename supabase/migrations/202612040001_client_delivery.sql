@@ -603,9 +603,13 @@ CREATE POLICY project_owner_delete ON public.projects
 
 CREATE POLICY assignment_read_project ON public.project_assignments
   FOR SELECT TO authenticated USING (public.can_access_project(project_id));
-CREATE POLICY assignment_manage_project ON public.project_assignments
-  FOR ALL TO authenticated USING (public.can_manage_project(project_id))
-  WITH CHECK (public.can_manage_project(project_id) AND assigned_by = auth.uid());
+CREATE POLICY assignment_insert_project ON public.project_assignments
+  FOR INSERT TO authenticated WITH CHECK (public.can_manage_project(project_id) AND assigned_by = auth.uid());
+CREATE POLICY assignment_update_project ON public.project_assignments
+  FOR UPDATE TO authenticated USING (public.can_manage_project(project_id))
+  WITH CHECK (public.can_manage_project(project_id));
+CREATE POLICY assignment_delete_project ON public.project_assignments
+  FOR DELETE TO authenticated USING (public.can_manage_project(project_id));
 
 -- Milestones and tasks: client roles only see client-review material.
 CREATE POLICY milestone_read_project ON public.project_milestones
@@ -613,34 +617,50 @@ CREATE POLICY milestone_read_project ON public.project_milestones
     public.can_access_project(project_id)
     AND (NOT public.is_project_client(project_id) OR visibility = 'client_review')
   );
-CREATE POLICY milestone_manage_project ON public.project_milestones
-  FOR ALL TO authenticated USING (public.can_manage_project(project_id))
-  WITH CHECK (public.can_manage_project(project_id) AND created_by = auth.uid());
+CREATE POLICY milestone_insert_project ON public.project_milestones
+  FOR INSERT TO authenticated WITH CHECK (public.can_manage_project(project_id) AND created_by = auth.uid());
+CREATE POLICY milestone_update_project ON public.project_milestones
+  FOR UPDATE TO authenticated USING (public.can_manage_project(project_id))
+  WITH CHECK (public.can_manage_project(project_id));
+CREATE POLICY milestone_delete_project ON public.project_milestones
+  FOR DELETE TO authenticated USING (public.can_manage_project(project_id));
 
 CREATE POLICY task_read_project ON public.project_tasks
   FOR SELECT TO authenticated USING (
     public.can_access_project(project_id)
     AND (NOT public.is_project_client(project_id) OR (visibility = 'client_review' AND is_client_action))
   );
-CREATE POLICY task_manage_project ON public.project_tasks
-  FOR ALL TO authenticated USING (public.can_manage_project(project_id))
-  WITH CHECK (public.can_manage_project(project_id) AND created_by = auth.uid());
+CREATE POLICY task_insert_project ON public.project_tasks
+  FOR INSERT TO authenticated WITH CHECK (public.can_manage_project(project_id) AND created_by = auth.uid());
+CREATE POLICY task_update_project ON public.project_tasks
+  FOR UPDATE TO authenticated USING (public.can_manage_project(project_id))
+  WITH CHECK (public.can_manage_project(project_id));
+CREATE POLICY task_delete_project ON public.project_tasks
+  FOR DELETE TO authenticated USING (public.can_manage_project(project_id));
 
 -- Clients can read and respond only through the narrow submit_client_input RPC.
 CREATE POLICY input_request_read ON public.project_input_requests
   FOR SELECT TO authenticated USING (public.can_access_project(project_id));
-CREATE POLICY input_request_manage ON public.project_input_requests
-  FOR ALL TO authenticated USING (public.can_manage_project(project_id))
-  WITH CHECK (public.can_manage_project(project_id) AND requested_by = auth.uid());
+CREATE POLICY input_request_insert ON public.project_input_requests
+  FOR INSERT TO authenticated WITH CHECK (public.can_manage_project(project_id) AND requested_by = auth.uid());
+CREATE POLICY input_request_update ON public.project_input_requests
+  FOR UPDATE TO authenticated USING (public.can_manage_project(project_id))
+  WITH CHECK (public.can_manage_project(project_id));
+CREATE POLICY input_request_delete ON public.project_input_requests
+  FOR DELETE TO authenticated USING (public.can_manage_project(project_id));
 
 CREATE POLICY project_file_read ON public.project_files
   FOR SELECT TO authenticated USING (
     public.can_access_project(project_id)
     AND (NOT public.is_project_client(project_id) OR visibility = 'client_review')
   );
-CREATE POLICY project_file_manage ON public.project_files
-  FOR ALL TO authenticated USING (public.can_manage_project(project_id))
-  WITH CHECK (public.can_manage_project(project_id) AND created_by = auth.uid());
+CREATE POLICY project_file_insert ON public.project_files
+  FOR INSERT TO authenticated WITH CHECK (public.can_manage_project(project_id) AND created_by = auth.uid());
+CREATE POLICY project_file_update ON public.project_files
+  FOR UPDATE TO authenticated USING (public.can_manage_project(project_id))
+  WITH CHECK (public.can_manage_project(project_id));
+CREATE POLICY project_file_delete ON public.project_files
+  FOR DELETE TO authenticated USING (public.can_manage_project(project_id));
 
 CREATE POLICY file_version_read ON public.project_file_versions
   FOR SELECT TO authenticated USING (
@@ -675,9 +695,13 @@ CREATE POLICY review_request_read ON public.project_review_requests
       )
     )
   );
-CREATE POLICY review_request_manage ON public.project_review_requests
-  FOR ALL TO authenticated USING (public.can_manage_project(project_id))
-  WITH CHECK (public.can_manage_project(project_id) AND requested_by = auth.uid());
+CREATE POLICY review_request_insert ON public.project_review_requests
+  FOR INSERT TO authenticated WITH CHECK (public.can_manage_project(project_id) AND requested_by = auth.uid());
+CREATE POLICY review_request_update ON public.project_review_requests
+  FOR UPDATE TO authenticated USING (public.can_manage_project(project_id))
+  WITH CHECK (public.can_manage_project(project_id));
+CREATE POLICY review_request_delete ON public.project_review_requests
+  FOR DELETE TO authenticated USING (public.can_manage_project(project_id));
 
 CREATE POLICY approval_decision_read ON public.project_approval_decisions
   FOR SELECT TO authenticated USING (
@@ -697,9 +721,13 @@ CREATE POLICY billing_link_read ON public.project_billing_links
     public.current_org_role((SELECT organization_id FROM public.projects WHERE id = project_id))
       IN ('owner', 'team_member', 'client_admin', 'client_billing')
   );
-CREATE POLICY billing_link_manage ON public.project_billing_links
-  FOR ALL TO authenticated USING (public.can_manage_project(project_id))
-  WITH CHECK (public.can_manage_project(project_id) AND created_by = auth.uid());
+CREATE POLICY billing_link_insert ON public.project_billing_links
+  FOR INSERT TO authenticated WITH CHECK (public.can_manage_project(project_id) AND created_by = auth.uid());
+CREATE POLICY billing_link_update ON public.project_billing_links
+  FOR UPDATE TO authenticated USING (public.can_manage_project(project_id))
+  WITH CHECK (public.can_manage_project(project_id));
+CREATE POLICY billing_link_delete ON public.project_billing_links
+  FOR DELETE TO authenticated USING (public.can_manage_project(project_id));
 
 -- Internal notes are never visible to client roles.
 CREATE POLICY internal_notes_read ON public.project_internal_notes
@@ -765,6 +793,22 @@ CREATE POLICY ch_delivery_private_insert ON storage.objects
     AND (metadata->>'size')::bigint BETWEEN 1 AND 26214400
   );
 
+
+REVOKE ALL ON FUNCTION public.current_org_role(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.is_org_member(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.can_manage_org(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.can_access_project(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.can_manage_project(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.is_project_client(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.can_read_delivery_storage_path(text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.can_upload_delivery_storage_path(text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.create_client_organization(text, text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.add_organization_member(uuid, uuid, public.org_member_role) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.submit_client_input(uuid, text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.complete_client_task(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.record_client_approval(uuid, public.delivery_approval_status, text, boolean) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.get_client_billing_links() FROM PUBLIC, anon;
+
 -- Explicit grants for narrowly-scoped client actions.
 REVOKE INSERT, UPDATE, DELETE ON public.organization_memberships, public.project_approval_decisions,
   public.delivery_audit_events FROM authenticated;
@@ -775,6 +819,7 @@ GRANT EXECUTE ON FUNCTION public.complete_client_task(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.record_client_approval(uuid, public.delivery_approval_status, text, boolean) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_client_billing_links() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.current_org_role(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.can_manage_org(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.is_org_member(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.can_access_project(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.can_manage_project(uuid) TO authenticated;
