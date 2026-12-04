@@ -69,13 +69,15 @@ function ServicesIndexPage() {
         <section className="mt-20 border-y py-10">
           <p className="eyebrow text-muted-foreground">Ongoing partnership</p>
           <h2 className="display mt-3 text-3xl">Monthly plans</h2>
-          <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">Choose a starting level for continued support. The exact monthly deliverables, priorities, and capacity are confirmed in a custom written proposal before enrollment.</p>
+          <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">Choose a defined level of ongoing support. Each plan has a monthly capacity and agreed priorities; unused time does not automatically roll over unless the written proposal says otherwise.</p>
           <ul className="mt-8 grid gap-4 md:grid-cols-3">
             {MONTHLY_PLANS.map((plan) => (
               <li key={plan.name} className="border p-6">
                 <h3 className="text-xl font-medium">{plan.name}</h3>
                 <p className="mt-4 text-2xl font-semibold">{plan.startingPrice}</p>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{plan.note}</p>
+                <p className="mt-1 text-xs font-medium text-muted-foreground">{plan.capacity}</p>
+                <ul className="mt-5 space-y-2 text-sm leading-relaxed">{plan.includes.map((item) => <li key={item}>• {item}</li>)}</ul>
+                <div className="mt-5 border-t pt-4"><p className="text-xs font-semibold tracking-wide text-muted-foreground">NOT INCLUDED</p><ul className="mt-2 space-y-1 text-xs leading-relaxed text-muted-foreground">{plan.excludes.map((item) => <li key={item}>• {item}</li>)}</ul></div>
               </li>
             ))}
           </ul>
