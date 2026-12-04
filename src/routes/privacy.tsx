@@ -5,7 +5,7 @@ import { SITE } from "@/lib/site";
 
 const TITLE = "Privacy information — CH Business Services";
 const DESCRIPTION =
-  "How CH Business Services handles the information you share through the website inquiry form, booking link, and site analytics.";
+  "How CH Business Services handles information submitted through the inquiry form and Business Backup Check, along with booking and site analytics.";
 
 export const Route = createFileRoute("/privacy/")({
   head: () => ({
@@ -78,6 +78,22 @@ function Privacy() {
               We use this information only to respond to your inquiry and to manage our
               conversation with you. We do not sign you up for newsletters or marketing emails. If
               that ever changes, we will ask for your separate consent first.
+            </p>
+          </Section>
+
+          <Section title="Business Backup Check">
+            <p>
+              If you choose to submit the Business Backup Check, we collect the contact details you
+              enter, your business name and optional website, your ten area-by-area ratings, the
+              resulting score, and your explicit consent to send the assessment to CH. The answers
+              and score are included in the inquiry record so an authorized CH account can review
+              your results and respond to your request.
+            </p>
+            <p>
+              The assessment is optional. You can complete it and view the on-screen result without
+              sending your details to CH. If you submit it, the same inquiry handling, access
+              restrictions, anti-spam controls, and retention approach described on this page apply.
+              Submission does not subscribe you to marketing messages.
             </p>
           </Section>
 

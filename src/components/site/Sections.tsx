@@ -318,6 +318,24 @@ export function About() {
           </h2>
           <p className="mt-8 text-lg leading-relaxed md:text-xl">{ABOUT.intro}</p>
           <p className="mt-5 leading-relaxed text-muted-foreground">{ABOUT.approach}</p>
+          <div className="mt-10 grid gap-4 sm:grid-cols-3">
+            <div className="border p-4">
+              <p className="eyebrow text-muted-foreground">01 · BUILD</p>
+              <p className="mt-2 font-medium">Establish the foundation</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Strategy, positioning, brand assets, websites, and business documentation.</p>
+            </div>
+            <div className="border p-4">
+              <p className="eyebrow text-muted-foreground">02 · CONNECT</p>
+              <p className="mt-2 font-medium">Reach and convert customers</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Visibility, lead capture, CRM, follow-up, and customer acquisition systems.</p>
+            </div>
+            <div className="border p-4">
+              <p className="eyebrow text-muted-foreground">03 · GROW</p>
+              <p className="mt-2 font-medium">Develop the business</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Operations, growth roadmaps, market research, and business development support.</p>
+            </div>
+          </div>
+          <p className="mt-8 text-sm leading-relaxed text-muted-foreground">Initial market focus: New Jersey and New York, with nationwide and selective international engagements considered where the project is a fit.</p>
           {ABOUT.founderBio.map((para) => (
             <p key={para.slice(0, 24)} className="mt-5 leading-relaxed text-muted-foreground">
               {para}
