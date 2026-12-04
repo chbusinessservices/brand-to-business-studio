@@ -16,6 +16,9 @@ const submissionSchema = z.object({
   consent: z.literal(true),
   company: z.string().max(200).optional().default(""),
   elapsedMs: z.number().int().min(3000).max(86400000),
+}).refine((data) => data.answers.reduce((sum, answer) => sum + answer.score, 0) === data.score, {
+  message: "Assessment score must match the submitted answers.",
+  path: ["score"],
 });
 
 async function hash(value: string) {
