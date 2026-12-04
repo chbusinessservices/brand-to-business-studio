@@ -36,6 +36,10 @@ Create two separate organizations and at least one project in each. Assign the c
 | Contractor uploads to an unassigned project | Denied |
 | Upload uses a path for another project/file/version | Denied |
 | Upload exceeds 25 MB or uses a MIME type outside the allowlist | Denied |
+| File-version finalization runs before the object is uploaded | Rejected |
+| File-version finalization receives a MIME type or size mismatch | Rejected |
+| Assigned contractor finalizes the next version on an assigned project | Allowed |
+| Contractor finalizes a version on an unassigned project | Rejected |
 | Client requests signed URL for internal file or unregistered object path | Denied |
 | New file version is uploaded while old review is pending | Old review becomes superseded |
 | Client attempts to approve an old version after a new version exists | Rejected |
