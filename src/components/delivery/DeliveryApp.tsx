@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { Activity, ArrowUpRight, CheckCircle2, Circle, ClipboardList, FileCheck2, FileText, FolderKanban, Loader2, Plus, Send, ShieldCheck, UploadCloud, Users, Wallet } from "lucide-react";
+import { Activity, ArrowUpRight, CheckCircle2, Circle, ClipboardList, FileCheck2, FileText, FolderKanban, Plus, Send, ShieldCheck, UploadCloud, Users, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
