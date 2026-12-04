@@ -5,7 +5,7 @@ export const SITE = {
   name: "CH Business Services",
   shortName: "CH",
   domain: "chbusinessservices.pro",
-  category: "Brand architecture and business systems studio",
+  category: "Business strategy · Digital implementation · Business development",
   email: "office@chbusinessservices.pro",
   emailHref: "mailto:office@chbusinessservices.pro",
   phone: "(929) 515-5434",
@@ -16,7 +16,7 @@ export const SITE = {
   bookingUrl: "https://zbooking.us/cjlJ1" as string | null,
   headline: "We build the business behind the brand.",
   supporting:
-    "We help founders connect a clear brand promise with the structure to deliver it—from positioning and websites to organized onboarding, clear responsibilities, and repeatable workflows.",
+    "We help entrepreneurs and established businesses clarify their direction, strengthen their digital presence, connect with customers, and build the systems that support sustainable growth.",
 } as const;
 
 export const NAV_LINKS = [
@@ -143,9 +143,9 @@ export const PROFESSIONAL_DISCLAIMER =
  */
 export const ABOUT = {
   intro:
-    "CH Business Services is a brand architecture and business systems studio for service-business founders. The work sits where a brand's promise meets the day-to-day structure needed to keep it—so what clients are told and what clients experience stay connected.",
+    "CH Business Services is a hybrid business strategy, digital implementation, and business development company. We help entrepreneurs and established businesses turn ideas and brand promises into clear positioning, professional digital experiences, stronger customer connections, and organized operations.",
   approach:
-    "Engagements begin with listening and a clear recommendation, not a predetermined package. Practical outcomes come first; framework names come second.",
+    "Our work is organized through BUILD, CONNECT, and GROW. We begin by understanding the business, define a practical scope, and then implement the right combination of strategy, digital assets, systems, and growth support. New Jersey and New York are our initial markets, with broader and selective international engagements considered where the scope is a fit.",
   founderBio: [] as string[],
 };
 
