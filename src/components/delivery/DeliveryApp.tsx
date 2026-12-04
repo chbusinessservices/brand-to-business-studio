@@ -49,6 +49,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   const [memberUserId, setMemberUserId] = useState("");
   const [memberRole, setMemberRole] = useState<Role>("client_admin");
   const [assignmentUserId, setAssignmentUserId] = useState("");
+  const [activeOrgId, setActiveOrgId] = useState("");
 
   const memberships = useQuery({
     queryKey: ["delivery-memberships", user.id],
@@ -58,9 +59,17 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       return (data ?? []) as { organization_id: string; role: Role }[];
     },
   });
+  const adminAccess = useQuery({
+    queryKey: ["delivery-platform-admin", user.id],
+    queryFn: async () => {
+      const { data, error } = await db.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
+      if (error) throw error;
+      return Boolean(data);
+    },
+  });
   const role = memberships.data?.some((m) => m.role === "owner" || m.role === "team_member" || m.role === "contractor")
     ? memberships.data.find((m) => m.role === "owner" || m.role === "team_member" || m.role === "contractor")!.role
-    : memberships.data?.[0]?.role;
+    : memberships.data?.[0]?.role ?? (adminAccess.data ? "owner" : undefined);
   const isInternal = role === "owner" || role === "team_member" || role === "contractor";
   const canManage = role === "owner" || role === "team_member";
   const orgIds = useMemo(() => (memberships.data ?? []).map((m) => m.organization_id), [memberships.data]);
@@ -92,7 +101,9 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       return (data ?? []) as Project[];
     },
   });
-  const selected = projects.data?.find((p) => p.id === activeProject) ?? projects.data?.[0] ?? null;
+  const selectedOrg = activeOrgId || organizations.data?.[0]?.id || orgIds[0] || "";
+  const visibleProjects = (projects.data ?? []).filter((p) => !selectedOrg || p.organization_id === selectedOrg);
+  const selected = visibleProjects.find((p) => p.id === activeProject) ?? visibleProjects[0] ?? null;
   const projectId = selected?.id ?? "";
 
   const detail = useQuery({
@@ -140,9 +151,8 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       .then(() => { setProjectName(""); setObjective(""); setScope(""); setExclusions(""); setShowNewProject(false); toast.success("Project created."); })
       .catch(() => undefined);
   };
-  const selectedOrg = organizations.data?.[0]?.id ?? orgIds[0];
 
-  if (memberships.isPending) return <div className="space-y-3"><Skeleton className="h-10 w-64" /><Skeleton className="h-48 w-full" /></div>;
+  if (memberships.isPending || adminAccess.isPending) return <div className="space-y-3"><Skeleton className="h-10 w-64" /><Skeleton className="h-48 w-full" /></div>;
   if (memberships.isError) return <div role="alert" className="border bg-background p-6 text-sm">We couldn't load your delivery access. Refresh or contact CH.</div>;
   if (!role) return <div className="mx-auto max-w-xl border bg-background p-8"><ShieldCheck className="h-7 w-7" /><h1 className="display mt-5 text-3xl">Your delivery access is not set up yet.</h1><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Your account is signed in, but it is not yet a member of a CH client organization. Ask CH to add your account to the appropriate workspace.</p></div>;
   if (mode === "internal" && !isInternal) return <div className="border bg-background p-8"><h1 className="display text-3xl">Client portal</h1><p className="mt-3 text-sm text-muted-foreground">This account has client access, not internal workspace access.</p><a className="mt-4 inline-block underline" href="/portal">Open your client portal</a></div>;
@@ -175,8 +185,9 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
         <aside className="space-y-3">
           {mode === "internal" && <div className="border bg-background p-4"><p className="eyebrow text-muted-foreground">Client organizations</p>{organizations.data?.length ? organizations.data.map((org) => <p key={org.id} className="mt-2 text-sm font-medium">{org.name}</p>) : <p className="mt-3 text-sm text-muted-foreground">Create your first client organization.</p>}</div>}
           <div className="border bg-background p-4">
+            {isInternal && organizations.data && organizations.data.length > 1 && <div className="mb-4 space-y-1"><Label>Selected client</Label><Select value={selectedOrg} onValueChange={(value) => { setActiveOrgId(value); setActiveProject(""); }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{organizations.data.map((org) => <SelectItem key={org.id} value={org.id}>{org.name}</SelectItem>)}</SelectContent></Select></div>}
             <div className="flex items-center justify-between"><p className="eyebrow text-muted-foreground">Projects</p><Badge variant="secondary">{projects.data?.length ?? 0}</Badge></div>
-            {projects.isPending ? <Skeleton className="mt-4 h-20 w-full" /> : projects.data?.length ? <div className="mt-3 space-y-1">{projects.data.map((project) => <button key={project.id} onClick={() => setActiveProject(project.id)} className={"w-full border-l-2 px-3 py-3 text-left transition-colors " + ((selected?.id === project.id) ? "border-foreground bg-muted" : "border-transparent hover:bg-muted/60")}><span className="block text-sm font-medium">{project.name}</span><span className="mt-1 block text-xs text-muted-foreground">{statusLabel[project.status] ?? project.status}</span></button>)}</div> : <p className="mt-3 text-sm text-muted-foreground">No projects have been shared with this account yet.</p>}
+            {projects.isPending ? <Skeleton className="mt-4 h-20 w-full" /> : visibleProjects.length ? <div className="mt-3 space-y-1">{visibleProjects.map((project) => <button key={project.id} onClick={() => setActiveProject(project.id)} className={"w-full border-l-2 px-3 py-3 text-left transition-colors " + ((selected?.id === project.id) ? "border-foreground bg-muted" : "border-transparent hover:bg-muted/60")}><span className="block text-sm font-medium">{project.name}</span><span className="mt-1 block text-xs text-muted-foreground">{statusLabel[project.status] ?? project.status}</span></button>)}</div> : <p className="mt-3 text-sm text-muted-foreground">No projects have been shared with this account yet.</p>}
           </div>
         </aside>
 
