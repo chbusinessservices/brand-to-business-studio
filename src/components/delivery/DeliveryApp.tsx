@@ -49,15 +49,6 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   const [memberUserId, setMemberUserId] = useState("");
   const [memberRole, setMemberRole] = useState<Role>("client_admin");
   const [assignmentUserId, setAssignmentUserId] = useState("");
-  const billingOnly = useQuery({
-    queryKey: ["delivery-billing-only", user.id],
-    enabled: role === "client_billing",
-    queryFn: async () => {
-      const { data, error } = await db.rpc("get_client_billing_links");
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
 
   const memberships = useQuery({
     queryKey: ["delivery-memberships", user.id],
@@ -73,6 +64,15 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   const isInternal = role === "owner" || role === "team_member" || role === "contractor";
   const canManage = role === "owner" || role === "team_member";
   const orgIds = useMemo(() => (memberships.data ?? []).map((m) => m.organization_id), [memberships.data]);
+  const billingOnly = useQuery({
+    queryKey: ["delivery-billing-only", user.id],
+    enabled: role === "client_billing",
+    queryFn: async () => {
+      const { data, error } = await db.rpc("get_client_billing_links");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 
   const organizations = useQuery({
     queryKey: ["delivery-organizations", orgIds],
