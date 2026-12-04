@@ -69,7 +69,7 @@ function ServicesIndexPage() {
         <section className="mt-20 border-y py-10">
           <p className="eyebrow text-muted-foreground">Ongoing partnership</p>
           <h2 className="display mt-3 text-3xl">Monthly plans</h2>
-          <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">Choose a defined level of ongoing support. Each plan has a monthly capacity and agreed priorities; unused time does not automatically roll over unless the written proposal says otherwise.</p>
+          <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">Choose a defined level of ongoing support. Each plan has a defined monthly capacity and agreed priorities, documented in the written proposal.</p>
           <ul className="mt-8 grid gap-4 md:grid-cols-3">
             {MONTHLY_PLANS.map((plan) => (
               <li key={plan.name} className="border p-6">
