@@ -243,29 +243,20 @@ SECURITY DEFINER
 STABLE
 SET search_path = public, pg_temp
 AS $$
-DECLARE
-  ch_org_id UUID;
 BEGIN
   -- Prevent callers from probing another user's internal-staff status.
   IF uid IS DISTINCT FROM auth.uid() THEN
     RETURN FALSE;
   END IF;
 
-  SELECT id INTO ch_org_id
-  FROM public.organizations
-  WHERE slug = 'ch-business-services'
-    AND is_ch_internal = true
-  LIMIT 1;
-
-  IF NOT FOUND THEN
-    RETURN FALSE;
-  END IF;
-
+  -- The protected is_ch_internal flag is authoritative; do not rely on a
+  -- hard-coded slug or accidentally treat membership in a client org as staff.
   RETURN EXISTS (
     SELECT 1
     FROM public.organization_memberships om
-    WHERE om.organization_id = ch_org_id
-      AND om.user_id = uid
+    JOIN public.organizations o ON o.id = om.organization_id
+    WHERE om.user_id = uid
+      AND o.is_ch_internal = true
       AND om.role IN ('owner', 'team_member')
   );
 END;
