@@ -10,7 +10,13 @@ if (!url || !anonKey || !serviceKey || !password || password.length < 12) {
     "Set API_URL, ANON_KEY, SERVICE_ROLE_KEY, and LOCAL_TEST_PASSWORD (12+ chars) from the LOCAL supabase status output."
   );
 }
-if (!url.includes("127.0.0.1") && !url.includes("localhost")) {
+let apiHost = "";
+try {
+  apiHost = new URL(url).hostname;
+} catch {
+  throw new Error("API_URL must be a valid local Supabase URL.");
+}
+if (apiHost !== "127.0.0.1" && apiHost !== "localhost") {
   throw new Error("Safety stop: this script only runs against localhost / 127.0.0.1.");
 }
 
@@ -53,12 +59,6 @@ const slugA = "asset6-client-a-" + runTag;
 const slugB = "asset6-client-b-" + runTag;
 const ids = {};
 for (const [key, email] of actors) ids[key] = await ensureUser(email);
-
-const { error: roleError } = await admin.from("user_roles").upsert(
-  { user_id: ids.owner, role: "admin" },
-  { onConflict: "user_id,role" }
-);
-if (roleError) throw roleError;
 
 const { data: orgs, error: orgError } = await admin
   .from("organizations")
@@ -169,6 +169,18 @@ await check("Client contributor sees assigned Client A project only", () => expe
 await check("Contractor sees assigned Client A project only", () => expectProjectIds("contractor", [a1], "Contractor assignment scope"));
 await check("Client B sees Client B project only", () => expectProjectIds("clientB", [b1], "Client B tenant isolation"));
 await check("Billing-only user cannot read project rows", () => expectProjectIds("billing", [], "Billing-only project isolation"));
+await check("Billing-only user cannot read organization records", async () => {
+  const got = await rows(billing, "organizations");
+  if (got.length) throw new Error("Billing-only organization data leaked");
+});
+await check("Billing-only user cannot read delivery tasks or files", async () => {
+  const [tasks, files, notes] = await Promise.all([
+    rows(billing, "project_tasks"),
+    rows(billing, "project_files"),
+    rows(billing, "project_internal_notes"),
+  ]);
+  if (tasks.length || files.length || notes.length) throw new Error("Billing-only delivery data leaked");
+});
 
 await check("Client A cannot read Client B organization", async () => {
   const got = await rows(clientAdmin, "organizations");
@@ -189,7 +201,9 @@ await check("Client role cannot read owner-prep files", async () => {
 await check("Billing-only user receives only their active billing links", async () => {
   const { data, error } = await billing.rpc("get_client_billing_links");
   if (error) throw error;
-  if (data.length !== 1 || data[0].project_id !== a1) throw new Error("Unexpected billing-link result");
+  if (data.length !== 1 || data[0].label !== "Synthetic invoice") throw new Error("Unexpected billing-link result");
+  const returnedFields = Object.keys(data[0]).sort().join(",");
+  if (returnedFields !== "id,label,status,url") throw new Error("Billing-only RPC exposed non-billing fields: " + returnedFields);
 });
 await check("Client admin cannot create a new organization", async () => {
   const { error } = await clientAdmin.rpc("create_client_organization", { p_name: "Unauthorized Org", p_slug: "must-not-exist" });
@@ -218,5 +232,5 @@ await check("Anonymous user cannot read delivery projects", async () => {
 console.log("\nSynthetic identities:");
 for (const [key, email] of actors) console.log("  " + key + ": " + email);
 console.log("Synthetic organization slugs: " + [slugA, slugB, slugCH].join(", "));
-console.log("Passed checks: " + passed + "/14");
+console.log("Passed checks: " + passed + "/16");
 if (process.exitCode) process.exit(process.exitCode);

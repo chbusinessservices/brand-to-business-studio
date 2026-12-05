@@ -2,14 +2,6 @@
 -- Multi-tenant organizations, project delivery, private files, versioned approvals.
 -- All access defaults to deny. Client approvals are records of review, not e-signatures.
 
-CREATE TYPE public.org_member_role AS ENUM (
-  'owner',
-  'team_member',
-  'contractor',
-  'client_admin',
-  'client_contributor',
-  'client_billing'
-);
 CREATE TYPE public.delivery_project_status AS ENUM (
   'onboarding', 'in_progress', 'awaiting_client', 'in_review', 'completed', 'on_hold', 'archived'
 );
@@ -18,53 +10,23 @@ CREATE TYPE public.delivery_task_status AS ENUM ('todo', 'in_progress', 'blocked
 CREATE TYPE public.delivery_input_status AS ENUM ('requested', 'submitted', 'accepted', 'changes_requested', 'closed');
 CREATE TYPE public.delivery_approval_status AS ENUM ('pending', 'approved', 'changes_requested', 'superseded');
 
-CREATE TABLE public.organizations (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  name text NOT NULL CHECK (length(trim(name)) BETWEEN 2 AND 160),
-  slug text UNIQUE,
-  is_ch_internal boolean NOT NULL DEFAULT false,
-  created_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
+-- Reuse the CH Studio OS organization and project foundation. Asset 6 extends
+-- those tables instead of creating conflicting replacements.
+ALTER TABLE public.organization_memberships
+  ADD COLUMN IF NOT EXISTS invited_by uuid REFERENCES auth.users(id) ON DELETE SET NULL;
 
-CREATE TABLE public.organization_memberships (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
-  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  role public.org_member_role NOT NULL,
-  invited_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (organization_id, user_id)
-);
-CREATE INDEX organization_memberships_user_idx ON public.organization_memberships(user_id, organization_id);
+ALTER TABLE public.projects
+  ADD COLUMN IF NOT EXISTS primary_contact_user_id uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS start_date date,
+  ADD COLUMN IF NOT EXISTS target_date date,
+  ADD COLUMN IF NOT EXISTS handoff_summary text;
 
-CREATE TABLE public.projects (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE RESTRICT,
-  name text NOT NULL CHECK (length(trim(name)) BETWEEN 2 AND 180),
-  objective text,
-  scope_summary text,
-  exclusions text,
-  status public.delivery_project_status NOT NULL DEFAULT 'onboarding',
-  primary_contact_user_id uuid REFERENCES auth.users(id) ON DELETE SET NULL,
-  start_date date,
-  target_date date,
-  handoff_summary text,
-  created_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX projects_org_status_idx ON public.projects(organization_id, status, created_at DESC);
-
-CREATE TABLE public.project_assignments (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  project_id uuid NOT NULL REFERENCES public.projects(id) ON DELETE CASCADE,
-  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  assigned_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (project_id, user_id)
-);
-CREATE INDEX project_assignments_user_idx ON public.project_assignments(user_id, project_id);
+CREATE INDEX IF NOT EXISTS organization_memberships_user_idx
+  ON public.organization_memberships(user_id, organization_id);
+CREATE INDEX IF NOT EXISTS projects_org_status_idx
+  ON public.projects(organization_id, status, created_at DESC);
+CREATE INDEX IF NOT EXISTS project_assignments_user_idx
+  ON public.project_assignments(user_id, project_id);
 
 CREATE TABLE public.project_milestones (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -220,31 +182,49 @@ RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_t
 $$;
 
 CREATE OR REPLACE FUNCTION public.is_org_member(p_organization_id uuid)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
   SELECT EXISTS (
-    SELECT 1 FROM public.organization_memberships m
-    WHERE m.organization_id = p_organization_id AND m.user_id = auth.uid()
+    SELECT 1
+    FROM public.organization_memberships m
+    WHERE m.organization_id = p_organization_id
+      AND m.user_id = auth.uid()
+      AND m.role <> 'client_billing'::public.org_role
   )
 $$;
 
 CREATE OR REPLACE FUNCTION public.can_manage_org(p_organization_id uuid)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  SELECT public.has_role(auth.uid(), 'admin'::public.app_role)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT public.is_ch_internal_staff(auth.uid())
     OR public.current_org_role(p_organization_id) = 'owner'
 $$;
 
 CREATE OR REPLACE FUNCTION public.can_access_project(p_project_id uuid)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  SELECT EXISTS (
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT public.is_ch_internal_staff(auth.uid()) OR EXISTS (
     SELECT 1
     FROM public.projects p
     JOIN public.organization_memberships m ON m.organization_id = p.organization_id
     WHERE p.id = p_project_id
       AND m.user_id = auth.uid()
       AND (
-        m.role IN ('owner'::public.org_member_role, 'team_member'::public.org_member_role, 'client_admin'::public.org_member_role)
+        m.role IN ('owner'::public.org_role, 'team_member'::public.org_role, 'client_admin'::public.org_role)
         OR (
-          m.role IN ('contractor'::public.org_member_role, 'client_contributor'::public.org_member_role)
+          m.role IN ('contractor'::public.org_role, 'client_contributor'::public.org_role)
           AND EXISTS (
             SELECT 1 FROM public.project_assignments pa
             WHERE pa.project_id = p.id AND pa.user_id = auth.uid()
@@ -255,12 +235,19 @@ RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, p
 $$;
 
 CREATE OR REPLACE FUNCTION public.can_manage_project(p_project_id uuid)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  SELECT EXISTS (
-    SELECT 1 FROM public.projects p
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT public.is_ch_internal_staff(auth.uid()) OR EXISTS (
+    SELECT 1
+    FROM public.projects p
     JOIN public.organization_memberships m ON m.organization_id = p.organization_id
-    WHERE p.id = p_project_id AND m.user_id = auth.uid()
-      AND m.role IN ('owner'::public.org_member_role, 'team_member'::public.org_member_role)
+    WHERE p.id = p_project_id
+      AND m.user_id = auth.uid()
+      AND m.role IN ('owner'::public.org_role, 'team_member'::public.org_role)
   )
 $$;
 
@@ -270,7 +257,7 @@ RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, p
     SELECT 1 FROM public.projects p
     JOIN public.organization_memberships m ON m.organization_id = p.organization_id
     WHERE p.id = p_project_id AND m.user_id = auth.uid()
-      AND m.role IN ('client_admin'::public.org_member_role, 'client_contributor'::public.org_member_role)
+      AND m.role IN ('client_admin'::public.org_role, 'client_contributor'::public.org_role)
   )
 $$;
 
@@ -298,24 +285,53 @@ END;
 $$;
 
 CREATE OR REPLACE FUNCTION public.can_upload_delivery_storage_path(p_path text)
-RETURNS boolean LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-DECLARE v_project_id uuid; v_file_id uuid; v_version integer; v_role text;
+RETURNS boolean
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_project_id uuid;
+  v_file_id uuid;
+  v_version integer;
+  v_role text;
 BEGIN
   IF split_part(p_path, '/', 1) !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
      OR split_part(p_path, '/', 2) !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
      OR split_part(p_path, '/', 3) !~ '^[0-9]+$' THEN
     RETURN false;
   END IF;
+
   v_project_id := split_part(p_path, '/', 1)::uuid;
   v_file_id := split_part(p_path, '/', 2)::uuid;
   v_version := split_part(p_path, '/', 3)::integer;
-  SELECT public.current_org_role(p.organization_id) INTO v_role
-  FROM public.projects p WHERE p.id = v_project_id;
-  RETURN v_role IN ('owner', 'team_member', 'contractor')
+
+  SELECT public.current_org_role(p.organization_id)
+    INTO v_role
+  FROM public.projects p
+  WHERE p.id = v_project_id;
+
+  RETURN (
+      public.can_manage_project(v_project_id)
+      OR (
+        v_role = 'contractor'
+        AND EXISTS (
+          SELECT 1 FROM public.project_assignments pa
+          WHERE pa.project_id = v_project_id AND pa.user_id = auth.uid()
+        )
+      )
+    )
     AND EXISTS (
-      SELECT 1 FROM public.project_files f
-      WHERE f.id = v_file_id AND f.project_id = v_project_id
-        AND f.current_version_number + 1 = v_version
+      SELECT 1
+      FROM public.project_files f
+      JOIN public.project_file_versions fv ON fv.project_file_id = f.id
+      WHERE f.id = v_file_id
+        AND f.project_id = v_project_id
+        AND f.current_version_number = v_version
+        AND fv.version_number = v_version
+        AND fv.storage_path = p_path
+        AND fv.uploaded_by = auth.uid()
         AND public.can_access_project(f.project_id)
     );
 END;
@@ -323,35 +339,70 @@ $$;
 
 -- Creating organizations and memberships is controlled by trusted owner actions.
 CREATE OR REPLACE FUNCTION public.create_client_organization(p_name text, p_slug text DEFAULT NULL)
-RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
-DECLARE v_org_id uuid;
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_org_id uuid;
+  v_slug text;
 BEGIN
-  IF auth.uid() IS NULL OR NOT public.has_role(auth.uid(), 'admin'::public.app_role) THEN
+  IF auth.uid() IS NULL OR NOT public.is_ch_internal_staff(auth.uid()) THEN
     RAISE EXCEPTION 'not authorized';
   END IF;
-  INSERT INTO public.organizations(name, slug, created_by)
-  VALUES (trim(p_name), NULLIF(trim(p_slug), ''), auth.uid())
+  IF length(trim(COALESCE(p_name, ''))) NOT BETWEEN 2 AND 160 THEN
+    RAISE EXCEPTION 'organization name must be between 2 and 160 characters';
+  END IF;
+
+  v_slug := COALESCE(
+    NULLIF(trim(p_slug), ''),
+    trim(both '-' from regexp_replace(lower(trim(p_name)), '[^a-z0-9]+', '-', 'g'))
+  );
+  IF v_slug = '' THEN
+    RAISE EXCEPTION 'organization slug is required';
+  END IF;
+
+  INSERT INTO public.organizations(name, slug, is_ch_internal, created_by)
+  VALUES (trim(p_name), v_slug, false, auth.uid())
   RETURNING id INTO v_org_id;
+
+  -- CH staff are team members of client organizations; CH ownership remains
+  -- defined only by membership in the dedicated internal organization.
   INSERT INTO public.organization_memberships(organization_id, user_id, role, invited_by)
-  VALUES (v_org_id, auth.uid(), 'owner', auth.uid());
+  VALUES (v_org_id, auth.uid(), 'team_member', auth.uid());
   RETURN v_org_id;
 END;
 $$;
 
 CREATE OR REPLACE FUNCTION public.add_organization_member(
-  p_organization_id uuid, p_user_id uuid, p_role public.org_member_role
+  p_organization_id uuid, p_user_id uuid, p_role public.org_role
 )
-RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
-DECLARE v_role text; v_id uuid;
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_role text;
+  v_id uuid;
 BEGIN
+  IF auth.uid() IS NULL OR p_user_id IS NULL THEN
+    RAISE EXCEPTION 'not authorized';
+  END IF;
+
   v_role := public.current_org_role(p_organization_id);
   IF NOT (
-    public.has_role(auth.uid(), 'admin'::public.app_role)
+    public.is_ch_internal_staff(auth.uid())
     OR v_role = 'owner'
-    OR (v_role = 'client_admin' AND p_role IN ('client_contributor'::public.org_member_role, 'client_billing'::public.org_member_role))
+    OR (
+      v_role = 'client_admin'
+      AND p_role IN ('client_contributor'::public.org_role, 'client_billing'::public.org_role)
+    )
   ) THEN
     RAISE EXCEPTION 'not authorized';
   END IF;
+
   INSERT INTO public.organization_memberships(organization_id, user_id, role, invited_by)
   VALUES (p_organization_id, p_user_id, p_role, auth.uid())
   RETURNING id INTO v_id;
@@ -361,19 +412,36 @@ $$;
 
 -- Assignment trigger prevents assigning people who are not members of the same organization.
 CREATE OR REPLACE FUNCTION public.validate_project_assignment_member()
-RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
-DECLARE v_org_id uuid;
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_org_id uuid;
+  v_member_role public.org_role;
 BEGIN
-  SELECT organization_id INTO v_org_id FROM public.projects WHERE id = NEW.project_id;
-  IF NOT EXISTS (
-    SELECT 1 FROM public.organization_memberships
-    WHERE organization_id = v_org_id AND user_id = NEW.user_id
-  ) THEN
+  SELECT organization_id INTO v_org_id
+  FROM public.projects
+  WHERE id = NEW.project_id;
+
+  SELECT role INTO v_member_role
+  FROM public.organization_memberships
+  WHERE organization_id = v_org_id
+    AND user_id = NEW.user_id;
+
+  IF NOT FOUND THEN
     RAISE EXCEPTION 'assignee must belong to the project organization';
   END IF;
+
+  -- Keep the legacy assignment role synchronized with the authoritative
+  -- organization membership role; callers cannot elevate it independently.
+  NEW.role := v_member_role;
   RETURN NEW;
 END;
 $$;
+
+DROP TRIGGER IF EXISTS project_assignment_member_check ON public.project_assignments;
 CREATE TRIGGER project_assignment_member_check
   BEFORE INSERT OR UPDATE ON public.project_assignments
   FOR EACH ROW EXECUTE FUNCTION public.validate_project_assignment_member();
@@ -484,16 +552,16 @@ END;
 $$;
 
 CREATE OR REPLACE FUNCTION public.get_client_billing_links()
-RETURNS TABLE(project_id uuid, project_name text, label text, url text, status text)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  SELECT p.id, p.name, b.label, b.url, b.status
+RETURNS TABLE(id uuid, label text, url text, status text)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $
+  SELECT b.id, b.label, b.url, b.status
   FROM public.organization_memberships m
   JOIN public.projects p ON p.organization_id = m.organization_id
   JOIN public.project_billing_links b ON b.project_id = p.id
   WHERE m.user_id = auth.uid()
-    AND m.role IN ('owner'::public.org_member_role, 'client_admin'::public.org_member_role, 'client_billing'::public.org_member_role)
+    AND m.role = 'client_billing'::public.org_role
     AND b.status = 'active'
-$$;
+$;
 
 -- Updated-at maintenance.
 CREATE OR REPLACE FUNCTION public.set_delivery_updated_at()
@@ -592,9 +660,27 @@ GRANT ALL ON public.organizations, public.organization_memberships,
   public.project_review_requests, public.project_approval_decisions, public.project_billing_links,
   public.project_internal_notes, public.delivery_audit_events TO service_role;
 
+-- Replace permissive legacy policies on shared foundation tables before adding
+-- the Asset 6 policy set. PostgreSQL combines permissive policies with OR.
+DO $
+DECLARE
+  v_policy record;
+BEGIN
+  FOR v_policy IN
+    SELECT schemaname, tablename, policyname
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = ANY (ARRAY['organizations','organization_memberships','projects','project_assignments'])
+  LOOP
+    EXECUTE format('DROP POLICY %I ON %I.%I', v_policy.policyname, v_policy.schemaname, v_policy.tablename);
+  END LOOP;
+END $;
+
 -- Organization and membership policies.
 CREATE POLICY org_member_read ON public.organizations
-  FOR SELECT TO authenticated USING (public.is_org_member(id));
+  FOR SELECT TO authenticated USING (
+    public.is_org_member(id) OR public.is_ch_internal_staff(auth.uid())
+  );
 CREATE POLICY org_owner_update ON public.organizations
   FOR UPDATE TO authenticated USING (public.can_manage_org(id))
   WITH CHECK (public.can_manage_org(id));
@@ -616,9 +702,7 @@ CREATE POLICY project_manager_update ON public.projects
   FOR UPDATE TO authenticated USING (public.can_manage_project(id))
   WITH CHECK (public.can_manage_project(id));
 CREATE POLICY project_owner_delete ON public.projects
-  FOR DELETE TO authenticated USING (
-    public.current_org_role(organization_id) = 'owner'
-  );
+  FOR DELETE TO authenticated USING (public.can_manage_org(organization_id));
 
 CREATE POLICY assignment_read_project ON public.project_assignments
   FOR SELECT TO authenticated USING (public.can_access_project(project_id));
@@ -694,11 +778,21 @@ CREATE POLICY file_version_insert ON public.project_file_versions
   FOR INSERT TO authenticated WITH CHECK (
     uploaded_by = auth.uid()
     AND EXISTS (
-      SELECT 1 FROM public.project_files f
+      SELECT 1
+      FROM public.project_files f
       JOIN public.projects p ON p.id = f.project_id
       WHERE f.id = project_file_id
         AND public.can_access_project(f.project_id)
-        AND public.current_org_role(p.organization_id) IN ('owner', 'team_member', 'contractor')
+        AND (
+          public.can_manage_project(f.project_id)
+          OR (
+            public.current_org_role(p.organization_id) = 'contractor'
+            AND EXISTS (
+              SELECT 1 FROM public.project_assignments pa
+              WHERE pa.project_id = f.project_id AND pa.user_id = auth.uid()
+            )
+          )
+        )
     )
   );
 
@@ -737,8 +831,9 @@ CREATE POLICY approval_decision_read ON public.project_approval_decisions
 
 CREATE POLICY billing_link_read ON public.project_billing_links
   FOR SELECT TO authenticated USING (
-    public.current_org_role((SELECT organization_id FROM public.projects WHERE id = project_id))
-      IN ('owner', 'team_member', 'client_admin', 'client_billing')
+    public.can_manage_project(project_id)
+    OR public.current_org_role((SELECT organization_id FROM public.projects WHERE id = project_id))
+      IN ('client_admin', 'client_billing')
   );
 CREATE POLICY billing_link_insert ON public.project_billing_links
   FOR INSERT TO authenticated WITH CHECK (public.can_manage_project(project_id) AND created_by = auth.uid());
@@ -752,25 +847,35 @@ CREATE POLICY billing_link_delete ON public.project_billing_links
 CREATE POLICY internal_notes_read ON public.project_internal_notes
   FOR SELECT TO authenticated USING (
     public.can_access_project(project_id)
-    AND public.current_org_role((SELECT organization_id FROM public.projects WHERE id = project_id))
-      IN ('owner', 'team_member', 'contractor')
+    AND (
+      public.can_manage_project(project_id)
+      OR public.current_org_role((SELECT organization_id FROM public.projects WHERE id = project_id)) = 'contractor'
+    )
   );
 CREATE POLICY internal_notes_manage ON public.project_internal_notes
   FOR ALL TO authenticated USING (
     public.can_access_project(project_id)
-    AND public.current_org_role((SELECT organization_id FROM public.projects WHERE id = project_id))
-      IN ('owner', 'team_member', 'contractor')
+    AND (
+      public.can_manage_project(project_id)
+      OR public.current_org_role((SELECT organization_id FROM public.projects WHERE id = project_id)) = 'contractor'
+    )
   )
   WITH CHECK (
-    public.can_access_project(project_id) AND author_id = auth.uid()
-    AND public.current_org_role((SELECT organization_id FROM public.projects WHERE id = project_id))
-      IN ('owner', 'team_member', 'contractor')
+    public.can_access_project(project_id)
+    AND author_id = auth.uid()
+    AND (
+      public.can_manage_project(project_id)
+      OR public.current_org_role((SELECT organization_id FROM public.projects WHERE id = project_id)) = 'contractor'
+    )
   );
 
 CREATE POLICY audit_read_internal ON public.delivery_audit_events
   FOR SELECT TO authenticated USING (
     organization_id IS NOT NULL
-    AND public.current_org_role(organization_id) IN ('owner', 'team_member')
+    AND (
+      public.is_ch_internal_staff(auth.uid())
+      OR public.current_org_role(organization_id) IN ('owner', 'team_member')
+    )
   );
 
 -- Private project file storage. Bucket limits are enforced by Supabase Storage and RLS.
@@ -822,7 +927,7 @@ REVOKE ALL ON FUNCTION public.is_project_client(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.can_read_delivery_storage_path(text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.can_upload_delivery_storage_path(text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.create_client_organization(text, text) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.add_organization_member(uuid, uuid, public.org_member_role) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.add_organization_member(uuid, uuid, public.org_role) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.submit_client_input(uuid, text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.complete_client_task(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.record_client_approval(uuid, public.delivery_approval_status, text, boolean) FROM PUBLIC, anon;
@@ -832,7 +937,7 @@ REVOKE ALL ON FUNCTION public.get_client_billing_links() FROM PUBLIC, anon;
 REVOKE INSERT, UPDATE, DELETE ON public.organization_memberships, public.project_approval_decisions,
   public.delivery_audit_events FROM authenticated;
 GRANT EXECUTE ON FUNCTION public.create_client_organization(text, text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.add_organization_member(uuid, uuid, public.org_member_role) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.add_organization_member(uuid, uuid, public.org_role) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.submit_client_input(uuid, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.complete_client_task(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.record_client_approval(uuid, public.delivery_approval_status, text, boolean) TO authenticated;

@@ -10,7 +10,13 @@ const bucket = "ch-client-delivery";
 if (!url || !anonKey || !serviceKey || !password || password.length < 12) {
   throw new Error("Set API_URL, ANON_KEY, SERVICE_ROLE_KEY, and LOCAL_TEST_PASSWORD (12+ chars) from LOCAL supabase status.");
 }
-if (!url.includes("127.0.0.1") && !url.includes("localhost")) {
+let apiHost = "";
+try {
+  apiHost = new URL(url).hostname;
+} catch {
+  throw new Error("API_URL must be a valid local Supabase URL.");
+}
+if (apiHost !== "127.0.0.1" && apiHost !== "localhost") {
   throw new Error("Safety stop: this integration test only runs against localhost / 127.0.0.1.");
 }
 
