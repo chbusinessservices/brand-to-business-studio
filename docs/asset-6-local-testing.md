@@ -50,6 +50,7 @@ supabase migration up --local
 The expected Asset 6 migration files are:
 - `20261204170000_client_delivery.sql`
 - `20261204180000_finalize_delivery_file_version.sql`
+- `20261204190000_fix_finalize_delivery_file_version.sql`
 
 If the baseline or either Asset 6 migration fails, stop and preserve the error output. Do not try the same SQL against the cloud project.
 
