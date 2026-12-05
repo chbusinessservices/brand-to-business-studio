@@ -98,7 +98,7 @@ async function createFile(title, visibility) {
   return data.id;
 }
 
-async function registerUpload(actor, fileId, version, filename, body, declaredSize = Buffer.byteLength(body)) {
+async function registerUpload(actor, fileId, version, filename, body, uploaderId = ids.owner, declaredSize = Buffer.byteLength(body)) {
   const storagePath = project.id + "/" + fileId + "/" + version + "/" + filename;
   const { error: metadataError } = await actor.from("project_file_versions").insert({
     project_file_id: fileId,
@@ -107,7 +107,7 @@ async function registerUpload(actor, fileId, version, filename, body, declaredSi
     original_filename: filename,
     mime_type: "text/plain",
     size_bytes: declaredSize,
-    uploaded_by: ids.owner,
+    uploaded_by: uploaderId,
   });
   if (metadataError) throw metadataError;
 
@@ -149,8 +149,17 @@ async function expectRejected(fn, message) {
 
 const clientFileId = await createFile("Client review deliverable", "client_review");
 const prepFileId = await createFile("Private owner preparation", "owner_prep");
+const contractorFileId = await createFile("Contractor-submitted deliverable", "client_review");
 const v1 = await registerUpload(owner, clientFileId, 1, "deliverable-v1.txt", "CH delivery version one");
 const prep = await registerUpload(owner, prepFileId, 1, "internal-prep.txt", "Private internal preparation");
+const contractorUpload = await registerUpload(
+  contractor, contractorFileId, 1, "contractor-deliverable.txt", "Contractor-submitted file", ids.contractor
+);
+const { error: contractorFinalizeError } = await contractor.rpc("finalize_delivery_file_version", {
+  p_project_file_id: contractorFileId,
+  p_version_number: 1,
+});
+if (contractorFinalizeError) throw contractorFinalizeError;
 
 const { data: finalizedV1, error: finalizeV1Error } = await owner.rpc("finalize_delivery_file_version", {
   p_project_file_id: clientFileId,
@@ -196,6 +205,11 @@ await check("Client cannot read owner-prep version metadata", async () => {
     .eq("project_file_id", prepFileId);
   assert.ifError(error);
   assert.equal(data.length, 0);
+});
+await check("Assigned contractor can upload and finalize a new deliverable", async () => {
+  const { data, error } = await contractor.storage.from(bucket).download(contractorUpload.storagePath);
+  assert.ifError(error);
+  assert.equal(await data.text(), "Contractor-submitted file");
 });
 await check("Contractor can access only assigned project files", async () => {
   const { data, error } = await contractor.storage.from(bucket).download(v1.storagePath);
@@ -269,18 +283,25 @@ await check("Client approval is recorded against the exact current file version"
   assert.equal(decision.disclaimer_acknowledged, true);
 });
 await check("Approval without disclaimer acknowledgement is rejected", async () => {
-  const { data: version2b, error: version2bError } = await owner.from("project_file_versions")
-    .select("id").eq("project_file_id", clientFileId).eq("version_number", 2).single();
-  assert.ifError(version2bError);
-  const { data: anotherReview, error: anotherReviewError } = await owner.from("project_review_requests").insert({
+  const disclaimerFileId = await createFile("Disclaimer acknowledgement test", "client_review");
+  await registerUpload(owner, disclaimerFileId, 1, "disclaimer-test.txt", "Approval acknowledgement test");
+  const { error: finalizeError } = await owner.rpc("finalize_delivery_file_version", {
+    p_project_file_id: disclaimerFileId,
+    p_version_number: 1,
+  });
+  assert.ifError(finalizeError);
+  const { data: disclaimerVersion, error: versionError } = await owner.from("project_file_versions")
+    .select("id").eq("project_file_id", disclaimerFileId).eq("version_number", 1).single();
+  assert.ifError(versionError);
+  const { data: disclaimerReview, error: reviewError } = await owner.from("project_review_requests").insert({
     project_id: project.id,
-    file_version_id: version2b.id,
+    file_version_id: disclaimerVersion.id,
     requested_by: ids.owner,
     request_message: "Negative disclaimer test.",
   }).select("id").single();
-  assert.ifError(anotherReviewError);
+  assert.ifError(reviewError);
   await expectRejected(() => client.rpc("record_client_approval", {
-    p_review_request_id: anotherReview.id,
+    p_review_request_id: disclaimerReview.id,
     p_decision: "approved",
     p_comments: "Missing acknowledgement.",
     p_disclaimer_acknowledged: false,
@@ -324,5 +345,5 @@ await check("Storage upload with mismatched registered size cannot be finalized"
 console.log("\nSynthetic organization: " + "asset6-storage-" + runTag);
 console.log("Synthetic identities:");
 for (const [key, email] of identities) console.log("  " + key + ": " + email);
-console.log("Passed checks: " + passed + "/13");
+console.log("Passed checks: " + passed + "/15");
 if (process.exitCode) process.exit(process.exitCode);
