@@ -63,13 +63,30 @@ The first migration adds:
 - Approval decisions are append-only and tied to a specific file version. They are review records, not electronic signatures, contracts, or legal acceptance.
 - Client actions use narrow RPC functions rather than broad table-update permissions.
 
+## Connected interfaces
+
+The initial authenticated interfaces are now implemented in the application:
+
+- **CH Internal Workspace** — `/workspace`: client organization and project navigation; project scope and status; milestones and task status; client information requests and response review; organization membership and project assignment controls; private notes; document upload/versioning; version-specific review requests; billing-link management; handover summary; and delivery activity.
+- **Client Portal** — `/portal`: client-facing project objective, scope and exclusions; milestones and assigned client actions; information-request responses; client-visible documents; signed file access; version-specific approve/request-changes actions with an acknowledgement; handover summary; and active billing links.
+- Sign-in routing sends CH staff to the internal workspace and client members to the portal. Both routes remain behind the existing authenticated route guard.
+- The same Supabase tables and RLS policies back both interfaces. The UI is not treated as the security boundary.
+
+Current operational limits:
+- Membership setup accepts an existing Supabase user ID. An invitation email / first-time user provisioning workflow is not yet implemented.
+- The first file upload and subsequent version upload flows are browser-initiated and rely on private-bucket RLS plus the database metadata checks. They still require staging verification and a hardened server-side upload lifecycle before customer documents are used.
+- Signed file links are short-lived (60 seconds) and are created only after the storage read policy allows access.
+- Payment URLs are managed as links only; there is no payment-provider integration, reconciliation, or automated paid-status update.
+- The current UI uses a narrow untyped Supabase boundary for the new delivery tables until the migration is applied and generated database types are refreshed.
+
 ## Remaining implementation and release gates
 
-This migration is the database/security foundation, not the complete client-delivery launch. Before enabling client accounts:
-1. Add authenticated internal workspace and client portal screens.
-2. Add server-side project creation, membership invitation, file-upload validation, signed-download, and billing-link management flows.
-3. Add generated Supabase types from the applied database schema.
-4. Test with two separate client organizations and one contractor; verify cross-client isolation, assignment boundaries, internal-note secrecy, no self-elevation, and storage denial for unauthorized users.
-5. Apply the migration to the correct Supabase project and verify it in a staging environment before production.
+The database migration and interfaces are not yet a production release. Before enabling client accounts:
+1. Complete invitation email / first-time client provisioning.
+2. Harden file upload and signed-download flows and validate stored object metadata server-side.
+3. Add payment-provider integration and payment reconciliation if required.
+4. Generate Supabase types from the applied database schema.
+5. Apply the migration in staging and test two separate client organizations, a billing-only user, a contractor, version approvals, and all negative-access cases.
+6. Review and approve the updated privacy notice and retention process before production.
 
 Do not invite real clients or upload real client documents until those release gates pass.

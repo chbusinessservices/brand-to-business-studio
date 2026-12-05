@@ -115,6 +115,7 @@ function Dashboard() {
             <span className="eyebrow hidden text-muted-foreground sm:block">Owner workspace</span>
           </div>
           <div className="flex items-center gap-3">
+            <a href="/workspace" className="hidden text-sm underline sm:inline">Client delivery</a>
             <span className="hidden max-w-[14rem] truncate text-sm text-muted-foreground md:block">{user.email}</span>
             <Button variant="outline" size="sm" className="h-10 px-3" onClick={signOut}>
               <LogOut aria-hidden /> Sign out
