@@ -31,7 +31,17 @@ BEGIN
   FROM public.projects p
   WHERE p.id = v_project_id;
 
-  RETURN v_role IN ('owner', 'team_member', 'contractor')
+  RETURN public.can_access_project(v_project_id)
+    AND (
+      public.can_manage_project(v_project_id)
+      OR (
+        v_role = 'contractor'
+        AND EXISTS (
+          SELECT 1 FROM public.project_assignments pa
+          WHERE pa.project_id = v_project_id AND pa.user_id = auth.uid()
+        )
+      )
+    )
     AND EXISTS (
       SELECT 1
       FROM public.project_files f
@@ -43,7 +53,6 @@ BEGIN
         AND fv.version_number = v_version
         AND fv.storage_path = p_path
         AND fv.uploaded_by = auth.uid()
-        AND public.can_access_project(f.project_id)
     );
 END;
 $$;
