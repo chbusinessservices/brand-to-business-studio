@@ -46,22 +46,23 @@ node scripts/local-delivery-storage-approval-smoke.mjs
 
 ## What the integration suite checks
 
-The suite reports 14 checks:
+The suite reports 15 checks:
 
 1. A registered file version uploads to the private bucket and finalizes.
 2. A client can download a `client_review` deliverable.
 3. A client cannot download `owner_prep` material.
 4. A client cannot read owner-prep version metadata.
-5. An assigned contractor can access the project's client-review file.
-6. A client cannot upload into the private delivery bucket.
-7. An anonymous user cannot download a client deliverable.
-8. Malformed storage paths are denied by the upload-path policy helper.
-9. Registering a new version supersedes a pending review of the old version.
-10. A client cannot approve a superseded version.
-11. A valid client approval is stored against the exact current file-version ID.
-12. Approval without the required disclaimer acknowledgement is rejected.
-13. A client cannot insert approval decisions directly.
-14. A file whose registered size differs from the actual Storage object cannot be finalized.
+5. An assigned contractor can upload and finalize a deliverable.
+6. An assigned contractor can access the project's client-review file.
+7. A client cannot upload into the private delivery bucket.
+8. An anonymous user cannot download a client deliverable.
+9. Malformed storage paths are denied by the upload-path policy helper.
+10. Registering a new version supersedes a pending review of the old version.
+11. A client cannot approve a superseded version.
+12. A valid client approval is stored against the exact current file-version ID.
+13. Approval without the required disclaimer acknowledgement is rejected.
+14. A client cannot insert approval decisions directly.
+15. A file whose registered size differs from the actual Storage object cannot be finalized.
 
 ## Important implementation correction
 
