@@ -154,8 +154,6 @@ async function expectProjectIds(actor, expected, label) {
   if (JSON.stringify(got) !== JSON.stringify(want)) {
     throw new Error("Expected project IDs " + want.join(",") + " but received " + got.join(","));
   }
-  process.stdout.write("PASS  " + label + "\n");
-  passed += 1;
 }
 
 const owner = await clientFor("owner");
