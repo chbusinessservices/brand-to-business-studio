@@ -105,6 +105,42 @@ npm run build
 
 A passing local migration is not sufficient for release. Do not invite clients, upload customer files, merge the feature branch, or deploy until the security matrix passes and the application has been tested against the local stack.
 
+
+## Apply the file-version finalization correction
+
+The local test branch includes a third Asset 6 migration:
+- `20261204190000_fix_finalize_delivery_file_version.sql`
+
+It corrects the finalization check to match the existing BEFORE INSERT trigger, which already advances the current version when version metadata is registered. Apply it after the first two migrations using `supabase migration up --local`.
+
+## Seed synthetic accounts and run the smoke tests
+
+The repository includes `scripts/local-delivery-smoke.mjs`. It creates or resets only the named synthetic users and organizations in the local database. It refuses to run unless the API URL is localhost / 127.0.0.1.
+
+From the repository root, after the local migrations have applied:
+
+```bash
+set -a
+eval "$(supabase status -o env)"
+set +a
+export LOCAL_TEST_PASSWORD='Use-a-new-local-only-password-123!'
+node scripts/local-delivery-smoke.mjs
+```
+
+The script creates six synthetic identities:
+- CH owner
+- Client A admin
+- Client A contributor
+- Client A billing-only
+- Client B admin
+- Contractor
+
+It seeds two client organizations and three projects, with the contributor and contractor assigned only to the first Client A project. It checks tenant isolation, assignment scoping, internal-note/file visibility, billing-only access, unauthorized organization creation, unauthorized role grants, direct membership insertion, and anonymous project access.
+
+Expected output: all 14 checks pass. The script prints the synthetic email addresses, but no passwords or cloud credentials. The password is only for local synthetic accounts.
+
+If the script fails, preserve the complete terminal output and stop; do not point it at any remote Supabase URL. It does not test the actual Storage upload/finalization flow or every approval/version edge case yet; those require a follow-on integration test with real local Storage objects.
+
 ## Safety notes
 
 - Never run `supabase link`, `supabase db push`, or any command targeting the connected cloud project as part of this local-only workflow.
