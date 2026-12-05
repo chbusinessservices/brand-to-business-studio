@@ -12,6 +12,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:delivery": "node scripts/local-delivery-smoke.mjs",
     "test:delivery:storage": "node scripts/local-delivery-storage-approval-smoke.mjs"
   },
   "overrides": {
