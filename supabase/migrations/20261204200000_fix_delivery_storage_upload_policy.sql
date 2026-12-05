@@ -1,0 +1,52 @@
+-- Asset 6: align the private Storage upload policy with the version-registration trigger.
+-- project_file_versions BEFORE INSERT advances project_files.current_version_number first.
+-- Therefore, the upload policy must validate the already-registered current version,
+-- not current_version_number + 1 (which made every legitimate upload fail).
+
+CREATE OR REPLACE FUNCTION public.can_upload_delivery_storage_path(p_path text)
+RETURNS boolean
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_project_id uuid;
+  v_file_id uuid;
+  v_version integer;
+  v_role text;
+BEGIN
+  IF split_part(p_path, '/', 1) !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+     OR split_part(p_path, '/', 2) !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+     OR split_part(p_path, '/', 3) !~ '^[0-9]+$' THEN
+    RETURN false;
+  END IF;
+
+  v_project_id := split_part(p_path, '/', 1)::uuid;
+  v_file_id := split_part(p_path, '/', 2)::uuid;
+  v_version := split_part(p_path, '/', 3)::integer;
+
+  SELECT public.current_org_role(p.organization_id)
+    INTO v_role
+  FROM public.projects p
+  WHERE p.id = v_project_id;
+
+  RETURN v_role IN ('owner', 'team_member', 'contractor')
+    AND EXISTS (
+      SELECT 1
+      FROM public.project_files f
+      JOIN public.project_file_versions fv
+        ON fv.project_file_id = f.id
+      WHERE f.id = v_file_id
+        AND f.project_id = v_project_id
+        AND f.current_version_number = v_version
+        AND fv.version_number = v_version
+        AND fv.storage_path = p_path
+        AND fv.uploaded_by = auth.uid()
+        AND public.can_access_project(f.project_id)
+    );
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.can_upload_delivery_storage_path(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.can_upload_delivery_storage_path(text) TO authenticated;
