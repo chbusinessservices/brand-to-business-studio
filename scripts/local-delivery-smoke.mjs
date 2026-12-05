@@ -72,11 +72,11 @@ if (orgError) throw orgError;
 const org = Object.fromEntries(orgs.map((o) => [o.slug, o.id]));
 const memberships = [
   [org[slugCH], ids.owner, "owner"],
-  [org["asset6-ch-internal"], ids.contractor, "contractor"],
+  [org[slugCH], ids.contractor, "contractor"],
   [org[slugA], ids.clientAdmin, "client_admin"],
-  [org["asset6-client-a"], ids.contributor, "client_contributor"],
-  [org["asset6-client-a"], ids.billing, "client_billing"],
-  [org["asset6-client-a"], ids.contractor, "contractor"],
+  [org[slugA], ids.contributor, "client_contributor"],
+  [org[slugA], ids.billing, "client_billing"],
+  [org[slugA], ids.contractor, "contractor"],
   [org[slugB], ids.clientB, "client_admin"],
 ];
 const { error: memberError } = await admin.from("organization_memberships").insert(
@@ -87,9 +87,9 @@ if (memberError) throw memberError;
 const { data: projects, error: projectError } = await admin
   .from("projects")
   .insert([
-    { organization_id: org["asset6-client-a"], name: "Client A — Assigned Project", created_by: ids.owner, status: "in_progress" },
-    { organization_id: org["asset6-client-a"], name: "Client A — Unassigned Project", created_by: ids.owner, status: "onboarding" },
-    { organization_id: org["asset6-client-b"], name: "Client B — Private Project", created_by: ids.owner, status: "in_progress" },
+    { organization_id: org[slugA], name: "Client A — Assigned Project", created_by: ids.owner, status: "in_progress" },
+    { organization_id: org[slugA], name: "Client A — Unassigned Project", created_by: ids.owner, status: "onboarding" },
+    { organization_id: org[slugB], name: "Client B — Private Project", created_by: ids.owner, status: "in_progress" },
   ])
   .select("id, name");
 if (projectError) throw projectError;
@@ -172,7 +172,7 @@ await check("Billing-only user cannot read project rows", () => expectProjectIds
 
 await check("Client A cannot read Client B organization", async () => {
   const got = await rows(clientAdmin, "organizations");
-  if (got.some((r) => r.id === org["asset6-client-b"])) throw new Error("Client B organization leaked");
+  if (got.some((r) => r.id === org[slugB])) throw new Error("Client B organization leaked");
 });
 await check("Client role cannot read internal notes", async () => {
   const got = await rows(clientAdmin, "project_internal_notes");
@@ -197,7 +197,7 @@ await check("Client admin cannot create a new organization", async () => {
 });
 await check("Client admin cannot grant an internal owner role", async () => {
   const { error } = await clientAdmin.rpc("add_organization_member", {
-    p_organization_id: org["asset6-client-a"],
+    p_organization_id: org[slugA],
     p_user_id: ids.clientB,
     p_role: "owner",
   });
@@ -205,7 +205,7 @@ await check("Client admin cannot grant an internal owner role", async () => {
 });
 await check("Client admin cannot directly insert memberships", async () => {
   const { error } = await clientAdmin.from("organization_memberships").insert({
-    organization_id: org["asset6-client-a"], user_id: ids.clientB, role: "client_contributor",
+    organization_id: org[slugA], user_id: ids.clientB, role: "client_contributor",
   });
   if (!error) throw new Error("Direct membership insert unexpectedly succeeded");
 });
