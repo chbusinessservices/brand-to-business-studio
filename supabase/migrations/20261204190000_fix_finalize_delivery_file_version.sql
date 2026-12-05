@@ -39,15 +39,17 @@ BEGIN
   END IF;
 
   v_role := public.current_org_role(v_organization_id);
-  IF v_role NOT IN ('owner', 'team_member', 'contractor')
-     OR NOT public.can_access_project(v_project_id) THEN
-    RAISE EXCEPTION 'not authorized';
-  END IF;
-
-  IF v_role = 'contractor' AND NOT EXISTS (
-    SELECT 1 FROM public.project_assignments pa
-    WHERE pa.project_id = v_project_id AND pa.user_id = auth.uid()
-  ) THEN
+  IF NOT public.can_access_project(v_project_id)
+     OR NOT (
+       public.can_manage_project(v_project_id)
+       OR (
+         v_role = 'contractor'
+         AND EXISTS (
+           SELECT 1 FROM public.project_assignments pa
+           WHERE pa.project_id = v_project_id AND pa.user_id = auth.uid()
+         )
+       )
+     ) THEN
     RAISE EXCEPTION 'not authorized';
   END IF;
 
