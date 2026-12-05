@@ -269,18 +269,25 @@ await check("Client approval is recorded against the exact current file version"
   assert.equal(decision.disclaimer_acknowledged, true);
 });
 await check("Approval without disclaimer acknowledgement is rejected", async () => {
-  const { data: version2b, error: version2bError } = await owner.from("project_file_versions")
-    .select("id").eq("project_file_id", clientFileId).eq("version_number", 2).single();
-  assert.ifError(version2bError);
-  const { data: anotherReview, error: anotherReviewError } = await owner.from("project_review_requests").insert({
+  const disclaimerFileId = await createFile("Disclaimer acknowledgement test", "client_review");
+  await registerUpload(owner, disclaimerFileId, 1, "disclaimer-test.txt", "Approval acknowledgement test");
+  const { error: finalizeError } = await owner.rpc("finalize_delivery_file_version", {
+    p_project_file_id: disclaimerFileId,
+    p_version_number: 1,
+  });
+  assert.ifError(finalizeError);
+  const { data: disclaimerVersion, error: versionError } = await owner.from("project_file_versions")
+    .select("id").eq("project_file_id", disclaimerFileId).eq("version_number", 1).single();
+  assert.ifError(versionError);
+  const { data: disclaimerReview, error: reviewError } = await owner.from("project_review_requests").insert({
     project_id: project.id,
-    file_version_id: version2b.id,
+    file_version_id: disclaimerVersion.id,
     requested_by: ids.owner,
     request_message: "Negative disclaimer test.",
   }).select("id").single();
-  assert.ifError(anotherReviewError);
+  assert.ifError(reviewError);
   await expectRejected(() => client.rpc("record_client_approval", {
-    p_review_request_id: anotherReview.id,
+    p_review_request_id: disclaimerReview.id,
     p_decision: "approved",
     p_comments: "Missing acknowledgement.",
     p_disclaimer_acknowledged: false,
@@ -324,5 +331,5 @@ await check("Storage upload with mismatched registered size cannot be finalized"
 console.log("\nSynthetic organization: " + "asset6-storage-" + runTag);
 console.log("Synthetic identities:");
 for (const [key, email] of identities) console.log("  " + key + ": " + email);
-console.log("Passed checks: " + passed + "/13");
+console.log("Passed checks: " + passed + "/14");
 if (process.exitCode) process.exit(process.exitCode);
