@@ -47,6 +47,10 @@ async function ensureUser(email) {
   return data.user.id;
 }
 
+const runTag = Date.now().toString(36);
+const slugCH = "asset6-ch-internal-" + runTag;
+const slugA = "asset6-client-a-" + runTag;
+const slugB = "asset6-client-b-" + runTag;
 const ids = {};
 for (const [key, email] of actors) ids[key] = await ensureUser(email);
 
@@ -56,27 +60,24 @@ const { error: roleError } = await admin.from("user_roles").upsert(
 );
 if (roleError) throw roleError;
 
-// Remove only the two named synthetic organizations from a prior local run.
-await admin.from("organizations").delete().in("slug", ["asset6-client-a", "asset6-client-b", "asset6-ch-internal"]);
-
 const { data: orgs, error: orgError } = await admin
   .from("organizations")
   .insert([
-    { name: "CH Internal Test", slug: "asset6-ch-internal", is_ch_internal: true, created_by: ids.owner },
-    { name: "Client A Test", slug: "asset6-client-a", created_by: ids.owner },
-    { name: "Client B Test", slug: "asset6-client-b", created_by: ids.owner },
+    { name: "CH Internal Test", slug: slugCH, is_ch_internal: true, created_by: ids.owner },
+    { name: "Client A Test", slug: slugA, created_by: ids.owner },
+    { name: "Client B Test", slug: slugB, created_by: ids.owner },
   ])
   .select("id, slug");
 if (orgError) throw orgError;
 const org = Object.fromEntries(orgs.map((o) => [o.slug, o.id]));
 const memberships = [
-  [org["asset6-ch-internal"], ids.owner, "owner"],
+  [org[slugCH], ids.owner, "owner"],
   [org["asset6-ch-internal"], ids.contractor, "contractor"],
-  [org["asset6-client-a"], ids.clientAdmin, "client_admin"],
+  [org[slugA], ids.clientAdmin, "client_admin"],
   [org["asset6-client-a"], ids.contributor, "client_contributor"],
   [org["asset6-client-a"], ids.billing, "client_billing"],
   [org["asset6-client-a"], ids.contractor, "contractor"],
-  [org["asset6-client-b"], ids.clientB, "client_admin"],
+  [org[slugB], ids.clientB, "client_admin"],
 ];
 const { error: memberError } = await admin.from("organization_memberships").insert(
   memberships.map(([organization_id, user_id, role]) => ({ organization_id, user_id, role, invited_by: ids.owner }))
@@ -216,6 +217,6 @@ await check("Anonymous user cannot read delivery projects", async () => {
 
 console.log("\nSynthetic identities:");
 for (const [key, email] of actors) console.log("  " + key + ": " + email);
-console.log("Synthetic organization slugs: asset6-client-a, asset6-client-b, asset6-ch-internal");
+console.log("Synthetic organization slugs: " + [slugA, slugB, slugCH].join(", "));
 console.log("Passed checks: " + passed + "/14");
 if (process.exitCode) process.exit(process.exitCode);
