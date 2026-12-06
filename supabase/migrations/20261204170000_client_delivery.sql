@@ -122,7 +122,8 @@ CREATE TABLE public.project_review_requests (
   requested_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   due_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT project_review_requests_id_version_unique UNIQUE (id, file_version_id)
 );
 CREATE INDEX project_review_requests_project_idx ON public.project_review_requests(project_id, status);
 
@@ -134,7 +135,11 @@ CREATE TABLE public.project_approval_decisions (
   decision public.delivery_approval_status NOT NULL CHECK (decision IN ('approved', 'changes_requested')),
   comments text,
   disclaimer_acknowledged boolean NOT NULL CHECK (disclaimer_acknowledged = true),
-  decided_at timestamptz NOT NULL DEFAULT now()
+  decided_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT project_approval_decisions_review_version_fk
+    FOREIGN KEY (review_request_id, file_version_id)
+    REFERENCES public.project_review_requests (id, file_version_id)
+    ON DELETE RESTRICT
 );
 CREATE INDEX project_approval_decisions_version_idx ON public.project_approval_decisions(file_version_id);
 
@@ -227,7 +232,9 @@ AS $$
           m.role IN ('contractor'::public.org_role, 'client_contributor'::public.org_role)
           AND EXISTS (
             SELECT 1 FROM public.project_assignments pa
-            WHERE pa.project_id = p.id AND pa.user_id = auth.uid()
+            WHERE pa.project_id = p.id
+              AND pa.user_id = auth.uid()
+              AND pa.role = m.role
           )
         )
       )
@@ -318,7 +325,9 @@ BEGIN
         v_role = 'contractor'
         AND EXISTS (
           SELECT 1 FROM public.project_assignments pa
-          WHERE pa.project_id = v_project_id AND pa.user_id = auth.uid()
+          WHERE pa.project_id = v_project_id
+            AND pa.user_id = auth.uid()
+            AND pa.role = 'contractor'::public.org_role
         )
       )
     )
@@ -433,6 +442,9 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'assignee must belong to the project organization';
   END IF;
+  IF v_member_role = 'client_billing'::public.org_role THEN
+    RAISE EXCEPTION 'billing-only members cannot be assigned to project content';
+  END IF;
 
   -- Keep the legacy assignment role synchronized with the authoritative
   -- organization membership role; callers cannot elevate it independently.
@@ -475,6 +487,37 @@ $$;
 CREATE TRIGGER project_file_version_advance
   BEFORE INSERT ON public.project_file_versions
   FOR EACH ROW EXECUTE FUNCTION public.advance_project_file_version();
+
+CREATE OR REPLACE FUNCTION public.validate_project_review_request_version()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_project_id uuid;
+  v_current_version integer;
+  v_requested_version integer;
+BEGIN
+  SELECT f.project_id, f.current_version_number, fv.version_number
+    INTO v_project_id, v_current_version, v_requested_version
+  FROM public.project_file_versions fv
+  JOIN public.project_files f ON f.id = fv.project_file_id
+  WHERE fv.id = NEW.file_version_id;
+
+  IF NOT FOUND OR v_project_id IS DISTINCT FROM NEW.project_id THEN
+    RAISE EXCEPTION 'review request version must belong to its project';
+  END IF;
+  IF v_current_version <> v_requested_version THEN
+    RAISE EXCEPTION 'only the current file version can be submitted for review';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER project_review_request_version_check
+  BEFORE INSERT OR UPDATE ON public.project_review_requests
+  FOR EACH ROW EXECUTE FUNCTION public.validate_project_review_request_version();
 
 -- Client actions use narrow RPCs rather than broad table UPDATE privileges.
 CREATE OR REPLACE FUNCTION public.submit_client_input(p_request_id uuid, p_response_text text)
@@ -521,21 +564,25 @@ CREATE OR REPLACE FUNCTION public.record_client_approval(
   p_disclaimer_acknowledged boolean DEFAULT false
 )
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
-DECLARE v_project_id uuid; v_version_id uuid; v_file_id uuid; v_current_version integer; v_requested_version integer; v_decision_id uuid;
+DECLARE v_project_id uuid; v_organization_id uuid; v_version_id uuid; v_file_id uuid; v_current_version integer; v_requested_version integer; v_decision_id uuid;
 BEGIN
   IF p_decision NOT IN ('approved', 'changes_requested')
      OR p_disclaimer_acknowledged IS NOT TRUE
      OR length(COALESCE(p_comments, '')) > 5000 THEN
     RAISE EXCEPTION 'valid review decision and disclaimer acknowledgement required';
   END IF;
-  SELECT rr.project_id, rr.file_version_id, fv.project_file_id, pf.current_version_number, fv.version_number
-  INTO v_project_id, v_version_id, v_file_id, v_current_version, v_requested_version
+  SELECT rr.project_id, p.organization_id, rr.file_version_id, fv.project_file_id, pf.current_version_number, fv.version_number
+  INTO v_project_id, v_organization_id, v_version_id, v_file_id, v_current_version, v_requested_version
   FROM public.project_review_requests rr
+  JOIN public.projects p ON p.id = rr.project_id
   JOIN public.project_file_versions fv ON fv.id = rr.file_version_id
   JOIN public.project_files pf ON pf.id = fv.project_file_id
   WHERE rr.id = p_review_request_id AND rr.status = 'pending'
     AND pf.visibility = 'client_review';
-  IF NOT FOUND OR NOT public.is_project_client(v_project_id) OR NOT public.can_access_project(v_project_id)
+  IF NOT FOUND
+     OR public.current_org_role(v_organization_id) IS DISTINCT FROM 'client_admin'
+     OR NOT public.is_project_client(v_project_id)
+     OR NOT public.can_access_project(v_project_id)
      OR v_current_version <> v_requested_version THEN
     RAISE EXCEPTION 'review request unavailable or file version is no longer current';
   END IF;
@@ -553,7 +600,7 @@ $$;
 
 CREATE OR REPLACE FUNCTION public.get_client_billing_links()
 RETURNS TABLE(id uuid, label text, url text, status text)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
   SELECT b.id, b.label, b.url, b.status
   FROM public.organization_memberships m
   JOIN public.projects p ON p.organization_id = m.organization_id
@@ -561,7 +608,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $
   WHERE m.user_id = auth.uid()
     AND m.role = 'client_billing'::public.org_role
     AND b.status = 'active'
-$;
+$$;
 
 -- Updated-at maintenance.
 CREATE OR REPLACE FUNCTION public.set_delivery_updated_at()
@@ -654,6 +701,8 @@ GRANT INSERT, UPDATE, DELETE ON public.projects, public.project_assignments,
   public.project_files, public.project_file_versions, public.project_review_requests,
   public.project_billing_links, public.project_internal_notes
 TO authenticated;
+REVOKE UPDATE ON public.project_files FROM authenticated;
+GRANT UPDATE (title, description, visibility) ON public.project_files TO authenticated;
 GRANT ALL ON public.organizations, public.organization_memberships,
   public.projects, public.project_assignments, public.project_milestones, public.project_tasks,
   public.project_input_requests, public.project_files, public.project_file_versions,
@@ -662,7 +711,7 @@ GRANT ALL ON public.organizations, public.organization_memberships,
 
 -- Replace permissive legacy policies on shared foundation tables before adding
 -- the Asset 6 policy set. PostgreSQL combines permissive policies with OR.
-DO $
+DO $$
 DECLARE
   v_policy record;
 BEGIN
@@ -674,7 +723,7 @@ BEGIN
   LOOP
     EXECUTE format('DROP POLICY %I ON %I.%I', v_policy.policyname, v_policy.schemaname, v_policy.tablename);
   END LOOP;
-END $;
+END $$;
 
 -- Organization and membership policies.
 CREATE POLICY org_member_read ON public.organizations
@@ -845,38 +894,14 @@ CREATE POLICY billing_link_delete ON public.project_billing_links
 
 -- Internal notes are never visible to client roles.
 CREATE POLICY internal_notes_read ON public.project_internal_notes
-  FOR SELECT TO authenticated USING (
-    public.can_access_project(project_id)
-    AND (
-      public.can_manage_project(project_id)
-      OR public.current_org_role((SELECT organization_id FROM public.projects WHERE id = project_id)) = 'contractor'
-    )
-  );
+  FOR SELECT TO authenticated USING (public.is_ch_internal_staff(auth.uid()));
 CREATE POLICY internal_notes_manage ON public.project_internal_notes
-  FOR ALL TO authenticated USING (
-    public.can_access_project(project_id)
-    AND (
-      public.can_manage_project(project_id)
-      OR public.current_org_role((SELECT organization_id FROM public.projects WHERE id = project_id)) = 'contractor'
-    )
-  )
-  WITH CHECK (
-    public.can_access_project(project_id)
-    AND author_id = auth.uid()
-    AND (
-      public.can_manage_project(project_id)
-      OR public.current_org_role((SELECT organization_id FROM public.projects WHERE id = project_id)) = 'contractor'
-    )
-  );
+  FOR ALL TO authenticated
+  USING (public.is_ch_internal_staff(auth.uid()))
+  WITH CHECK (public.is_ch_internal_staff(auth.uid()) AND author_id = auth.uid());
 
 CREATE POLICY audit_read_internal ON public.delivery_audit_events
-  FOR SELECT TO authenticated USING (
-    organization_id IS NOT NULL
-    AND (
-      public.is_ch_internal_staff(auth.uid())
-      OR public.current_org_role(organization_id) IN ('owner', 'team_member')
-    )
-  );
+  FOR SELECT TO authenticated USING (public.is_ch_internal_staff(auth.uid()));
 
 -- Private project file storage. Bucket limits are enforced by Supabase Storage and RLS.
 INSERT INTO storage.buckets(id, name, public, file_size_limit, allowed_mime_types)

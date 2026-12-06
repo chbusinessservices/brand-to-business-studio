@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS public.organization_memberships (
 
 CREATE TABLE IF NOT EXISTS public.projects (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id UUID REFERENCES public.organizations(id) ON DELETE CASCADE,
+  organization_id UUID NOT NULL REFERENCES public.organizations(id) ON DELETE RESTRICT,
   name TEXT NOT NULL,
   objective TEXT,
   scope_summary TEXT,
@@ -84,7 +84,8 @@ CREATE TABLE IF NOT EXISTS public.project_assignments (
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   role public.org_role NOT NULL,
   assigned_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT project_assignments_project_user_unique UNIQUE (project_id, user_id)
 );
 
 -- ============================================================================
@@ -159,19 +160,26 @@ CREATE TABLE IF NOT EXISTS public.review_requests (
   requested_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   status public.approval_status NOT NULL DEFAULT 'pending',
   priority TEXT NOT NULL DEFAULT 'normal',
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT review_requests_id_version_unique UNIQUE (id, file_version_id)
 );
 
 CREATE TABLE IF NOT EXISTS public.approval_decisions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  review_request_id UUID NOT NULL REFERENCES public.review_requests(id) ON DELETE CASCADE,
-  file_version_id UUID NOT NULL REFERENCES public.file_versions(id) ON DELETE CASCADE,
+  review_request_id UUID NOT NULL UNIQUE REFERENCES public.review_requests(id) ON DELETE RESTRICT,
+  file_version_id UUID NOT NULL REFERENCES public.file_versions(id) ON DELETE RESTRICT,
   decided_by UUID NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
-  decision public.approval_status NOT NULL,
+  decision public.approval_status NOT NULL
+    CHECK (decision IN ('approved', 'changes_requested')),
   comments TEXT,
-  disclaimer_acknowledged BOOLEAN NOT NULL DEFAULT true,
+  disclaimer_acknowledged BOOLEAN NOT NULL
+    CHECK (disclaimer_acknowledged IS TRUE),
   version_commented TEXT,
-  decided_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  decided_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT approval_decisions_review_version_fk
+    FOREIGN KEY (review_request_id, file_version_id)
+    REFERENCES public.review_requests (id, file_version_id)
+    ON DELETE RESTRICT
 );
 
 -- Auto-invalidate prior approvals when new file version is uploaded
@@ -223,7 +231,7 @@ CREATE TABLE IF NOT EXISTS public.audit_events (
   actor_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   organization_id UUID REFERENCES public.organizations(id) ON DELETE SET NULL,
   project_id UUID REFERENCES public.projects(id) ON DELETE SET NULL,
-  action TEXT NOT NULL CHECK (action LIKE '%UPDATE%' OR action LIKE '%DELETE%'),
+  action TEXT NOT NULL CHECK (action IN ('INSERT', 'UPDATE', 'DELETE')),
   target_table TEXT NOT NULL,
   target_id UUID,
   metadata JSONB DEFAULT '{}'::jsonb,
@@ -309,8 +317,14 @@ BEGIN
   ) OR EXISTS (
     SELECT 1
     FROM public.project_assignments pa
+    JOIN public.projects p ON p.id = pa.project_id
+    JOIN public.organization_memberships om
+      ON om.organization_id = p.organization_id
+     AND om.user_id = pa.user_id
+     AND om.role = pa.role
     WHERE pa.user_id = uid
       AND pa.project_id = pid
+      AND om.role IN ('contractor', 'client_contributor')
   );
 END;
 $$;
