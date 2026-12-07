@@ -34,6 +34,12 @@ BEGIN
     'client_review',
     'owner_prep'
   );
+EXCEPTION
+  WHEN duplicate_object THEN
+    NULL;
+END
+$$;
+
 DO $$
 BEGIN
   CREATE TYPE public.trust_pillar AS ENUM (
@@ -95,7 +101,7 @@ CREATE TABLE IF NOT EXISTS public.projects (
   objective TEXT,
   scope_summary TEXT,
   exclusions TEXT,
-  active_pillars public.trust_pillar[] NOT NULL DEFAULT ARRAY['CODE', 'SHIELD', 'SIGNAL', 'SYSTEM'],
+  active_pillars public.trust_pillar[] NOT NULL DEFAULT ARRAY['CODE', 'SHIELD', 'SIGNAL', 'SYSTEM']::public.trust_pillar[],
   status TEXT NOT NULL DEFAULT 'onboarding',
   billing_url TEXT,
   handoff_notes TEXT,
@@ -418,15 +424,23 @@ CREATE POLICY "files_scoped_read" ON public.files FOR SELECT
     AND (public.is_ch_internal_staff(auth.uid()) OR visibility = 'client_review')
   );
 
-CREATE POLICY "file_versions_scoped_read" ON public.file_versions FOR SELECT
-  USING (
-    exists (
-      SELECT 1 FROM public.files f
-      WHERE f.id = file_id 
-        AND public.has_scoped_project_access(auth.uid(), f.project_id)
-        AND (f.visibility = 'client_review' OR public.is_ch_internal_staff(auth.uid()))
-    )
-  );
+CREATE POLICY "file_versions_scoped_read"
+ON public.file_versions FOR SELECT
+USING (
+  EXISTS (
+    SELECT 1
+    FROM public.files f
+    WHERE f.id = file_versions.file_id
+      AND public.has_scoped_project_access(auth.uid(), f.project_id)
+      AND (
+        public.is_ch_internal_staff(auth.uid())
+        OR (
+          f.visibility = 'client_review'
+          AND file_versions.visibility = 'client_review'
+        )
+      )
+  )
+);
 
 -- Approval Decisions: Only assigned admin or CH staff can write; others read only
 CREATE POLICY "review_requests_read" ON public.review_requests FOR SELECT
@@ -451,19 +465,31 @@ CREATE POLICY "approval_decisions_read" ON public.approval_decisions FOR SELECT
     )
   );
 
-CREATE POLICY "approval_decisions_write" ON public.approval_decisions FOR INSERT
-  WITH CHECK (
-    decided_by = auth.uid() 
-    AND (public.is_ch_internal_staff(auth.uid()) 
-         OR EXISTS (
-           SELECT 1 FROM public.review_requests rr
-           JOIN public.project_assignments pa ON pa.project_id = rr.project_id
-           WHERE rr.id = review_request_id 
-             AND pa.user_id = auth.uid() 
-             AND pa.role = 'client_admin'
-         )
+CREATE POLICY "approval_decisions_write"
+ON public.approval_decisions FOR INSERT
+WITH CHECK (
+  decided_by = auth.uid()
+  AND (
+    public.is_ch_internal_staff(auth.uid())
+    OR EXISTS (
+      SELECT 1
+      FROM public.review_requests rr
+      JOIN public.projects p
+        ON p.id = rr.project_id
+      JOIN public.project_assignments pa
+        ON pa.project_id = p.id
+       AND pa.user_id = auth.uid()
+       AND pa.role = 'client_admin'
+      JOIN public.organization_memberships om
+        ON om.organization_id = p.organization_id
+       AND om.user_id = pa.user_id
+       AND om.role = pa.role
+      WHERE rr.id = approval_decisions.review_request_id
+        AND rr.status = 'pending'
+        AND public.has_scoped_project_access(auth.uid(), rr.project_id)
     )
-  );
+  )
+);
 
 -- Internal Notes: Strictly CH staff only (zero client access)
 CREATE POLICY "internal_notes_staff_only" ON public.internal_notes FOR ALL

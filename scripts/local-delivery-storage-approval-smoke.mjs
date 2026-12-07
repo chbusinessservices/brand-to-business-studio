@@ -75,11 +75,18 @@ const { data: project, error: projectError } = await admin.from("projects").inse
 }).select("id").single();
 if (projectError) throw projectError;
 
-const { error: assignmentError } = await admin.from("project_assignments").insert({
-  project_id: project.id,
-  user_id: ids.contractor,
-  assigned_by: ids.owner,
-});
+const { error: assignmentError } = await admin.from("project_assignments").insert([
+  {
+    project_id: project.id,
+    user_id: ids.client,
+    assigned_by: ids.owner,
+  },
+  {
+    project_id: project.id,
+    user_id: ids.contractor,
+    assigned_by: ids.owner,
+  },
+]);
 if (assignmentError) throw assignmentError;
 
 async function signedInClient(key) {

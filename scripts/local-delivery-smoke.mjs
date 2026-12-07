@@ -23,27 +23,18 @@ if (apiHost !== "127.0.0.1" && apiHost !== "localhost") {
 const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
 const anon = createClient(url, anonKey, { auth: { persistSession: false } });
 
+const runTag = Date.now().toString(36);
+
 const actors = [
-  ["owner", "asset6-owner@example.test"],
-  ["clientAdmin", "asset6-client-a-admin@example.test"],
-  ["contributor", "asset6-client-a-contributor@example.test"],
-  ["billing", "asset6-client-a-billing@example.test"],
-  ["clientB", "asset6-client-b-admin@example.test"],
-  ["contractor", "asset6-contractor@example.test"],
+  ["owner", `asset6-owner-${runTag}@example.test`],
+  ["clientAdmin", `asset6-client-a-admin-${runTag}@example.test`],
+  ["contributor", `asset6-client-a-contributor-${runTag}@example.test`],
+  ["billing", `asset6-client-a-billing-${runTag}@example.test`],
+  ["clientB", `asset6-client-b-admin-${runTag}@example.test`],
+  ["contractor", `asset6-contractor-${runTag}@example.test`],
 ];
 
 async function ensureUser(email) {
-  const { data: listed, error: listError } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-  if (listError) throw listError;
-  const existing = listed.users.find((u) => u.email?.toLowerCase() === email);
-  if (existing) {
-    const { data, error } = await admin.auth.admin.updateUserById(existing.id, {
-      password,
-      email_confirm: true,
-    });
-    if (error) throw error;
-    return data.user.id;
-  }
   const { data, error } = await admin.auth.admin.createUser({
     email,
     password,
@@ -53,7 +44,6 @@ async function ensureUser(email) {
   return data.user.id;
 }
 
-const runTag = Date.now().toString(36);
 const slugCH = "asset6-ch-internal-" + runTag;
 const slugA = "asset6-client-a-" + runTag;
 const slugB = "asset6-client-b-" + runTag;
@@ -64,8 +54,8 @@ const { data: orgs, error: orgError } = await admin
   .from("organizations")
   .insert([
     { name: "CH Internal Test", slug: slugCH, is_ch_internal: true, created_by: ids.owner },
-    { name: "Client A Test", slug: slugA, created_by: ids.owner },
-    { name: "Client B Test", slug: slugB, created_by: ids.owner },
+    { name: "Client A Test", slug: slugA, is_ch_internal: false, created_by: ids.owner },
+    { name: "Client B Test", slug: slugB, is_ch_internal: false, created_by: ids.owner },
   ])
   .select("id, slug");
 if (orgError) throw orgError;
@@ -190,9 +180,9 @@ await check("Client role cannot read internal notes", async () => {
   const got = await rows(clientAdmin, "project_internal_notes");
   if (got.length) throw new Error("Internal note leaked");
 });
-await check("Assigned contractor can read internal notes", async () => {
+await check("Assigned contractor cannot read internal notes", async () => {
   const got = await rows(contractor, "project_internal_notes");
-  if (got.length !== 1) throw new Error("Expected one internal note, got " + got.length);
+  if (got.length) throw new Error("Internal note leaked to contractor");
 });
 await check("Client role cannot read owner-prep files", async () => {
   const got = await rows(clientAdmin, "project_files");
