@@ -22,8 +22,8 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedWorkspaceRouteImport } from './routes/_authenticated/workspace'
 import { Route as AuthenticatedPortalRouteImport } from './routes/_authenticated/portal'
+import { Route as AuthenticatedWorkspaceRouteImport } from './routes/_authenticated/workspace'
 import { Route as ExamplesIndexRouteImport } from './routes/examples.index'
 import { Route as ExamplesSampleClientHandoffRouteImport } from './routes/examples.sample-client-handoff'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
@@ -96,14 +96,14 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedWorkspaceRoute = AuthenticatedWorkspaceRouteImport.update({
-  id: '/workspace',
-  path: '/workspace',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedPortalRoute = AuthenticatedPortalRouteImport.update({
   id: '/portal',
   path: '/portal',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedWorkspaceRoute = AuthenticatedWorkspaceRouteImport.update({
+  id: '/workspace',
+  path: '/workspace',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ExamplesIndexRoute = ExamplesIndexRouteImport.update({
@@ -159,8 +159,8 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/workspace': typeof AuthenticatedWorkspaceRoute
   '/portal': typeof AuthenticatedPortalRoute
+  '/workspace': typeof AuthenticatedWorkspaceRoute
   '/examples/sample-client-handoff': typeof ExamplesSampleClientHandoffRoute
   '/services/cleaning-business-setup': typeof ServicesCleaningBusinessSetupRoute
   '/services/client-journey-systems': typeof ServicesClientJourneySystemsRoute
@@ -182,8 +182,8 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/workspace': typeof AuthenticatedWorkspaceRoute
   '/portal': typeof AuthenticatedPortalRoute
+  '/workspace': typeof AuthenticatedWorkspaceRoute
   '/examples/sample-client-handoff': typeof ExamplesSampleClientHandoffRoute
   '/services/cleaning-business-setup': typeof ServicesCleaningBusinessSetupRoute
   '/services/client-journey-systems': typeof ServicesClientJourneySystemsRoute
@@ -207,8 +207,8 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
-  '/_authenticated/workspace': typeof AuthenticatedWorkspaceRoute
   '/_authenticated/portal': typeof AuthenticatedPortalRoute
+  '/_authenticated/workspace': typeof AuthenticatedWorkspaceRoute
   '/examples/sample-client-handoff': typeof ExamplesSampleClientHandoffRoute
   '/services/cleaning-business-setup': typeof ServicesCleaningBusinessSetupRoute
   '/services/client-journey-systems': typeof ServicesClientJourneySystemsRoute
@@ -232,8 +232,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terms'
     | '/dashboard'
-    | '/workspace'
     | '/portal'
+    | '/workspace'
     | '/examples/sample-client-handoff'
     | '/services/cleaning-business-setup'
     | '/services/client-journey-systems'
@@ -255,8 +255,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terms'
     | '/dashboard'
-    | '/workspace'
     | '/portal'
+    | '/workspace'
     | '/examples/sample-client-handoff'
     | '/services/cleaning-business-setup'
     | '/services/client-journey-systems'
@@ -279,8 +279,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terms'
     | '/_authenticated/dashboard'
-    | '/_authenticated/workspace'
     | '/_authenticated/portal'
+    | '/_authenticated/workspace'
     | '/examples/sample-client-handoff'
     | '/services/cleaning-business-setup'
     | '/services/client-journey-systems'
@@ -398,11 +398,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/workspace': {
-      id: '/_authenticated/workspace'
-      path: '/workspace'
-      fullPath: '/workspace'
-      preLoaderRoute: typeof AuthenticatedWorkspaceRouteImport
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/portal': {
@@ -412,11 +412,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+    '/_authenticated/workspace': {
+      id: '/_authenticated/workspace'
+      path: '/workspace'
+      fullPath: '/workspace'
+      preLoaderRoute: typeof AuthenticatedWorkspaceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/examples/': {
@@ -473,14 +473,14 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
-  AuthenticatedWorkspaceRoute: typeof AuthenticatedWorkspaceRoute
   AuthenticatedPortalRoute: typeof AuthenticatedPortalRoute
+  AuthenticatedWorkspaceRoute: typeof AuthenticatedWorkspaceRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
-  AuthenticatedWorkspaceRoute: AuthenticatedWorkspaceRoute,
   AuthenticatedPortalRoute: AuthenticatedPortalRoute,
+  AuthenticatedWorkspaceRoute: AuthenticatedWorkspaceRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

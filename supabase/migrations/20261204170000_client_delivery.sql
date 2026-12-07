@@ -516,8 +516,10 @@ END;
 $$;
 
 CREATE TRIGGER project_review_request_version_check
-  BEFORE INSERT OR UPDATE ON public.project_review_requests
-  FOR EACH ROW EXECUTE FUNCTION public.validate_project_review_request_version();
+  BEFORE INSERT OR UPDATE OF project_id, file_version_id
+  ON public.project_review_requests
+  FOR EACH ROW
+  EXECUTE FUNCTION public.validate_project_review_request_version();
 
 -- Client actions use narrow RPCs rather than broad table UPDATE privileges.
 CREATE OR REPLACE FUNCTION public.submit_client_input(p_request_id uuid, p_response_text text)

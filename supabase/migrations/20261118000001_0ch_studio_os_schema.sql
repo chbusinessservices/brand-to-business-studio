@@ -12,29 +12,55 @@ BEGIN;
 -- STEP 1: SAFE ENUM TYPE CREATION (With duplicate handling for idempotency)
 -- ============================================================================
 
-DO $$ 
-  BEGIN
-    CREATE TYPE public.org_role AS ENUM ('owner', 'team_member', 'contractor', 'client_admin', 'client_contributor', 'client_billing');
-  EXCEPTION WHEN duplicate_object THEN END;
-END $$;
+DO $$
+BEGIN
+  CREATE TYPE public.org_role AS ENUM (
+    'owner',
+    'team_member',
+    'contractor',
+    'client_admin',
+    'client_contributor',
+    'client_billing'
+  );
+EXCEPTION
+  WHEN duplicate_object THEN
+    NULL;
+END
+$$;
 
-DO $$ 
-  BEGIN
-    CREATE TYPE public.trust_pillar AS ENUM ('CODE', 'SHIELD', 'SIGNAL', 'SYSTEM');
-  EXCEPTION WHEN duplicate_object THEN END;
-END $$;
+DO $$
+BEGIN
+  CREATE TYPE public.item_visibility AS ENUM (
+    'client_review',
+    'owner_prep'
+  );
+DO $$
+BEGIN
+  CREATE TYPE public.trust_pillar AS ENUM (
+    'CODE',
+    'SHIELD',
+    'SIGNAL',
+    'SYSTEM'
+  );
+EXCEPTION
+  WHEN duplicate_object THEN
+    NULL;
+END
+$$;
 
-DO $$ 
-  BEGIN
-    CREATE TYPE public.item_visibility AS ENUM ('client_review', 'owner_prep');
-  EXCEPTION WHEN duplicate_object THEN END;
-END $$;
-
-DO $$ 
-  BEGIN
-    CREATE TYPE public.approval_status AS ENUM ('pending', 'approved', 'changes_requested', 'superseded');
-  EXCEPTION WHEN duplicate_object THEN END;
-END $$;
+DO $$
+BEGIN
+  CREATE TYPE public.approval_status AS ENUM (
+    'pending',
+    'approved',
+    'changes_requested',
+    'superseded'
+  );
+EXCEPTION
+  WHEN duplicate_object THEN
+    NULL;
+END
+$$;
 
 -- ============================================================================
 -- STEP 2: MULTI-TENANT ORGANIZATIONS & MEMBERSHIPS (Gap 1 & 3)
