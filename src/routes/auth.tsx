@@ -20,7 +20,7 @@ async function deliveryHome(userId: string): Promise<"/workspace" | "/portal"> {
   return "/portal";
 }
 
-export const Route = createFileRoute("/auth/")({
+export const Route = createFileRoute("/auth")({
   ssr: false,
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();

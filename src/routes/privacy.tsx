@@ -7,7 +7,7 @@ const TITLE = "Privacy information — CH Business Services";
 const DESCRIPTION =
   "How CH Business Services handles information submitted through the inquiry form and Business Backup Check, along with project delivery, client portal, booking, and site analytics.";
 
-export const Route = createFileRoute("/privacy/")({
+export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
       { title: TITLE },

@@ -5,7 +5,7 @@ import { PageIntro, PageShell, pageHead } from "@/components/site/PageShell";
 import { submitBackupAssessment } from "@/lib/backup-assessment.functions";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/business-backup-check/")({
+export const Route = createFileRoute("/business-backup-check")({
   head: () => pageHead("/business-backup-check/", "Business Backup Check", "A practical 10-area self-assessment to identify where your business foundation may need attention."),
   component: BusinessBackupCheck,
 });
