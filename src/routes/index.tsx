@@ -55,11 +55,21 @@ function IndexComponent() {
           <div className="mx-auto grid max-w-7xl gap-6 px-5 py-14 md:grid-cols-12 md:px-10 md:py-20">
             <div className="md:col-span-7">
               <p className="eyebrow text-muted-foreground">Start with clarity</p>
-              <h2 className="display mt-4 text-3xl md:text-4xl">Find the gaps behind your business.</h2>
-              <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">The free Business Backup Check reviews ten areas of your business foundation and helps identify where BUILD, CONNECT, or GROW support may be useful.</p>
+              <h2 className="display mt-4 text-3xl md:text-4xl">
+                Find the gaps behind your business.
+              </h2>
+              <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">
+                The free Business Backup Check reviews ten areas of your business foundation and
+                helps identify where BUILD, CONNECT, or GROW support may be useful.
+              </p>
             </div>
             <div className="flex items-center md:col-span-4 md:col-start-9">
-              <a href="/business-backup-check" className="inline-flex items-center border bg-background px-5 py-3 text-sm font-medium hover:bg-muted">Take the Business Backup Check →</a>
+              <a
+                href="/business-backup-check"
+                className="inline-flex items-center border bg-background px-5 py-3 text-sm font-medium hover:bg-muted"
+              >
+                Take the Business Backup Check →
+              </a>
             </div>
           </div>
         </section>

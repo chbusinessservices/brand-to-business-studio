@@ -1,7 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { ArrowUp, Check, ClipboardCopy, FileText, Loader2, MessageSquareText, RotateCcw, Square } from "lucide-react";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import {
+  ArrowUp,
+  Check,
+  ClipboardCopy,
+  FileText,
+  Loader2,
+  MessageSquareText,
+  RotateCcw,
+  Square,
+} from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -16,7 +31,8 @@ import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
-type StreamLine = { type: "delta"; text: string } | { type: "done" } | { type: "error"; message: string };
+type StreamLine =
+  { type: "delta"; text: string } | { type: "done" } | { type: "error"; message: string };
 
 const ENDPOINT = "/api/public/agency-agent-chat";
 const FALLBACK_ERROR =
@@ -98,9 +114,13 @@ export function AssistantWidget() {
     const ac = new AbortController();
     abortRef.current = ac;
     try {
-      const reply = await streamAgent({ agentRole: role, messages: history }, (full) => {
-        setMessages([...history, { role: "assistant", content: full }]);
-      }, ac.signal);
+      const reply = await streamAgent(
+        { agentRole: role, messages: history },
+        (full) => {
+          setMessages([...history, { role: "assistant", content: full }]);
+        },
+        ac.signal,
+      );
       setMessages([...history, { role: "assistant", content: reply }]);
     } catch (err) {
       if (ac.signal.aborted) {
@@ -217,7 +237,9 @@ export function AssistantWidget() {
                   onClick={() => setRole(r)}
                   className={cn(
                     "border-r px-2 py-3 text-xs font-medium leading-tight transition-colors last:border-r-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-60 sm:text-[0.8rem]",
-                    selected ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    selected
+                      ? "bg-foreground text-background"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
                   )}
                 >
                   {AGENT_ROLE_INFO[r].label}
@@ -226,7 +248,12 @@ export function AssistantWidget() {
             })}
           </div>
 
-          <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 py-5" aria-live="polite" aria-busy={pending !== null}>
+          <div
+            ref={scrollRef}
+            className="flex-1 overflow-y-auto px-5 py-5"
+            aria-live="polite"
+            aria-busy={pending !== null}
+          >
             <p className="text-sm text-muted-foreground">{info.blurb}</p>
 
             {messages.length === 0 && (
@@ -246,19 +273,29 @@ export function AssistantWidget() {
 
             <ol className="mt-4 grid gap-4">
               {messages.map((m, i) => (
-                <li key={i} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
+                <li
+                  key={i}
+                  className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}
+                >
                   <div
                     className={cn(
                       "max-w-[88%] text-[0.95rem] leading-relaxed",
-                      m.role === "user" ? "bg-foreground px-3.5 py-2.5 text-background" : "border-l-2 border-stone pl-3.5",
+                      m.role === "user"
+                        ? "bg-foreground px-3.5 py-2.5 text-background"
+                        : "border-l-2 border-stone pl-3.5",
                     )}
                   >
-                    <span className="sr-only">{m.role === "user" ? "You said:" : "Guide replied:"}</span>
+                    <span className="sr-only">
+                      {m.role === "user" ? "You said:" : "Guide replied:"}
+                    </span>
                     {m.role === "assistant" ? (
                       m.content ? (
                         <AssistantMarkdown text={m.content} />
                       ) : (
-                        <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-label="Writing a reply" />
+                        <Loader2
+                          className="h-4 w-4 animate-spin text-muted-foreground"
+                          aria-label="Writing a reply"
+                        />
                       )
                     ) : (
                       <p className="whitespace-pre-wrap">{m.content}</p>
@@ -276,7 +313,10 @@ export function AssistantWidget() {
                 {summary ? (
                   <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed">{summary}</p>
                 ) : (
-                  <Loader2 className="mt-3 h-4 w-4 animate-spin text-muted-foreground" aria-label="Writing summary" />
+                  <Loader2
+                    className="mt-3 h-4 w-4 animate-spin text-muted-foreground"
+                    aria-label="Writing summary"
+                  />
                 )}
                 {summary && pending === null && (
                   <>
@@ -290,7 +330,8 @@ export function AssistantWidget() {
                       </Button>
                     </div>
                     <p className="mt-3 text-xs text-muted-foreground">
-                      Review and edit it in the form before sending. Adding it does not send anything.
+                      Review and edit it in the form before sending. Adding it does not send
+                      anything.
                     </p>
                   </>
                 )}
@@ -301,8 +342,13 @@ export function AssistantWidget() {
               <div role="alert" className="mt-5 border border-destructive/40 p-3 text-sm">
                 <p className="text-destructive">{error}</p>
                 <p className="mt-2 text-muted-foreground">
-                  <a className="underline" href={SITE.emailHref}>{SITE.email}</a> ·{" "}
-                  <a className="underline" href={SITE.phoneHref}>{SITE.phone}</a>
+                  <a className="underline" href={SITE.emailHref}>
+                    {SITE.email}
+                  </a>{" "}
+                  ·{" "}
+                  <a className="underline" href={SITE.phoneHref}>
+                    {SITE.phone}
+                  </a>
                 </p>
               </div>
             )}
@@ -361,11 +407,22 @@ export function AssistantWidget() {
                   className="min-h-[52px] resize-none text-base"
                 />
                 {pending ? (
-                  <Button type="button" size="icon" variant="outline" onClick={() => abortRef.current?.abort()} aria-label="Stop">
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="outline"
+                    onClick={() => abortRef.current?.abort()}
+                    aria-label="Stop"
+                  >
                     <Square aria-hidden />
                   </Button>
                 ) : (
-                  <Button type="submit" size="icon" disabled={!draft.trim()} aria-label="Send question">
+                  <Button
+                    type="submit"
+                    size="icon"
+                    disabled={!draft.trim()}
+                    aria-label="Send question"
+                  >
                     <ArrowUp aria-hidden />
                   </Button>
                 )}
@@ -376,15 +433,24 @@ export function AssistantWidget() {
               Ready to talk?{" "}
               {SITE.bookingUrl && (
                 <>
-                  <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                  <a
+                    href={SITE.bookingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
                     Book a clarity call
                   </a>
                   {" · "}
                 </>
               )}
-              <a href={SITE.emailHref} className="underline">Email</a>
+              <a href={SITE.emailHref} className="underline">
+                Email
+              </a>
               {" · "}
-              <a href={SITE.phoneHref} className="underline">{SITE.phone}</a>
+              <a href={SITE.phoneHref} className="underline">
+                {SITE.phone}
+              </a>
             </p>
           </div>
         </SheetContent>
@@ -398,8 +464,12 @@ function AssistantMarkdown({ text }: { text: string }) {
     <ReactMarkdown
       components={{
         p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
-        ul: ({ children }) => <ul className="mb-2 list-disc space-y-1 pl-5 last:mb-0">{children}</ul>,
-        ol: ({ children }) => <ol className="mb-2 list-decimal space-y-1 pl-5 last:mb-0">{children}</ol>,
+        ul: ({ children }) => (
+          <ul className="mb-2 list-disc space-y-1 pl-5 last:mb-0">{children}</ul>
+        ),
+        ol: ({ children }) => (
+          <ol className="mb-2 list-decimal space-y-1 pl-5 last:mb-0">{children}</ol>
+        ),
         strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
         a: ({ href, children }) => (
           <a href={href} target="_blank" rel="noopener noreferrer" className="underline">

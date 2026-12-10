@@ -1,7 +1,7 @@
 /**
  * Route Manifest - CH Business Services Operating Platform Specification v2.0
  * Reference: Comprehensive 6,400-word specification (Version 2.0)
- * 
+ *
  * All routes must align with the architecture defined in Section 3 and route map.
  */
 
@@ -16,7 +16,7 @@ export const ROUTE_MANIFEST = [
     phase: "P1",
     purpose: "Explain promise, focus, choices, proof and next step",
     indexing: "index_if_published",
-    release_gate: "Approved copy, working links, accessibility and functional tests"
+    release_gate: "Approved copy, working links, accessibility and functional tests",
   },
   {
     id: "services-index",
@@ -25,7 +25,7 @@ export const ROUTE_MANIFEST = [
     phase: "P1",
     purpose: "Choose a relevant scoped offer",
     indexing: "index_if_published",
-    release_gate: "Approved copy, working links, accessibility and functional tests"
+    release_gate: "Approved copy, working links, accessibility and functional tests",
   },
   {
     id: "services-cleaning-business-setup",
@@ -34,7 +34,7 @@ export const ROUTE_MANIFEST = [
     phase: "P1",
     purpose: "Primary proposed full scoped setup",
     indexing: "index_if_published",
-    release_gate: "Approved copy, working links, accessibility and functional tests"
+    release_gate: "Approved copy, working links, accessibility and functional tests",
   },
   {
     id: "services-websites-inquiry",
@@ -43,7 +43,7 @@ export const ROUTE_MANIFEST = [
     phase: "P1",
     purpose: "Focused website and inquiry implementation",
     indexing: "index_if_published",
-    release_gate: "Approved copy, working links, accessibility and functional tests"
+    release_gate: "Approved copy, working links, accessibility and functional tests",
   },
   {
     id: "services-client-journey-systems",
@@ -52,7 +52,7 @@ export const ROUTE_MANIFEST = [
     phase: "P1",
     purpose: "Bounded operational handoff improvement",
     indexing: "index_if_published",
-    release_gate: "Approved copy, working links, accessibility and functional tests"
+    release_gate: "Approved copy, working links, accessibility and functional tests",
   },
   {
     id: "how-we-work",
@@ -61,7 +61,7 @@ export const ROUTE_MANIFEST = [
     phase: "P1",
     purpose: "Explain Trust OS, delivery and accountability",
     indexing: "index_if_published",
-    release_gate: "Approved copy, working links, accessibility and functional tests"
+    release_gate: "Approved copy, working links, accessibility and functional tests",
   },
   {
     id: "examples-index",
@@ -70,7 +70,7 @@ export const ROUTE_MANIFEST = [
     phase: "P1",
     purpose: "Separate samples, internal work and client evidence",
     indexing: "index_if_published",
-    release_gate: "Approved copy, working links, accessibility and functional tests"
+    release_gate: "Approved copy, working links, accessibility and functional tests",
   },
   {
     id: "examples-sample-client-handoff",
@@ -79,7 +79,7 @@ export const ROUTE_MANIFEST = [
     phase: "P1",
     purpose: "Clearly labeled fictional/CH illustrative artifact",
     indexing: "index_if_published",
-    release_gate: "Approved copy, working links, accessibility and functional tests"
+    release_gate: "Approved copy, working links, accessibility and functional tests",
   },
   {
     id: "about",
@@ -88,7 +88,7 @@ export const ROUTE_MANIFEST = [
     phase: "P1",
     purpose: "Actual experience, operating principles and limits",
     indexing: "index_if_published",
-    release_gate: "Approved copy, working links, accessibility and functional tests"
+    release_gate: "Approved copy, working links, accessibility and functional tests",
   },
   {
     id: "business-backup-check",
@@ -97,7 +97,7 @@ export const ROUTE_MANIFEST = [
     phase: "P1",
     purpose: "Ungated useful reflection, no validated scoring",
     indexing: "index_if_published",
-    release_gate: "Approved copy, working links, accessibility and functional tests"
+    release_gate: "Approved copy, working links, accessibility and functional tests",
   },
   {
     id: "contact",
@@ -106,7 +106,7 @@ export const ROUTE_MANIFEST = [
     phase: "P1",
     purpose: "Working low-data request flow",
     indexing: "index_if_published",
-    release_gate: "Approved copy, working links, accessibility and functional tests"
+    release_gate: "Approved copy, working links, accessibility and functional tests",
   },
   {
     id: "privacy",
@@ -115,7 +115,7 @@ export const ROUTE_MANIFEST = [
     phase: "P1",
     purpose: "Accurately explain actual processing",
     indexing: "index_if_published",
-    release_gate: "Approved copy, working links, accessibility and functional tests"
+    release_gate: "Approved copy, working links, accessibility and functional tests",
   },
   {
     id: "terms",
@@ -124,7 +124,7 @@ export const ROUTE_MANIFEST = [
     phase: "P1",
     purpose: "Appropriate website-use terms, not substitute for service agreement",
     indexing: "index_if_published",
-    release_gate: "Approved copy, working links, accessibility and functional tests"
+    release_gate: "Approved copy, working links, accessibility and functional tests",
   },
   {
     id: "accessibility",
@@ -133,7 +133,7 @@ export const ROUTE_MANIFEST = [
     phase: "P1",
     purpose: "Actual accessibility work, contact and known limitations",
     indexing: "index_if_published",
-    release_gate: "Approved copy, working links, accessibility and functional tests"
+    release_gate: "Approved copy, working links, accessibility and functional tests",
   },
 
   // P2 ROUTES (Auth & Client Workspace)
@@ -144,7 +144,7 @@ export const ROUTE_MANIFEST = [
     phase: "P2",
     purpose: "Secure entry, session recovery and role-based routing",
     indexing: "noindex",
-    release_gate: "Verified auth, safe redirects, enumeration defenses"
+    release_gate: "Verified auth, safe redirects, enumeration defenses",
   },
   {
     id: "sign-in",
@@ -153,7 +153,7 @@ export const ROUTE_MANIFEST = [
     phase: "P2",
     purpose: "Secure entry, session recovery and role-based routing",
     indexing: "noindex",
-    release_gate: "Verified auth, safe redirects"
+    release_gate: "Verified auth, safe redirects",
   },
   {
     id: "sign-up",
@@ -162,7 +162,7 @@ export const ROUTE_MANIFEST = [
     phase: "P2",
     purpose: "Secure entry with invitation handling",
     indexing: "noindex",
-    release_gate: "Verified auth, safe redirects"
+    release_gate: "Verified auth, safe redirects",
   },
 
   // P3 PROVIDER WORKSPACE (Conditional)
@@ -173,7 +173,7 @@ export const ROUTE_MANIFEST = [
     phase: "P3",
     purpose: "Explain selective provider participation and application",
     indexing: "index_if_published",
-    release_gate: "Specific offer/evidence/workflow approved"
+    release_gate: "Specific offer/evidence/workflow approved",
   },
 
   // P4+ ROUTES (Conditional)
@@ -184,7 +184,7 @@ export const ROUTE_MANIFEST = [
     phase: "P2_OR_LATER",
     purpose: "Collect minimal relevant provider proposal",
     indexing: "index_if_published",
-    release_gate: "Specific offer/evidence/workflow approved"
+    release_gate: "Specific offer/evidence/workflow approved",
   },
 
   // SYSTEM ROUTES - request-received error states
@@ -195,7 +195,7 @@ export const ROUTE_MANIFEST = [
     phase: "P1_AS_NEEDED",
     purpose: "Show exact state without exposing private details",
     indexing: "noindex",
-    release_gate: "Use only if actual verified workflow requires route"
+    release_gate: "Use only if actual verified workflow requires route",
   },
   {
     id: "request-error",
@@ -204,7 +204,7 @@ export const ROUTE_MANIFEST = [
     phase: "P1_AS_NEEDED",
     purpose: "Show exact state without exposing private details",
     indexing: "noindex",
-    release_gate: "Use only if actual verified workflow requires route"
+    release_gate: "Use only if actual verified workflow requires route",
   },
   {
     id: "booking-return",
@@ -213,7 +213,7 @@ export const ROUTE_MANIFEST = [
     phase: "P1_AS_NEEDED",
     purpose: "Show exact state without exposing private details",
     indexing: "noindex",
-    release_gate: "Use only if actual verified workflow requires route"
+    release_gate: "Use only if actual verified workflow requires route",
   },
 
   // INTERNAL ROUTES (Permission-scoped)
@@ -224,7 +224,7 @@ export const ROUTE_MANIFEST = [
     phase: "P2_TO_P4",
     purpose: "Exceptions first dashboard",
     indexing: "noindex",
-    release_gate: "Least-privilege action/field permissions"
+    release_gate: "Least-privilege action/field permissions",
   },
   {
     id: "ops-leads",
@@ -233,7 +233,7 @@ export const ROUTE_MANIFEST = [
     phase: "P2_TO_P4",
     purpose: "Leads and contact requests",
     indexing: "noindex",
-    release_gate: "Least-privilege action/field permissions"
+    release_gate: "Least-privilege action/field permissions",
   },
 
   // CONDITIONAL ROUTES - must not be implemented until review
@@ -244,7 +244,7 @@ export const ROUTE_MANIFEST = [
     phase: "P2_OR_LATER",
     purpose: "Browse genuinely available helpful content",
     indexing: "index_if_published",
-    release_gate: "Specific offer/evidence/workflow approved and operational"
+    release_gate: "Specific offer/evidence/workflow approved and operational",
   },
   {
     id: "resources-slug",
@@ -253,7 +253,7 @@ export const ROUTE_MANIFEST = [
     phase: "P2_OR_LATER",
     purpose: "Read an approved owned article",
     indexing: "index_if_published",
-    release_gate: "Specific offer/evidence/workflow approved and operational"
+    release_gate: "Specific offer/evidence/workflow approved and operational",
   },
 
   // P4+ TRANSACTIONAL ROUTES - NOT IMPLEMENTED UNTIL P4 APPROVAL
@@ -264,7 +264,7 @@ export const ROUTE_MANIFEST = [
     phase: "P4_OPTIONAL",
     purpose: "Approved checkout with secure payment processing",
     indexing: "noindex",
-    release_gate: "Product ready, terms/tax/refund/seller/payment tests"
+    release_gate: "Product ready, terms/tax/refund/seller/payment tests",
   },
 
   // PUBLIC PAGES (Already implemented in index.tsx but should have proper export)
@@ -273,7 +273,7 @@ export const ROUTE_MANIFEST = [
     path: "/components/sections",
     template: "homepage_components",
     phase: "P1",
-    purpose: "All homepage sections must implement exact spec layout"
+    purpose: "All homepage sections must implement exact spec layout",
   },
 
   // CONDITIONAL PROVIDER ROUTES
@@ -283,9 +283,9 @@ export const ROUTE_MANIFEST = [
     template: "policy",
     phase: "P2_OR_LATER",
     purpose: "Provider & compensation disclosure",
-    indexing: "index_if_published"
-  }
+    indexing: "index_if_published",
+  },
 ] as const;
 
-export type RouteEntry = typeof ROUTE_MANIFEST[number];
+export type RouteEntry = (typeof ROUTE_MANIFEST)[number];
 export type PublicRoute = Exclude<RouteEntry, { template: "commerce" | "operations_overview" }>;

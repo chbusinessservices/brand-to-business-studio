@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase";
 
 export default function ClientPortalRoute() {
   const [activeProjects, setActiveProjects] = useState<any[]>([]);
-  
+
   useEffect(() => {
     if (activeProjects.length === 0) {
       fetchProjects();
@@ -21,7 +21,7 @@ export default function ClientPortalRoute() {
   async function fetchProjects() {
     try {
       const userId = supabase.auth.user()?.id || "";
-      
+
       if (!userId) {
         window.location.href = "/auth/sign-in";
         return;
@@ -47,7 +47,8 @@ export default function ClientPortalRoute() {
     useEffect(() => {
       if (!fileId) return;
 
-      supabase.from("file_versions")
+      supabase
+        .from("file_versions")
         .select()
         .eq("id", fileId)
         .eq("visibility", "client_review")
@@ -66,20 +67,24 @@ export default function ClientPortalRoute() {
   return (
     <div className="space-y-6">
       <h1 className="text-xl font-bold mb-4">Client Portal - Active Projects</h1>
-      
+
       {activeProjects.map((project: any) => (
         <div key={project.id} className="border rounded-lg p-4">
           <h2 className="text-lg font-semibold">{project.name}</h2>
           <p className="text-gray-600 mt-1">{project.objective}</p>
-          
+
           {project.milestones.map((milestone: any) => (
             <div key={milestone.id} className="mt-2">
               <h3 className="font-medium">{milestone.title}</h3>
-              <span className={`px-2 py-1 text-xs rounded-full ${
-                milestone.status === "pending" ? "bg-red-200" : 
-                milestone.status === "in_progress" ? "bg-blue-200" : 
-                "bg-green-200"
-              }`}>
+              <span
+                className={`px-2 py-1 text-xs rounded-full ${
+                  milestone.status === "pending"
+                    ? "bg-red-200"
+                    : milestone.status === "in_progress"
+                      ? "bg-blue-200"
+                      : "bg-green-200"
+                }`}
+              >
                 {milestone.status}
               </span>
             </div>
@@ -96,7 +101,7 @@ export default function ClientPortalRoute() {
 async function fetchFileVersions(): Promise<any[]> {
   try {
     const userId = supabase.auth.user()?.id || "";
-    
+
     if (!userId) return [];
 
     const result = await supabase.rpc("get_file_versions_for_user", {

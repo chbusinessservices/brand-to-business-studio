@@ -1,6 +1,6 @@
 /**
  * Google OAuth Server Function for BrandToBusinessStudio
- * 
+ *
  * This function handles the callback from Google's OIDC provider
  * and creates/returns Supabase auth users.
  */
@@ -15,7 +15,11 @@ const GOOGLE_CLIENT_ID = Deno.env.GET("GOOGLE_CLIENT_ID");
 const GOOGLE_CLIENT_SECRET = Deno.env.GET("GOOGLE_CLIENT_SECRET");
 
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
-  Deno.exit(Deno.env.stderr.write("\n⚠️ MISSING ENV VARIABLES: SUPABASE_URL, SUPABASE_ANON_KEY, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET\n"));
+  Deno.exit(
+    Deno.env.stderr.write(
+      "\n⚠️ MISSING ENV VARIABLES: SUPABASE_URL, SUPABASE_ANON_KEY, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET\n",
+    ),
+  );
 }
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -25,7 +29,7 @@ serve((req) => {
   if (!authHeader?.startsWith("Bearer ")) {
     return new Response(JSON.stringify({ error: "Missing Authorization header" }), {
       status: 401,
-      headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+      headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
     });
   }
 
@@ -34,34 +38,37 @@ serve((req) => {
 
   try {
     // Verify JWT if it's a session cookie or access token
-    const { data, error } = await supabase.auth.api.verifySession(bearerToken, { 
+    const { data, error } = await supabase.auth.api.verifySession(bearerToken, {
       query: { serviceRoleKey: "anon" },
-      referrer: req.headers.get("referer") || null
+      referrer: req.headers.get("referer") || null,
     });
-    
-    session = data;
 
+    session = data;
   } catch (err) {
     // For OAuth callbacks, we may not have a JWT yet - create new user
     if (req.method === "POST") {
       const code = Deno.env.GET("CODE");
-      
+
       if (!code) {
-        return new Response(JSON.stringify({ error: "Missing authorization code" }), { status: 400 });
+        return new Response(JSON.stringify({ error: "Missing authorization code" }), {
+          status: 400,
+        });
       }
 
       // Google OAuth callback - exchange code for token then user
       // Note: This is a simplified flow - production should use Supabase's built-in OAuth
-      
+
       // For now, create anonymous session from the auth code
       const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-      
+
       if (!error) {
         session = await supabase.auth.api.getSession();
       }
     }
 
-    return new Response(JSON.stringify({ error: "Invalid token", details: err.message }), { status: 401 });
+    return new Response(JSON.stringify({ error: "Invalid token", details: err.message }), {
+      status: 401,
+    });
   }
 
   // Handle various HTTP methods from Netlify routing
@@ -71,19 +78,19 @@ serve((req) => {
       headers: {
         "Access-Control-Allow-Origin": "*",
         "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-        "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Request-With"
-      }
+        "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Request-With",
+      },
     });
   }
 
   if (req.method === "POST") {
     // User is authenticating via Google
     const authHeader = req.headers.get("Authorization");
-    
+
     try {
       // Extract Google's JWT from the OAuth response
       const jwtPayload = JSON.parse(atob(`${authHeader?.split(".")?.[1] ?? ""}.`));
-      
+
       const userInfo = {
         sub: jwtPayload.sub,
         email: jwtPayload.email,
@@ -102,13 +109,12 @@ serve((req) => {
       if (error) throw new Error(error.message);
 
       return new Response(
-        JSON.stringify({ 
-          success: true, 
-          data: userData.user ?? { ...userData.user, raw_user_metadata: {} } 
-        }), 
-        { status: 200, headers: { "Access-Control-Allow-Origin": "*" } }
+        JSON.stringify({
+          success: true,
+          data: userData.user ?? { ...userData.user, raw_user_metadata: {} },
+        }),
+        { status: 200, headers: { "Access-Control-Allow-Origin": "*" } },
       );
-
     } catch (err) {
       return new Response(JSON.stringify({ error: err.message }), { status: 500 });
     }
@@ -117,17 +123,17 @@ serve((req) => {
   if (req.method === "GET" && req.url.includes("/session")) {
     // Return current session for auth state
     const { data, error } = await supabase.auth.api.getSession();
-    
+
     return new Response(
-      JSON.stringify({ 
-        session: error ? null : { user: data.user?.user ?? null, access_token: data.access_token } 
-      }), 
-      { status: 200, headers: { "Access-Control-Allow-Origin": "*" } }
+      JSON.stringify({
+        session: error ? null : { user: data.user?.user ?? null, access_token: data.access_token },
+      }),
+      { status: 200, headers: { "Access-Control-Allow-Origin": "*" } },
     );
   }
 
-  return new Response(JSON.stringify({ success: true }), { 
-    status: 200, 
-    headers: { "Access-Control-Allow-Origin": "*" } 
+  return new Response(JSON.stringify({ success: true }), {
+    status: 200,
+    headers: { "Access-Control-Allow-Origin": "*" },
   });
 });

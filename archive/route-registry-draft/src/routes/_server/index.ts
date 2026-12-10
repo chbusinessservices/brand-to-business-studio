@@ -1,8 +1,8 @@
 /**
  * CH Business Services - Server Route Registry
- * 
+ *
  * Reference: Spec Section 3: Site layers and navigation
- * 
+ *
  * This file documents all routes required by the operating platform specification.
  * All public routes must register here before implementation.
  */
@@ -14,36 +14,36 @@ import { createPublicPage } from "@/lib/public-page-helpers";
 export const P1_PUBLIC_ROUTES = [
   // Home Page
   { path: "/", title: "Home", phase: "P1" },
-  
+
   // Services Index & Details (3 routes)
   { path: "/services", title: "Services Index", phase: "P1" },
   { path: "/services/cleaning-business-setup", title: "Cleaning Business Setup", phase: "P1" },
   { path: "/services/websites-inquiry", title: "Websites & Inquiry", phase: "P1" },
   { path: "/services/client-journey-systems", title: "Client Journey Systems", phase: "P1" },
-  
+
   // Method and How We Work
   { path: "/how-we-work", title: "How We Work", phase: "P1" },
-  
+
   // Examples & Evidence
   { path: "/examples", title: "Evidence Index", phase: "P1" },
   { path: "/examples/sample-client-handoff", title: "Sample Client Handoff", phase: "P1" },
-  
+
   // About Page
   { path: "/about", title: "About", phase: "P1" },
-  
+
   // Ungated Resources (Business Backup Check)
   { path: "/business-backup-check", title: "Business Backup Check", phase: "P1" },
-  
+
   // Contact & Inquiries
   { path: "/contact", title: "Contact", phase: "P1" },
   { path: "/request-received", title: "Request Received", phase: "P1_AS_NEEDED" },
   { path: "/booking-return", title: "Booking Return", phase: "P1_AS_NEEDED" },
-  
+
   // Policy Pages
   { path: "/privacy", title: "Privacy Notice", phase: "P1" },
   { path: "/terms", title: "Terms of Service", phase: "P1" },
   { path: "/accessibility", title: "Accessibility Information", phase: "P1" },
-  
+
   // Error States
   { path: "/request-error", title: "Request Error", phase: "P1_AS_NEEDED" },
   { path: "/not-found-404", title: "Not Found (404)", phase: "P1_AS_NEEDED" },
@@ -57,7 +57,7 @@ export const P2_CLIENT_WORKSPACE_ROUTES = [
   { path: "/auth/sign-up", title: "Sign Up", phase: "P2" },
   { path: "/auth/recover", title: "Recovery", phase: "P2" },
   { path: "/auth/callback", title: "Callback", phase: "P2" },
-  
+
   // Client Workspace Main
   { path: "/", title: "Client Dashboard Home", phase: "P2" },
   { path: "/_authenticated/overview", title: "Overview & Status", phase: "P2" },
@@ -106,14 +106,14 @@ export const FULL_ROUTE_MANIFEST = [
 
 /** Route type guard following spec Section 3 requirements */
 export const isPublicRoute = (path: string): path is PublicRoute["path"] => {
-  return P1_PUBLIC_ROUTES.some(r => r.path === path);
+  return P1_PUBLIC_ROUTES.some((r) => r.path === path);
 };
 
 /** Match route by path - returns full entry with phase info */
 export const matchRouteByPath = (path: string) => {
-  const publicMatch = P1_PUBLIC_ROUTES.find(r => r.path === path);
+  const publicMatch = P1_PUBLIC_ROUTES.find((r) => r.path === path);
   if (publicMatch) return publicMatch as RouteEntry;
-  
+
   return null;
 };
 

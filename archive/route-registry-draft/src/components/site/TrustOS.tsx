@@ -1,8 +1,8 @@
 /**
  * CH Business Services - Trust OS Section
- * 
+ *
  * Implements spec Section 4 HOME-07: Trust OS explanation
- * 
+ *
  * Requirements from section:
  * - Explain CODE, SHIELD, SIGNAL, SYSTEM without forcing four purchases
  * - Not blanket legal protection or mandatory purchases
@@ -24,7 +24,8 @@ const pillars = [
     key: "SHIELD",
     title: "Responsibilities and review coordination",
     method: "Address the risks.",
-    scope: "Clarify ownership, document open issues, and identify items requiring appropriate professional review.",
+    scope:
+      "Clarify ownership, document open issues, and identify items requiring appropriate professional review.",
     evidence: "Responsibility map and review-status record.",
   },
   {
@@ -54,28 +55,26 @@ export function TrustOS({}: TrustOSProps) {
         {/* Pillars Grid - spec HOME-07 */}
         <div className="mt-12 grid gap-y-8 md:grid-cols-2">
           {pillars.map((pillar, index) => (
-            <div 
-              key={index} 
+            <div
+              key={index}
               className={`rounded-xl border ${
                 index === 3 // SYSTEM is last, more prominent
-                  ? "border-primary/30 bg-gray-50 dark:bg-gray-900/40" 
+                  ? "border-primary/30 bg-gray-50 dark:bg-gray-900/40"
                   : "border-gray-100 dark:border-gray-800 bg-gray-50/40 dark:bg-gray-900/30"
               } p-6 shadow-sm`}
             >
               <div className="flex items-center gap-x-3">
-                <span className={`text-lg font-semibold ${index === 3 ? "text-primary" : "text-primary-secondary"}`}>
+                <span
+                  className={`text-lg font-semibold ${index === 3 ? "text-primary" : "text-primary-secondary"}`}
+                >
                   {pillar.key}
                 </span>
                 <h3 className="mt-2 text-sm font-medium text-primary-secondary">{pillar.title}</h3>
               </div>
 
-              <p className="mt-3 text-sm text-gray-700 dark:text-gray-300">
-                {pillar.method}
-              </p>
+              <p className="mt-3 text-sm text-gray-700 dark:text-gray-300">{pillar.method}</p>
 
-              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                {pillar.scope}
-              </p>
+              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{pillar.scope}</p>
 
               <div className="mt-3 rounded-lg bg-primary/5 p-2">
                 <p className="text-xs font-medium text-primary-dark">
@@ -92,17 +91,18 @@ export function TrustOS({}: TrustOSProps) {
             Four pillars, not four purchases.
           </h3>
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            We don't force customers into each element individually. The Trust OS organizes the scoped solution 
-            around what actually matters for your business setup journey. None of this must be a separate fee 
-            unless explicitly agreed in written scope. No blanket legal protection—only documented responsibilities 
-            and clear escalation paths when things need review.
+            We don't force customers into each element individually. The Trust OS organizes the
+            scoped solution around what actually matters for your business setup journey. None of
+            this must be a separate fee unless explicitly agreed in written scope. No blanket legal
+            protection—only documented responsibilities and clear escalation paths when things need
+            review.
           </p>
         </div>
 
         {/* CTA - spec HOME-07 */}
         <div className="mt-8 text-center">
-          <Link 
-            href="/contact" 
+          <Link
+            href="/contact"
             className="inline-flex items-center gap-x-2 rounded-lg bg-primary px-5 py-3 text-base font-semibold leading-6 text-primary-shade ring-1 ring-inset shadow-sm hover:bg-primary-dark transition-all duration-200 sm:mx-auto max-w-fit"
           >
             How Does This Apply To You? <span aria-hidden="true">→</span>

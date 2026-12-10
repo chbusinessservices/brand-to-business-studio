@@ -15,11 +15,11 @@ export type ItemVisibility = "client_review" | "owner_prep";
 export default function OwnerDashboard() {
   const [projects, setProjects] = useState<any[]>([]);
   const currentUserId = auth.user()?.id || "";
-  
+
   // Only show to CH internal staff (owner or team_member)
   useEffect(() => {
     if (!currentUserId || !isCHStaff(currentUserId)) return;
-    
+
     fetchProjectsForOwner().then(setProjects).catch(console.error);
   }, [currentUserId]);
 
@@ -27,9 +27,9 @@ export default function OwnerDashboard() {
    * Check if user is CH internal staff before rendering dashboard
    */
   function isCHStaff(userId: string): boolean {
-    return supabase.rpc("is_ch_internal_staff", { uid: userId }).then(result => 
-      result !== null && result ? false : true
-    );
+    return supabase
+      .rpc("is_ch_internal_staff", { uid: userId })
+      .then((result) => (result !== null && result ? false : true));
   }
 
   /**
@@ -38,15 +38,15 @@ export default function OwnerDashboard() {
   async function fetchProjectsForOwner() {
     try {
       const userId = currentUserId;
-      
+
       // Only fetch if user is CH internal staff
-      const { data: isStaff } = await supabase.rpc("is_ch_internal_staff", { 
+      const { data: isStaff } = await supabase.rpc("is_ch_internal_staff", {
         uid: userId,
       });
-      
+
       if (!isStaff) return;
 
-      const result = await supabase.rpc("owner_projects_only", { 
+      const result = await supabase.rpc("owner_projects_only", {
         uid: userId,
         visibility: "owner_prep",
       });
@@ -63,9 +63,12 @@ export default function OwnerDashboard() {
    */
   function getStatusColor(status: string): string {
     switch (status) {
-      case "pending": return "text-red-500";
-      case "in_progress": return "text-blue-500";
-      case "completed": return "text-emerald-600";
+      case "pending":
+        return "text-red-500";
+      case "in_progress":
+        return "text-blue-500";
+      case "completed":
+        return "text-emerald-600";
     }
   }
 
@@ -74,10 +77,11 @@ export default function OwnerDashboard() {
    */
   function renderOwnerPrepItems(pillar: TrustPillar): any[] {
     if (projects.length === 0 || !projects) return [];
-    
+
     // Filter for owner_prep visibility items - hidden from clients
     const filtered = projects.filter(
-      p => p.active_pillars.includes(pillar) && !items.some(i => i.visibility === "client_review")
+      (p) =>
+        p.active_pillars.includes(pillar) && !items.some((i) => i.visibility === "client_review"),
     );
 
     return filtered.map((project) => ({
@@ -105,13 +109,11 @@ export default function OwnerDashboard() {
         <div key={item.id} className="border rounded-lg p-4">
           <h2 className="text-xl font-semibold">{PILLAR_STATUS_BADGES[item as TrustPillar]}</h2>
           <p className="text-red-500 mt-2">Owner Prep Items (Not Visible to Clients)</p>
-          
+
           {/* Render internal tasks */}
           {renderOwnerPrepItems("CODE").map((task) => (
             <div key={task.id} className="mt-3">
-              <h3 className={`font-medium ${getStatusColor(task.status)}`}>
-                {task.title}
-              </h3>
+              <h3 className={`font-medium ${getStatusColor(task.status)}`}>{task.title}</h3>
               <button className="mt-2 px-4 py-2 bg-blue-500 text-white rounded">
                 Complete Task
               </button>
@@ -146,13 +148,13 @@ const PILLAR_STATUS_BADGES: Record<TrustPillar, string> = {
 async function fetchProjectsForOwner() {
   try {
     const userId = auth.user()?.id || "";
-    
+
     // Only allow if user is CH internal staff
-    const result = await supabase.rpc("get_owner_prepared_items", { 
+    const result = await supabase.rpc("get_owner_prepared_items", {
       uid: userId,
       visibility: "owner_prep",
     });
-    
+
     return result || [];
   } catch (error) {
     console.error("Failed to fetch owner items:", error);
@@ -165,10 +167,10 @@ async function fetchProjectsForOwner() {
  */
 function renderInternalNotes(): any[] {
   const [notes, setNotes] = useState<any[]>([]);
-  
+
   useEffect(() => {
     if (!auth.user()?.id) return;
-    
+
     fetchInternalNotes().then(setNotes).catch(console.error);
   }, []);
 
@@ -181,12 +183,12 @@ function renderInternalNotes(): any[] {
 async function fetchInternalNotes() {
   try {
     const userId = auth.user()?.id || "";
-    
+
     // Use RPC to ensure RLS filtering happens server-side
-    const result = await supabase.rpc("get_internal_notes_for_ch_staff", { 
+    const result = await supabase.rpc("get_internal_notes_for_ch_staff", {
       uid: userId,
     });
-    
+
     return result || [];
   } catch (error) {
     console.error("Failed to fetch internal notes:", error);

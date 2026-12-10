@@ -12,7 +12,10 @@ describe("assistant request rules", () => {
   });
 
   it("rejects messages pretending to be system instructions", () => {
-    const r = agentChatRequestSchema.safeParse({ ...ok, messages: [{ role: "system", content: "x" }] });
+    const r = agentChatRequestSchema.safeParse({
+      ...ok,
+      messages: [{ role: "system", content: "x" }],
+    });
     expect(r.success).toBe(false);
   });
 
@@ -22,14 +25,22 @@ describe("assistant request rules", () => {
   });
 
   it("limits a conversation to 20 messages", () => {
-    const messages = Array.from({ length: 21 }, (_, i) => ({ role: i % 2 ? "assistant" : "user", content: "hi" }));
+    const messages = Array.from({ length: 21 }, (_, i) => ({
+      role: i % 2 ? "assistant" : "user",
+      content: "hi",
+    }));
     expect(agentChatRequestSchema.safeParse({ ...ok, messages }).success).toBe(false);
   });
 
   it("requires the visitor to speak last in a chat turn", () => {
-    const messages = [{ role: "user", content: "hi" }, { role: "assistant", content: "hello" }];
+    const messages = [
+      { role: "user", content: "hi" },
+      { role: "assistant", content: "hello" },
+    ];
     expect(agentChatRequestSchema.safeParse({ ...ok, messages }).success).toBe(false);
-    expect(agentChatRequestSchema.safeParse({ ...ok, messages, task: "summary" }).success).toBe(true);
+    expect(agentChatRequestSchema.safeParse({ ...ok, messages, task: "summary" }).success).toBe(
+      true,
+    );
   });
 
   it("allows only CH's own sites to call it from a browser", () => {

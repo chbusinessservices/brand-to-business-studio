@@ -6,7 +6,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
 
-export type OrgRole = "owner" | "team_member" | "contractor" | "client_admin" | "client_contributor" | "client_billing";
+export type OrgRole =
+  "owner" | "team_member" | "contractor" | "client_admin" | "client_contributor" | "client_billing";
 export type TrustPillar = "CODE" | "SHIELD" | "SIGNAL" | "SYSTEM";
 export type ItemVisibility = "client_review" | "owner_prep";
 
@@ -26,14 +27,11 @@ export async function isCHStaff(userId: string): Promise<boolean> {
 /**
  * Check if user has scoped project access (CH staff OR explicitly assigned)
  */
-export async function hasScopedProjectAccess(
-  userId: string,
-  projectId: string
-): Promise<boolean> {
+export async function hasScopedProjectAccess(userId: string, projectId: string): Promise<boolean> {
   try {
-    const { data } = await supabase.rpc("has_scoped_project_access", { 
-      uid: userId, 
-      pid: projectId 
+    const { data } = await supabase.rpc("has_scoped_project_access", {
+      uid: userId,
+      pid: projectId,
     });
     return data;
   } catch (error) {
@@ -43,7 +41,7 @@ export async function hasScopedProjectAccess(
       .select()
       .eq("project_id", projectId)
       .eq("user_id", userId);
-    
+
     return count !== null && count > 0;
   }
 }
@@ -53,9 +51,9 @@ export async function hasScopedProjectAccess(
  */
 export async function hasClientReviewAccess(fileId: string): Promise<boolean> {
   try {
-    const { data } = await supabase.rpc("has_client_file_access", { 
-      userId: auth.user()?.id || "", 
-      fileId: fileId || "" 
+    const { data } = await supabase.rpc("has_client_file_access", {
+      userId: auth.user()?.id || "",
+      fileId: fileId || "",
     });
     return data;
   } catch (error) {
@@ -71,7 +69,7 @@ export async function hasClientReviewAccess(fileId: string): Promise<boolean> {
 export function useMultiTenantRBAC({
   userId = auth.user()?.id || "",
   projectId,
-}: { 
+}: {
   userId?: string;
   projectId?: string;
 } = {}): { canAccess: boolean; isStaff: boolean | null } {
@@ -89,9 +87,7 @@ export function useMultiTenantRBAC({
   useEffect(() => {
     if (!isStaff || !projectId) return;
 
-    hasScopedProjectAccess(userId, projectId).then((result) => 
-      setCanAccess(result)
-    );
+    hasScopedProjectAccess(userId, projectId).then((result) => setCanAccess(result));
   }, [isStaff, projectId]);
 
   return { canAccess, isStaff };
@@ -106,8 +102,10 @@ export function useUserProjects(userId: string = auth.user()?.id || "") {
 
   useEffect(() => {
     if (!userId) return;
-    
-    fetchProjectAssignments().then(setProjects).finally(() => setLoading(false));
+
+    fetchProjectAssignments()
+      .then(setProjects)
+      .finally(() => setLoading(false));
   }, [userId]);
 
   return { projects, loading };
@@ -119,16 +117,14 @@ export function useUserProjects(userId: string = auth.user()?.id || "") {
 export function useFileAccess(
   userId: string = auth.user()?.id || "",
   fileId: string,
-  projectId: string
+  projectId: string,
 ): boolean {
   const [canAccess, setCanAccess] = useState(false);
 
   useEffect(() => {
     if (!fileId || !projectId) return;
-    
-    checkFileAccess(fileId, projectId).then((result) => 
-      setCanAccess(result)
-    );
+
+    checkFileAccess(fileId, projectId).then((result) => setCanAccess(result));
   }, [fileId, projectId]);
 
   return canAccess;
@@ -142,7 +138,7 @@ export function useProjectAccess(projectId: string): { hasAccess: boolean } {
 
   useEffect(() => {
     if (!projectId) return;
-    
+
     checkProjectAccess(projectId).then(setHasAccess);
   }, [projectId]);
 
@@ -155,7 +151,7 @@ export function useProjectAccess(projectId: string): { hasAccess: boolean } {
 async function fetchProjectAssignments() {
   try {
     const userId = auth.user()?.id || "";
-    
+
     if (!userId) return [];
 
     const { data } = await supabase.rpc("get_user_project_assignments", {
@@ -176,7 +172,7 @@ async function fetchProjectAssignments() {
 async function checkFileAccess(fileId: string, projectId: string): Promise<boolean> {
   try {
     const userId = auth.user()?.id || "";
-    
+
     const { data } = await supabase.rpc("get_file_access", {
       userId: userId || "",
       fileId: fileId || "",

@@ -31,10 +31,10 @@ const PILLAR_STATUS_BADGES: Record<TrustPillar, string> = {
 export default function ClientPortal() {
   const [projects, setProjects] = useState<any[]>([]);
   const currentUserId = auth.user()?.id || "";
-  
+
   useEffect(() => {
     if (!currentUserId) return;
-    
+
     fetchProjectsForUser().then(setProjects).catch(console.error);
   }, [currentUserId]);
 
@@ -44,7 +44,7 @@ export default function ClientPortal() {
   async function fetchProjectsForUser() {
     try {
       const userId = currentUserId;
-      const result = await supabase.rpc("projects_for_current_user", { 
+      const result = await supabase.rpc("projects_for_current_user", {
         uid: userId,
         visibility: "client_review",
       });
@@ -61,9 +61,12 @@ export default function ClientPortal() {
    */
   function getStatusColor(status: string): string {
     switch (status) {
-      case "pending": return "text-orange-500";
-      case "in_progress": return "text-green-500";
-      case "completed": return "text-emerald-600";
+      case "pending":
+        return "text-orange-500";
+      case "in_progress":
+        return "text-green-500";
+      case "completed":
+        return "text-emerald-600";
     }
   }
 
@@ -72,9 +75,9 @@ export default function ClientPortal() {
    */
   function renderMilestones(pillar: TrustPillar): any[] {
     if (projects.length === 0 || !projects) return [];
-    
+
     // Filter by pillar visibility - only show client_review items
-    const filtered = projects.filter(p => p.active_pillars.includes(pillar));
+    const filtered = projects.filter((p) => p.active_pillars.includes(pillar));
 
     return filtered.map((project) => ({
       id: project.id,
@@ -101,7 +104,7 @@ export default function ClientPortal() {
         <div key={project.id} className="border rounded-lg p-4">
           <h2 className="text-xl font-semibold">{project.name}</h2>
           <p className="text-gray-600">{project.objective}</p>
-          
+
           {/* Render milestone cards */}
           {renderMilestones("CODE").map((milestone) => (
             <div key={milestone.id} className="mb-4">
@@ -125,10 +128,10 @@ export default function ClientPortal() {
 export function useClientProjects() {
   const [projects, setProjects] = useState<any[]>([]);
   const userId = auth.user()?.id || "";
-  
+
   useEffect(() => {
     if (!userId) return;
-    
+
     fetchProjectsWithRBAC(userId).then(setProjects);
   }, [userId]);
 
@@ -140,11 +143,11 @@ export function useClientProjects() {
  */
 async function fetchProjectsWithRBAC(userId: string): Promise<any[]> {
   try {
-    const result = await supabase.rpc("get_projects_with_client_access", { 
+    const result = await supabase.rpc("get_projects_with_client_access", {
       userId,
-      visibility: "client_review"
+      visibility: "client_review",
     });
-    
+
     return result || [];
   } catch (error) {
     console.error("Failed to fetch projects:", error);

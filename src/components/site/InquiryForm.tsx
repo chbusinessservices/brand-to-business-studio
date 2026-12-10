@@ -68,7 +68,10 @@ export function InquiryForm() {
       startedAt.current = Date.now();
       // Wait for the form to be visible again if it was showing the success screen.
       window.setTimeout(() => {
-        form.setValue("message", message.slice(0, 2000), { shouldDirty: true, shouldValidate: true });
+        form.setValue("message", message.slice(0, 2000), {
+          shouldDirty: true,
+          shouldValidate: true,
+        });
         form.setFocus("message");
       }, 0);
     }
@@ -155,7 +158,12 @@ export function InquiryForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={onSubmit} noValidate className="border bg-background p-6 md:p-10" aria-describedby="form-note">
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        className="border bg-background p-6 md:p-10"
+        aria-describedby="form-note"
+      >
         <div className="grid gap-6 md:grid-cols-2">
           <FormField
             control={form.control}
@@ -266,7 +274,11 @@ export function InquiryForm() {
                   Service interest{" "}
                   <span className="font-normal text-muted-foreground">(optional, choose any)</span>
                 </p>
-                <div role="group" aria-labelledby="service-interest-label" className="flex flex-wrap gap-2 pt-1">
+                <div
+                  role="group"
+                  aria-labelledby="service-interest-label"
+                  className="flex flex-wrap gap-2 pt-1"
+                >
                   {SERVICE_OPTIONS.map((opt) => {
                     const active = selected.includes(opt);
                     return (
@@ -299,7 +311,9 @@ export function InquiryForm() {
                     );
                   })}
                 </div>
-                <FormDescription>Not sure? Leave this blank—we'll figure it out together.</FormDescription>
+                <FormDescription>
+                  Not sure? Leave this blank—we'll figure it out together.
+                </FormDescription>
               </FormItem>
             );
           }}

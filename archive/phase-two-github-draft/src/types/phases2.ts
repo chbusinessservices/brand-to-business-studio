@@ -5,14 +5,15 @@
 
 import { supabase } from "./client";
 
-export type OrgRole = "owner" | "team_member" | "contractor" | "client_admin" | "client_contributor" | "client_billing";
+export type OrgRole =
+  "owner" | "team_member" | "contractor" | "client_admin" | "client_contributor" | "client_billing";
 export type TrustPillar = "CODE" | "SHIELD" | "SIGNAL" | "SYSTEM";
 export type ItemVisibility = "client_review" | "owner_prep";
 export type ApprovalStatus = "pending" | "approved" | "changes_requested" | "superseded";
 
 export const RBAC_FUNCTIONS = {
   isCHStaff: (uid: string) => supabase.rpc("is_ch_internal_staff", { uid }),
-  hasScopedProjectAccess: (uid: string, pid: string) => 
+  hasScopedProjectAccess: (uid: string, pid: string) =>
     supabase.rpc("has_scoped_project_access", { uid, pid }),
 };
 
@@ -68,7 +69,7 @@ export interface FileAsset {
   visibility: VisibilityType;
 }
 
-export type ApprovalDecision = 
+export type ApprovalDecision =
   | { decision: "approved" }
   | { decision: "changes_requested"; comments: string }
   | { decision: "superseded"; versionCommented?: string };

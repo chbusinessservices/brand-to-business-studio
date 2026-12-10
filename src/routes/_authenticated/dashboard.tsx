@@ -38,7 +38,10 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       { title: "Inquiries — CH Business Services" },
       { name: "description", content: "Owner dashboard for CH Business Services inquiries." },
       { property: "og:title", content: "Inquiries — CH Business Services" },
-      { property: "og:description", content: "Owner dashboard for CH Business Services inquiries." },
+      {
+        property: "og:description",
+        content: "Owner dashboard for CH Business Services inquiries.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
@@ -84,7 +87,12 @@ const STATUS_STYLES: Record<InquiryStatus, string> = {
 
 function StatusBadge({ status }: { status: InquiryStatus }) {
   return (
-    <span className={cn("inline-flex items-center border px-2 py-0.5 text-xs font-medium", STATUS_STYLES[status])}>
+    <span
+      className={cn(
+        "inline-flex items-center border px-2 py-0.5 text-xs font-medium",
+        STATUS_STYLES[status],
+      )}
+    >
       {STATUS_LABELS[status]}
     </span>
   );
@@ -115,8 +123,12 @@ function Dashboard() {
             <span className="eyebrow hidden text-muted-foreground sm:block">Owner workspace</span>
           </div>
           <div className="flex items-center gap-3">
-            <a href="/workspace" className="hidden text-sm underline sm:inline">Client delivery</a>
-            <span className="hidden max-w-[14rem] truncate text-sm text-muted-foreground md:block">{user.email}</span>
+            <a href="/workspace" className="hidden text-sm underline sm:inline">
+              Client delivery
+            </a>
+            <span className="hidden max-w-[14rem] truncate text-sm text-muted-foreground md:block">
+              {user.email}
+            </span>
             <Button variant="outline" size="sm" className="h-10 px-3" onClick={signOut}>
               <LogOut aria-hidden /> Sign out
             </Button>
@@ -198,13 +210,21 @@ function InquiriesView() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return (data ?? []).filter((row) => {
-      if (statusFilter === "open" && (row.status === "archived" || row.status === "completed")) return false;
-      if (statusFilter !== "all" && statusFilter !== "open" && row.status !== statusFilter) return false;
+      if (statusFilter === "open" && (row.status === "archived" || row.status === "completed"))
+        return false;
+      if (statusFilter !== "all" && statusFilter !== "open" && row.status !== statusFilter)
+        return false;
       if (serviceFilter !== "all") {
-        if (serviceFilter === "none" ? row.service_interest.length > 0 : !row.service_interest.includes(serviceFilter)) return false;
+        if (
+          serviceFilter === "none"
+            ? row.service_interest.length > 0
+            : !row.service_interest.includes(serviceFilter)
+        )
+          return false;
       }
       if (q) {
-        const hay = `${row.name} ${row.email} ${row.business_name} ${row.message} ${row.internal_notes ?? ""}`.toLowerCase();
+        const hay =
+          `${row.name} ${row.email} ${row.business_name} ${row.message} ${row.internal_notes ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -226,21 +246,59 @@ function InquiriesView() {
           <p className="eyebrow text-muted-foreground">Inquiries</p>
           <h1 className="display mt-2 text-4xl md:text-5xl">Inquiry pipeline</h1>
         </div>
-        <Button variant="outline" size="sm" className="h-10 self-start md:self-auto" onClick={() => refetch()} disabled={isFetching}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-10 self-start md:self-auto"
+          onClick={() => refetch()}
+          disabled={isFetching}
+        >
           {isFetching && <Loader2 className="animate-spin" aria-hidden />} Refresh
         </Button>
       </div>
 
-      <section className="mt-6 border bg-background p-5 md:p-6" aria-label="Recommended lead follow-up workflow">
+      <section
+        className="mt-6 border bg-background p-5 md:p-6"
+        aria-label="Recommended lead follow-up workflow"
+      >
         <p className="eyebrow text-muted-foreground">Sales workflow · internal guidance</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <div><p className="font-medium">New</p><p className="mt-1 text-sm text-muted-foreground">Review the inquiry, source, and requested service. Make the first response.</p></div>
-          <div><p className="font-medium">Contacted</p><p className="mt-1 text-sm text-muted-foreground">Record the conversation, qualify the need, and set a specific next action.</p></div>
-          <div><p className="font-medium">Scheduled</p><p className="mt-1 text-sm text-muted-foreground">Prepare for the clarity call and review any Business Backup Check answers.</p></div>
-          <div><p className="font-medium">Completed</p><p className="mt-1 text-sm text-muted-foreground">Record the outcome, proposal decision, and any agreed handoff in internal notes.</p></div>
-          <div><p className="font-medium">Archived</p><p className="mt-1 text-sm text-muted-foreground">Close inactive or unsuitable inquiries and preserve the reason in the notes.</p></div>
+          <div>
+            <p className="font-medium">New</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Review the inquiry, source, and requested service. Make the first response.
+            </p>
+          </div>
+          <div>
+            <p className="font-medium">Contacted</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Record the conversation, qualify the need, and set a specific next action.
+            </p>
+          </div>
+          <div>
+            <p className="font-medium">Scheduled</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Prepare for the clarity call and review any Business Backup Check answers.
+            </p>
+          </div>
+          <div>
+            <p className="font-medium">Completed</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Record the outcome, proposal decision, and any agreed handoff in internal notes.
+            </p>
+          </div>
+          <div>
+            <p className="font-medium">Archived</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Close inactive or unsuitable inquiries and preserve the reason in the notes.
+            </p>
+          </div>
         </div>
-        <p className="mt-4 border-t pt-4 text-xs leading-relaxed text-muted-foreground">Use “Assigned owner” for accountability, “Next action” for the next concrete task or follow-up date, and “Internal notes” for qualification, objections, proposal status, and decisions. These are operational labels, not a promise that a sale has closed.</p>
+        <p className="mt-4 border-t pt-4 text-xs leading-relaxed text-muted-foreground">
+          Use “Assigned owner” for accountability, “Next action” for the next concrete task or
+          follow-up date, and “Internal notes” for qualification, objections, proposal status, and
+          decisions. These are operational labels, not a promise that a sale has closed.
+        </p>
       </section>
 
       <div className="mt-8 -mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
@@ -259,7 +317,9 @@ function InquiriesView() {
               )}
             >
               {t.label}
-              <span className="tabular-nums text-xs text-muted-foreground">{counts[t.key] ?? 0}</span>
+              <span className="tabular-nums text-xs text-muted-foreground">
+                {counts[t.key] ?? 0}
+              </span>
             </button>
           ))}
         </div>
@@ -267,7 +327,10 @@ function InquiriesView() {
 
       <div className="mt-5 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
           <Input
             aria-label="Search inquiries"
             placeholder="Search name, email, business, message…"
@@ -302,9 +365,15 @@ function InquiriesView() {
         ) : isError ? (
           <ErrorPanel message="We couldn't load inquiries. Please refresh to try again." />
         ) : (data?.length ?? 0) === 0 ? (
-          <EmptyState title="No inquiries yet" body="New submissions from the website contact form will appear here as soon as they're received." />
+          <EmptyState
+            title="No inquiries yet"
+            body="New submissions from the website contact form will appear here as soon as they're received."
+          />
         ) : filtered.length === 0 ? (
-          <EmptyState title="Nothing matches these filters" body="Try a different status, service, or search term." />
+          <EmptyState
+            title="Nothing matches these filters"
+            body="Try a different status, service, or search term."
+          />
         ) : (
           <>
             {/* Desktop table */}
@@ -312,12 +381,24 @@ function InquiriesView() {
               <table className="w-full text-left text-sm">
                 <thead className="border-b bg-muted/60">
                   <tr className="eyebrow text-muted-foreground">
-                    <th scope="col" className="px-4 py-3 font-normal">Date</th>
-                    <th scope="col" className="px-4 py-3 font-normal">Name</th>
-                    <th scope="col" className="px-4 py-3 font-normal">Business</th>
-                    <th scope="col" className="px-4 py-3 font-normal">Service interest</th>
-                    <th scope="col" className="px-4 py-3 font-normal">Message</th>
-                    <th scope="col" className="px-4 py-3 font-normal">Status</th>
+                    <th scope="col" className="px-4 py-3 font-normal">
+                      Date
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-normal">
+                      Name
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-normal">
+                      Business
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-normal">
+                      Service interest
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-normal">
+                      Message
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-normal">
+                      Status
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -329,7 +410,9 @@ function InquiriesView() {
                     >
                       <td className="whitespace-nowrap px-4 py-4 tabular-nums text-muted-foreground">
                         {format(new Date(row.created_at), "MMM d, yyyy")}
-                        <span className="block text-xs">{format(new Date(row.created_at), "h:mm a")}</span>
+                        <span className="block text-xs">
+                          {format(new Date(row.created_at), "h:mm a")}
+                        </span>
                       </td>
                       <td className="px-4 py-4">
                         <button
@@ -342,7 +425,9 @@ function InquiriesView() {
                         >
                           {row.name}
                         </button>
-                        <span className="block break-all text-xs text-muted-foreground">{row.email}</span>
+                        <span className="block break-all text-xs text-muted-foreground">
+                          {row.email}
+                        </span>
                       </td>
                       <td className="px-4 py-4">{row.business_name}</td>
                       <td className="px-4 py-4">
@@ -372,7 +457,9 @@ function InquiriesView() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-medium">{row.name}</p>
-                        <p className="truncate text-sm text-muted-foreground">{row.business_name}</p>
+                        <p className="truncate text-sm text-muted-foreground">
+                          {row.business_name}
+                        </p>
                       </div>
                       <StatusBadge status={row.status} />
                     </div>
@@ -485,15 +572,23 @@ function InquiryDetail({ inquiry, onClose }: { inquiry: Inquiry; onClose: () => 
           <div>
             <dt className="eyebrow text-muted-foreground">Email</dt>
             <dd className="mt-1 break-all">
-              <a href={`mailto:${inquiry.email}`} className="underline">{inquiry.email}</a>
+              <a href={`mailto:${inquiry.email}`} className="underline">
+                {inquiry.email}
+              </a>
             </dd>
           </div>
           <div>
             <dt className="eyebrow text-muted-foreground">Website</dt>
             <dd className="mt-1 break-all">
               {inquiry.website ? (
-                <a href={inquiry.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 underline">
-                  {inquiry.website.replace(/^https?:\/\//, "")} <ExternalLink className="h-3 w-3" aria-hidden />
+                <a
+                  href={inquiry.website}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="inline-flex items-center gap-1 underline"
+                >
+                  {inquiry.website.replace(/^https?:\/\//, "")}{" "}
+                  <ExternalLink className="h-3 w-3" aria-hidden />
                 </a>
               ) : (
                 <span className="text-muted-foreground">Not provided</span>
@@ -502,7 +597,9 @@ function InquiryDetail({ inquiry, onClose }: { inquiry: Inquiry; onClose: () => 
           </div>
           <div>
             <dt className="eyebrow text-muted-foreground">Service interest</dt>
-            <dd className="mt-2"><ServiceTags tags={inquiry.service_interest} /></dd>
+            <dd className="mt-2">
+              <ServiceTags tags={inquiry.service_interest} />
+            </dd>
           </div>
           <div>
             <dt className="eyebrow text-muted-foreground">Source</dt>
@@ -512,7 +609,9 @@ function InquiryDetail({ inquiry, onClose }: { inquiry: Inquiry; onClose: () => 
 
         <div>
           <p className="eyebrow text-muted-foreground">What prompted them to reach out</p>
-          <p className="mt-3 whitespace-pre-wrap border-l-2 border-stone bg-muted p-4 leading-relaxed">{inquiry.message}</p>
+          <p className="mt-3 whitespace-pre-wrap border-l-2 border-stone bg-muted p-4 leading-relaxed">
+            {inquiry.message}
+          </p>
         </div>
 
         <div className="grid gap-5 border-t pt-6">
@@ -524,7 +623,9 @@ function InquiryDetail({ inquiry, onClose }: { inquiry: Inquiry; onClose: () => 
               </SelectTrigger>
               <SelectContent>
                 {INQUIRY_STATUSES.map((s) => (
-                  <SelectItem key={s} value={s}>{STATUS_LABELS[s]}</SelectItem>
+                  <SelectItem key={s} value={s}>
+                    {STATUS_LABELS[s]}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -532,16 +633,37 @@ function InquiryDetail({ inquiry, onClose }: { inquiry: Inquiry; onClose: () => 
           <div className="grid gap-2 sm:grid-cols-2 sm:gap-4">
             <div className="grid gap-2">
               <Label htmlFor="owner">Assigned owner</Label>
-              <Input id="owner" className="h-11" maxLength={120} value={assignedOwner} onChange={(e) => setAssignedOwner(e.target.value)} placeholder="e.g. Elias" />
+              <Input
+                id="owner"
+                className="h-11"
+                maxLength={120}
+                value={assignedOwner}
+                onChange={(e) => setAssignedOwner(e.target.value)}
+                placeholder="e.g. Elias"
+              />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="next">Next action</Label>
-              <Input id="next" className="h-11" maxLength={300} value={nextAction} onChange={(e) => setNextAction(e.target.value)} placeholder="e.g. Send booking link" />
+              <Input
+                id="next"
+                className="h-11"
+                maxLength={300}
+                value={nextAction}
+                onChange={(e) => setNextAction(e.target.value)}
+                placeholder="e.g. Send booking link"
+              />
             </div>
           </div>
           <div className="grid gap-2">
             <Label htmlFor="notes">Internal notes</Label>
-            <Textarea id="notes" rows={5} maxLength={5000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Only visible to CH owners." />
+            <Textarea
+              id="notes"
+              rows={5}
+              maxLength={5000}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Only visible to CH owners."
+            />
           </div>
         </div>
 
@@ -557,13 +679,21 @@ function InquiryDetail({ inquiry, onClose }: { inquiry: Inquiry; onClose: () => 
 
       <div className="sticky bottom-0 flex flex-col-reverse gap-3 border-t bg-background p-5 sm:flex-row sm:justify-between">
         <Button variant="outline" className="h-11" asChild>
-          <a href={`mailto:${inquiry.email}?subject=${encodeURIComponent("Your inquiry with CH Business Services")}`}>
+          <a
+            href={`mailto:${inquiry.email}?subject=${encodeURIComponent("Your inquiry with CH Business Services")}`}
+          >
             <Mail aria-hidden /> Reply by email
           </a>
         </Button>
         <div className="flex gap-3">
-          <Button variant="ghost" className="h-11" onClick={onClose}>Close</Button>
-          <Button className="h-11 flex-1 sm:flex-none" disabled={!dirty || save.isPending} onClick={() => save.mutate()}>
+          <Button variant="ghost" className="h-11" onClick={onClose}>
+            Close
+          </Button>
+          <Button
+            className="h-11 flex-1 sm:flex-none"
+            disabled={!dirty || save.isPending}
+            onClick={() => save.mutate()}
+          >
             {save.isPending && <Loader2 className="animate-spin" aria-hidden />} Save changes
           </Button>
         </div>

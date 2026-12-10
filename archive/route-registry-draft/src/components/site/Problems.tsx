@@ -1,8 +1,8 @@
 /**
  * CH Business Services - Problems Section
- * 
+ *
  * Implements spec Section 4 HOME-04: Recognize the Gap
- * 
+ *
  * Requirements from section:
  * - Three cards covering: before sale, after yes, inside delivery
  * - Describe situations without shaming or claiming every business has them
@@ -60,27 +60,27 @@ export function Problems({}: ProblemsProps) {
         {/* Problems Grid - spec HOME-04 */}
         <div className="mt-12 grid gap-y-8 md:grid-cols-3">
           {problems.map((problem, index) => (
-            <div 
-              key={index} 
+            <div
+              key={index}
               className={`group relative rounded-xl border ${
-                problem.category === "before_sale" 
-                  ? "border-gray-200 dark:border-gray-700 bg-gray-50/30 dark:bg-gray-900/30" 
+                problem.category === "before_sale"
+                  ? "border-gray-200 dark:border-gray-700 bg-gray-50/30 dark:bg-gray-900/30"
                   : "border-gray-100 dark:border-gray-800 bg-gray-50/40 dark:bg-gray-900/30"
               } p-6 shadow-sm transition-all hover:shadow-md`}
             >
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-primary-secondary">
-                  {problem.title}
-                </h3>
-                <span className={`text-xs font-medium px-2 py-1 rounded-full ${
-                  problem.category === "before_sale"
-                    ? "bg-gray-200 text-gray-800 dark:bg-gray-800 dark:text-gray-300"
-                    : "bg-primary/10 text-primary-dark"
-                }`}>
-                  {problem.category === "before_sale" 
-                    ? "Before Sale" 
-                    : problem.category === "after_yes" 
-                      ? "After Yes" 
+                <h3 className="text-lg font-semibold text-primary-secondary">{problem.title}</h3>
+                <span
+                  className={`text-xs font-medium px-2 py-1 rounded-full ${
+                    problem.category === "before_sale"
+                      ? "bg-gray-200 text-gray-800 dark:bg-gray-800 dark:text-gray-300"
+                      : "bg-primary/10 text-primary-dark"
+                  }`}
+                >
+                  {problem.category === "before_sale"
+                    ? "Before Sale"
+                    : problem.category === "after_yes"
+                      ? "After Yes"
                       : "Inside Delivery"}
                 </span>
               </div>
@@ -90,7 +90,7 @@ export function Problems({}: ProblemsProps) {
               </p>
 
               {problem.actionLink && (
-                <Link 
+                <Link
                   href={problem.actionLink}
                   className="mt-4 inline-flex rounded-lg bg-primary px-3 py-2 text-sm font-semibold leading-6 text-primary-shade ring-1 ring-inset shadow-sm hover:bg-primary-dark transition-all duration-200"
                 >
@@ -107,15 +107,16 @@ export function Problems({}: ProblemsProps) {
             These patterns we've helped founders resolve.
           </h3>
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            Each situation differs, but we focus on building systems where clarity exists before sales, 
-            action is clear after interest, and delivery ownership remains constant. No shaming—just recognizing what's needed.
+            Each situation differs, but we focus on building systems where clarity exists before
+            sales, action is clear after interest, and delivery ownership remains constant. No
+            shaming—just recognizing what's needed.
           </p>
         </div>
 
         {/* CTA - spec HOME-04 */}
         <div className="mt-8 text-center">
-          <Link 
-            href="/contact" 
+          <Link
+            href="/contact"
             className="inline-flex items-center gap-x-2 rounded-lg bg-primary px-5 py-3 text-base font-semibold leading-6 text-primary-shade ring-1 ring-inset shadow-sm hover:bg-primary-dark transition-all duration-200 sm:mx-auto max-w-fit"
           >
             See How We Can Help <span aria-hidden="true">→</span>

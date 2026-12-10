@@ -7,7 +7,7 @@ const password = process.env.LOCAL_TEST_PASSWORD;
 
 if (!url || !anonKey || !serviceKey || !password || password.length < 12) {
   throw new Error(
-    "Set API_URL, ANON_KEY, SERVICE_ROLE_KEY, and LOCAL_TEST_PASSWORD (12+ chars) from the LOCAL supabase status output."
+    "Set API_URL, ANON_KEY, SERVICE_ROLE_KEY, and LOCAL_TEST_PASSWORD (12+ chars) from the LOCAL supabase status output.",
   );
 }
 let apiHost = "";
@@ -70,16 +70,36 @@ const memberships = [
   [org[slugB], ids.clientB, "client_admin"],
 ];
 const { error: memberError } = await admin.from("organization_memberships").insert(
-  memberships.map(([organization_id, user_id, role]) => ({ organization_id, user_id, role, invited_by: ids.owner }))
+  memberships.map(([organization_id, user_id, role]) => ({
+    organization_id,
+    user_id,
+    role,
+    invited_by: ids.owner,
+  })),
 );
 if (memberError) throw memberError;
 
 const { data: projects, error: projectError } = await admin
   .from("projects")
   .insert([
-    { organization_id: org[slugA], name: "Client A — Assigned Project", created_by: ids.owner, status: "in_progress" },
-    { organization_id: org[slugA], name: "Client A — Unassigned Project", created_by: ids.owner, status: "onboarding" },
-    { organization_id: org[slugB], name: "Client B — Private Project", created_by: ids.owner, status: "in_progress" },
+    {
+      organization_id: org[slugA],
+      name: "Client A — Assigned Project",
+      created_by: ids.owner,
+      status: "in_progress",
+    },
+    {
+      organization_id: org[slugA],
+      name: "Client A — Unassigned Project",
+      created_by: ids.owner,
+      status: "onboarding",
+    },
+    {
+      organization_id: org[slugB],
+      name: "Client B — Private Project",
+      created_by: ids.owner,
+      status: "in_progress",
+    },
   ])
   .select("id, name");
 if (projectError) throw projectError;
@@ -95,23 +115,46 @@ const { error: assignmentError } = await admin.from("project_assignments").inser
 if (assignmentError) throw assignmentError;
 
 const { error: taskError } = await admin.from("project_tasks").insert([
-  { project_id: a1, title: "Client-visible task", visibility: "client_review", is_client_action: true, created_by: ids.owner },
-  { project_id: a1, title: "Internal preparation task", visibility: "owner_prep", is_client_action: false, created_by: ids.owner },
+  {
+    project_id: a1,
+    title: "Client-visible task",
+    visibility: "client_review",
+    is_client_action: true,
+    created_by: ids.owner,
+  },
+  {
+    project_id: a1,
+    title: "Internal preparation task",
+    visibility: "owner_prep",
+    is_client_action: false,
+    created_by: ids.owner,
+  },
 ]);
 if (taskError) throw taskError;
 
-const { error: fileError } = await admin.from("project_files").insert([
-  { project_id: a1, title: "Internal draft", visibility: "owner_prep", created_by: ids.owner },
-]);
+const { error: fileError } = await admin
+  .from("project_files")
+  .insert([
+    { project_id: a1, title: "Internal draft", visibility: "owner_prep", created_by: ids.owner },
+  ]);
 if (fileError) throw fileError;
 
 const { error: noteError } = await admin.from("project_internal_notes").insert([
-  { project_id: a1, author_id: ids.owner, body: "SYNTHETIC INTERNAL NOTE — never client-visible." },
+  {
+    project_id: a1,
+    author_id: ids.owner,
+    body: "SYNTHETIC INTERNAL NOTE — never client-visible.",
+  },
 ]);
 if (noteError) throw noteError;
 
 const { error: billingError } = await admin.from("project_billing_links").insert([
-  { project_id: a1, label: "Synthetic invoice", url: "https://example.test/invoice/asset6", created_by: ids.owner },
+  {
+    project_id: a1,
+    label: "Synthetic invoice",
+    url: "https://example.test/invoice/asset6",
+    created_by: ids.owner,
+  },
 ]);
 if (billingError) throw billingError;
 
@@ -154,11 +197,21 @@ const billing = await clientFor("billing");
 const clientB = await clientFor("clientB");
 const contractor = await clientFor("contractor");
 
-await check("Client A admin sees both Client A projects only", () => expectProjectIds("clientAdmin", [a1, a2], "Client A admin isolation"));
-await check("Client contributor sees assigned Client A project only", () => expectProjectIds("contributor", [a1], "Contributor assignment scope"));
-await check("Contractor sees assigned Client A project only", () => expectProjectIds("contractor", [a1], "Contractor assignment scope"));
-await check("Client B sees Client B project only", () => expectProjectIds("clientB", [b1], "Client B tenant isolation"));
-await check("Billing-only user cannot read project rows", () => expectProjectIds("billing", [], "Billing-only project isolation"));
+await check("Client A admin sees both Client A projects only", () =>
+  expectProjectIds("clientAdmin", [a1, a2], "Client A admin isolation"),
+);
+await check("Client contributor sees assigned Client A project only", () =>
+  expectProjectIds("contributor", [a1], "Contributor assignment scope"),
+);
+await check("Contractor sees assigned Client A project only", () =>
+  expectProjectIds("contractor", [a1], "Contractor assignment scope"),
+);
+await check("Client B sees Client B project only", () =>
+  expectProjectIds("clientB", [b1], "Client B tenant isolation"),
+);
+await check("Billing-only user cannot read project rows", () =>
+  expectProjectIds("billing", [], "Billing-only project isolation"),
+);
 await check("Billing-only user cannot read organization records", async () => {
   const got = await rows(billing, "organizations");
   if (got.length) throw new Error("Billing-only organization data leaked");
@@ -169,7 +222,8 @@ await check("Billing-only user cannot read delivery tasks or files", async () =>
     rows(billing, "project_files"),
     rows(billing, "project_internal_notes"),
   ]);
-  if (tasks.length || files.length || notes.length) throw new Error("Billing-only delivery data leaked");
+  if (tasks.length || files.length || notes.length)
+    throw new Error("Billing-only delivery data leaked");
 });
 
 await check("Client A cannot read Client B organization", async () => {
@@ -191,12 +245,17 @@ await check("Client role cannot read owner-prep files", async () => {
 await check("Billing-only user receives only their active billing links", async () => {
   const { data, error } = await billing.rpc("get_client_billing_links");
   if (error) throw error;
-  if (data.length !== 1 || data[0].label !== "Synthetic invoice") throw new Error("Unexpected billing-link result");
+  if (data.length !== 1 || data[0].label !== "Synthetic invoice")
+    throw new Error("Unexpected billing-link result");
   const returnedFields = Object.keys(data[0]).sort().join(",");
-  if (returnedFields !== "id,label,status,url") throw new Error("Billing-only RPC exposed non-billing fields: " + returnedFields);
+  if (returnedFields !== "id,label,status,url")
+    throw new Error("Billing-only RPC exposed non-billing fields: " + returnedFields);
 });
 await check("Client admin cannot create a new organization", async () => {
-  const { error } = await clientAdmin.rpc("create_client_organization", { p_name: "Unauthorized Org", p_slug: "must-not-exist" });
+  const { error } = await clientAdmin.rpc("create_client_organization", {
+    p_name: "Unauthorized Org",
+    p_slug: "must-not-exist",
+  });
   if (!error) throw new Error("Unauthorized organization creation succeeded");
 });
 await check("Client admin cannot grant an internal owner role", async () => {
@@ -209,7 +268,9 @@ await check("Client admin cannot grant an internal owner role", async () => {
 });
 await check("Client admin cannot directly insert memberships", async () => {
   const { error } = await clientAdmin.from("organization_memberships").insert({
-    organization_id: org[slugA], user_id: ids.clientB, role: "client_contributor",
+    organization_id: org[slugA],
+    user_id: ids.clientB,
+    role: "client_contributor",
   });
   if (!error) throw new Error("Direct membership insert unexpectedly succeeded");
 });

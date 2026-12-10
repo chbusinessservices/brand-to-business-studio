@@ -1,8 +1,8 @@
 /**
  * CH Business Services - Hero Section
- * 
+ *
  * Implements spec Section 4 HOME-02: Exact hero specification
- * 
+ *
  * Requirements from section:
  * - Eyebrow: "Business setup. Clear systems. Accountable delivery."
  * - H1: "We build the business behind the brand."
@@ -61,7 +61,8 @@ export function Hero({}: HeroProps) {
 
         {/* Audience Line - spec Section 4 HOME-02 */}
         <p className="mx-auto mt-8 max-w-prose text-center text-sm leading-6 text-gray-500">
-          Focused initially on owner-led residential cleaning businesses in Hudson County, New Jersey.
+          Focused initially on owner-led residential cleaning businesses in Hudson County, New
+          Jersey.
         </p>
       </div>
     </section>
@@ -74,7 +75,8 @@ function HeroA11ySupport() {
     <script type="text/auxiliary" className="ch-a11y-hero-label">
       {/* Screen reader support */}
       <div aria-live="polite">
-        <strong>{SITE.name}</strong> offers business setup services for founders connecting clear brand promises with delivery structures.
+        <strong>{SITE.name}</strong> offers business setup services for founders connecting clear
+        brand promises with delivery structures.
       </div>
     </script>
   );
