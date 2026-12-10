@@ -7,7 +7,8 @@ export const agentChatRequestSchema = z
     messages: z
       .array(
         z.object({
-          role: z.enum(["user", "assistant"]),
+          // Callers may supply visitor text only. The server owns every other role.
+          role: z.literal("user"),
           content: z.string().trim().min(1).max(AGENT_LIMITS.maxMessageChars),
         }),
       )
@@ -17,12 +18,6 @@ export const agentChatRequestSchema = z
     task: z.enum(["chat", "summary"]).default("chat"),
     /** Stream newline-delimited JSON (default) or return a single JSON reply. */
     stream: z.boolean().default(true),
-  })
-  .refine((v) => v.messages.some((m) => m.role === "user"), {
-    message: "At least one visitor message is required.",
-  })
-  .refine((v) => v.task === "summary" || v.messages.at(-1)?.role === "user", {
-    message: "The last message must come from the visitor.",
   })
   .refine(
     (v) => v.messages.reduce((n, m) => n + m.content.length, 0) <= AGENT_LIMITS.maxTotalChars,

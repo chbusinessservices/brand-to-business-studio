@@ -31,6 +31,7 @@ import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
+type VisitorMessage = { role: "user"; content: string };
 type StreamLine =
   { type: "delta"; text: string } | { type: "done" } | { type: "error"; message: string };
 
@@ -38,9 +39,15 @@ const ENDPOINT = "/api/public/agency-agent-chat";
 const FALLBACK_ERROR =
   "The assistant isn't available right now. You can still use the inquiry form, or email or call CH directly.";
 
+function visitorHistory(messages: ChatMessage[]): VisitorMessage[] {
+  return messages
+    .filter((m) => m.role === "user")
+    .map((m) => ({ role: "user", content: m.content }));
+}
+
 /** POST to the assistant and feed streamed text to onDelta. Resolves with the full text. */
 async function streamAgent(
-  body: { agentRole: AgentRole; messages: ChatMessage[]; task?: "chat" | "summary" },
+  body: { agentRole: AgentRole; messages: VisitorMessage[]; task?: "chat" | "summary" },
   onDelta: (full: string) => void,
   signal: AbortSignal,
 ): Promise<string> {
@@ -115,7 +122,7 @@ export function AssistantWidget() {
     abortRef.current = ac;
     try {
       const reply = await streamAgent(
-        { agentRole: role, messages: history },
+        { agentRole: role, messages: visitorHistory(history) },
         (full) => {
           setMessages([...history, { role: "assistant", content: full }]);
         },
@@ -144,7 +151,7 @@ export function AssistantWidget() {
     setPending("summary");
     const ac = new AbortController();
     abortRef.current = ac;
-    const history = messages.filter((m) => m.content.trim());
+    const history = visitorHistory(messages);
     try {
       const text = await streamAgent(
         { agentRole: role, messages: history, task: "summary" },
