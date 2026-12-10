@@ -1,8 +1,8 @@
 /**
  * CH Business Services - Statement Section
- * 
+ *
  * Implements spec Section 4 HOME-03: Visual / Illustrative journey
- * 
+ *
  * Requirements from section:
  * - Show a real approved artifact or labeled illustrative journey
  * - Demonstrate: promise → next action → owner → completion
@@ -26,7 +26,8 @@ export function Statement({}: StatementProps) {
               Your promise needs clarity.
             </h3>
             <p className="mt-2 text-gray-700 dark:text-gray-300">
-              You know what you offer, but explaining it takes long conversations. Visitors read your page but don't take action because the next step isn't clear.
+              You know what you offer, but explaining it takes long conversations. Visitors read
+              your page but don't take action because the next step isn't clear.
             </p>
           </div>
 
@@ -36,7 +37,8 @@ export function Statement({}: StatementProps) {
               The gap between interest and action.
             </h3>
             <p className="mt-2 text-gray-700 dark:text-gray-300">
-              People leave without committing because uncertainty prevents decision. Your system needs someone to bridge that gap—someone accountable, not just another email inbox.
+              People leave without committing because uncertainty prevents decision. Your system
+              needs someone to bridge that gap—someone accountable, not just another email inbox.
             </p>
           </div>
 
@@ -46,7 +48,9 @@ export function Statement({}: StatementProps) {
               CH takes ownership of the system.
             </h3>
             <p className="mt-2 text-gray-700 dark:text-gray-300">
-              We define what you offer clearly, build inquiry systems that actually work, and organize delivery so nothing lives only in memory. One accountable process from discovery through handoff.
+              We define what you offer clearly, build inquiry systems that actually work, and
+              organize delivery so nothing lives only in memory. One accountable process from
+              discovery through handoff.
             </p>
           </div>
 
@@ -56,15 +60,16 @@ export function Statement({}: StatementProps) {
               Your business delivers consistently.
             </h3>
             <p className="mt-2 text-gray-700 dark:text-gray-300">
-              When the system is clear, your team can focus on execution rather than building systems from scratch with each new client. You get structure without complexity.
+              When the system is clear, your team can focus on execution rather than building
+              systems from scratch with each new client. You get structure without complexity.
             </p>
           </div>
         </div>
 
         {/* Call to Action - spec HOME-03 */}
         <div className="mt-12 text-center">
-          <Link 
-            href="/business-backup-check" 
+          <Link
+            href="/business-backup-check"
             className="inline-flex items-center gap-x-2 rounded-lg bg-primary px-4 py-3 text-base font-semibold leading-6 text-primary-shade ring-1 ring-inset shadow-sm hover:bg-primary-dark transition-all duration-200"
           >
             See if You Need This Work <span aria-hidden="true">→</span>

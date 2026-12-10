@@ -1,7 +1,7 @@
 /**
  * CH Business Services - Inquiry Validation & Server Handling
  * Aligns with spec Section 7: End-to-end public workflows
- * 
+ *
  * Implements rate limiting, spam detection, idempotency per Section 16: Security, resilience and privacy implementation
  */
 
@@ -30,11 +30,8 @@ export async function checkIdempotency(key: string): Promise<boolean> {
   // Implement in Supabase with upsert on submitted_inquiries table
   // Key format: <uuid>-<timestamp-ms> must be unique for same user/session
   try {
-    await supabase
-      .from("submitted_inquiries")
-      .insert({ key, status: "pending" })
-      .select();
-    
+    await supabase.from("submitted_inquiries").insert({ key, status: "pending" }).select();
+
     return true; // Key is new or exists as pending (acceptable)
   } catch {
     // Check if key already exists for same user
@@ -112,7 +109,7 @@ export const InquiryValidationSchema = z.object({
     .trim()
     .min(1, "Please enter your name")
     .max(100, "Name must be under 100 characters"),
-  
+
   email: z
     .string()
     .trim()
@@ -137,20 +134,19 @@ export const InquiryValidationSchema = z.object({
 /** Normalize website URL per spec Section 5.7 */
 export function normalizeWebsiteUrl(url?: string): string | null {
   if (!url) return null;
-  
+
   // Add protocol if missing, but reject invalid URLs
-  const withProtocol = url.startsWith("http://") || url.startsWith("https://")
-    ? url
-    : `https://${url}`;
+  const withProtocol =
+    url.startsWith("http://") || url.startsWith("https://") ? url : `https://${url}`;
 
   try {
     const parsed = new URL(withProtocol);
-    
+
     // Validate: must have dot notation (not local path)
     if (!parsed.hostname.includes(".")) {
       return null; // Not a valid public website
     }
-    
+
     // Reject email addresses, single-word domains, etc.
     if (parsed.hostname.includes("@") || !parsed.hostname.includes(".")) {
       return null;
@@ -170,7 +166,7 @@ export function normalizeWebsiteUrl(url?: string): string | null {
 /** Validate against spec Section 7.1: inquiryFieldsSchema */
 export async function validateInquiry(
   data: unknown,
-  idempotencyKey?: string
+  idempotencyKey?: string,
 ): Promise<{
   valid: boolean;
   error?: string;
@@ -179,43 +175,49 @@ export async function validateInquiry(
   const result = InquiryValidationSchema.safeParse(data);
 
   if (!result.success) {
-    return { 
+    return {
       valid: false,
       error: `Form validation failed: ${result.error.errors[0].message}`,
-      normalizedData: null 
+      normalizedData: null,
     };
   }
 
   // Check idempotency first if provided
-  if (idempotencyKey && !await checkIdempotency(idempotencyKey)) {
-    return { 
+  if (idempotencyKey && !(await checkIdempotency(idempotencyKey))) {
+    return {
       valid: true,
       error: "Request already submitted (idempotent)",
-      normalizedData: result.data
+      normalizedData: result.data,
     };
   }
 
   // Check rate limits
   const state = initializeRateLimiterState();
-  if (!await checkRateLimits(state)) {
-    return { 
+  if (!(await checkRateLimits(state))) {
+    return {
       valid: false,
       error: `Submit too frequently`,
-      normalizedData: null
+      normalizedData: null,
     };
   }
 
-  return { 
+  return {
     valid: true,
     error: undefined,
-    normalizedData: result.data as any
+    normalizedData: result.data as any,
   };
 }
 
 /** Determine inquiry status based on validation (Spec Section 7.1) */
 export function setInquiryStatus(status: INQUIRY_STATUSES): string {
   // Map to Supabase enum values
-  return { new: "new", contacted: "contacted", scheduled: "scheduled", completed: "completed", archived: "archived" }[status];
+  return {
+    new: "new",
+    contacted: "contacted",
+    scheduled: "scheduled",
+    completed: "completed",
+    archived: "archived",
+  }[status];
 }
 
 /** Format status for display (Spec Section 7.1) */

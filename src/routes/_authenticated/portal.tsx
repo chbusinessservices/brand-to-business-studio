@@ -7,10 +7,12 @@ import { Button } from "@/components/ui/button";
 import { DeliveryApp } from "@/components/delivery/DeliveryApp";
 
 export const Route = createFileRoute("/_authenticated/portal")({
-  head: () => ({ meta: [
-    { title: "Client Portal — CH Business Services" },
-    { name: "robots", content: "noindex, nofollow" },
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "Client Portal — CH Business Services" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   component: ClientPortal,
 });
 
@@ -24,20 +26,30 @@ function ClientPortal() {
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
   }
-  return <div className="min-h-screen bg-muted">
-    <header className="sticky top-0 z-30 border-b bg-background">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 md:px-8">
-        <div className="flex items-center gap-4">
-          <a href="/" aria-label="View website"><Logo variant="onLight" height={32} /></a>
-          <span className="hidden h-6 w-px bg-border sm:block" />
-          <span className="eyebrow hidden text-muted-foreground sm:block">Client Portal</span>
+  return (
+    <div className="min-h-screen bg-muted">
+      <header className="sticky top-0 z-30 border-b bg-background">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 md:px-8">
+          <div className="flex items-center gap-4">
+            <a href="/" aria-label="View website">
+              <Logo variant="onLight" height={32} />
+            </a>
+            <span className="hidden h-6 w-px bg-border sm:block" />
+            <span className="eyebrow hidden text-muted-foreground sm:block">Client Portal</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="hidden max-w-[14rem] truncate text-sm text-muted-foreground md:block">
+              {user.email}
+            </span>
+            <Button variant="outline" size="sm" className="h-10 px-3" onClick={signOut}>
+              <LogOut aria-hidden /> Sign out
+            </Button>
+          </div>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="hidden max-w-[14rem] truncate text-sm text-muted-foreground md:block">{user.email}</span>
-          <Button variant="outline" size="sm" className="h-10 px-3" onClick={signOut}><LogOut aria-hidden /> Sign out</Button>
-        </div>
-      </div>
-    </header>
-    <main className="mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-12"><DeliveryApp user={user} mode="client" /></main>
-  </div>;
+      </header>
+      <main className="mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-12">
+        <DeliveryApp user={user} mode="client" />
+      </main>
+    </div>
+  );
 }

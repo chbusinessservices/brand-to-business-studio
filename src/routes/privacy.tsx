@@ -45,7 +45,9 @@ function Privacy() {
         </div>
 
         <p className="eyebrow mt-12 text-muted-foreground">Privacy information</p>
-        <h1 className="display mt-4 text-[clamp(2.4rem,5vw,4rem)]">How we handle your information</h1>
+        <h1 className="display mt-4 text-[clamp(2.4rem,5vw,4rem)]">
+          How we handle your information
+        </h1>
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
           This page explains what {SITE.name} collects through {SITE.domain}, why, and who else is
           involved in providing the website.
@@ -56,8 +58,14 @@ function Privacy() {
             <p>
               {SITE.name} is a brand architecture and business systems studio. For any privacy
               question or request, contact{" "}
-              <a href={SITE.emailHref} className="underline">{SITE.email}</a> or call{" "}
-              <a href={SITE.phoneHref} className="underline">{SITE.phone}</a>.
+              <a href={SITE.emailHref} className="underline">
+                {SITE.email}
+              </a>{" "}
+              or call{" "}
+              <a href={SITE.phoneHref} className="underline">
+                {SITE.phone}
+              </a>
+              .
             </p>
           </Section>
 
@@ -75,9 +83,9 @@ function Privacy() {
               inquiries can be sent in a short period; we do not store your IP address itself.
             </p>
             <p>
-              We use this information only to respond to your inquiry and to manage our
-              conversation with you. We do not sign you up for newsletters or marketing emails. If
-              that ever changes, we will ask for your separate consent first.
+              We use this information only to respond to your inquiry and to manage our conversation
+              with you. We do not sign you up for newsletters or marketing emails. If that ever
+              changes, we will ask for your separate consent first.
             </p>
           </Section>
 
@@ -104,9 +112,9 @@ function Privacy() {
               cannot view, change, or delete other people’s inquiries.
             </p>
             <p>
-              <strong className="font-medium">Retention:</strong> Inquiries are currently kept
-              until you ask us to delete them or {SITE.name} removes them; there is no automatic
-              deletion. You may ask us to delete your inquiry at any time by emailing {SITE.email}.
+              <strong className="font-medium">Retention:</strong> Inquiries are currently kept until
+              you ask us to delete them or {SITE.name} removes them; there is no automatic deletion.
+              You may ask us to delete your inquiry at any time by emailing {SITE.email}.
             </p>
           </Section>
 
@@ -156,8 +164,8 @@ function Privacy() {
             <p>
               If you choose to schedule a clarity call, you will be taken to our external booking
               page, provided by Zoho Bookings. Information you enter there is collected and handled
-              by that service under its own privacy terms. Submitting our inquiry form does not
-              book an appointment.
+              by that service under its own privacy terms. Submitting our inquiry form does not book
+              an appointment.
             </p>
           </Section>
 
@@ -172,7 +180,12 @@ function Privacy() {
               This analytics uses no cookies, stores nothing on your device, does not keep IP
               addresses, and does not identify individual visitors. Detailed data is kept for 90
               days and daily summaries for a year. Lovable collects this data for us.{" "}
-              <a href="https://lovable.dev/privacy" target="_blank" rel="noopener noreferrer" className="underline">
+              <a
+                href="https://lovable.dev/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline"
+              >
                 Lovable’s privacy policy
               </a>{" "}
               explains how it handles it. The site currently has no cookie banner, so this is
@@ -185,10 +198,9 @@ function Privacy() {
               Public pages of this website do not set advertising or tracking cookies. The website’s
               hosting may set short-lived technical cookies—for example to route your visit to the
               current version of the site or to filter automated traffic. They are not used for
-              advertising or to build a profile of you. If an
-              authorized owner signs in to the private dashboard, the sign-in session is kept in
-              that browser’s local storage so they stay signed in. Visitors who never sign in are
-              not affected.
+              advertising or to build a profile of you. If an authorized owner signs in to the
+              private dashboard, the sign-in session is kept in that browser’s local storage so they
+              stay signed in. Visitors who never sign in are not affected.
             </p>
           </Section>
 

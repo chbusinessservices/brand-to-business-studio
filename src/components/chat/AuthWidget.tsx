@@ -19,7 +19,7 @@ export function AuthWidget({ onLogin, showOnMount = true }: Props) {
       try {
         const data = await fetch("/oauth/session");
         const json = await data.json();
-        
+
         if (json.error || !json.success) {
           // User not authenticated - redirect to login
           onLogin();

@@ -55,7 +55,11 @@ export const inquirySubmissionSchema = inquiryFieldsSchema.extend({
   /** Honeypot: hidden from people, must stay empty. */
   company: z.string().max(200).optional().default(""),
   /** Milliseconds the form was open before submit. */
-  elapsedMs: z.number().int().min(0).max(1000 * 60 * 60 * 24),
+  elapsedMs: z
+    .number()
+    .int()
+    .min(0)
+    .max(1000 * 60 * 60 * 24),
 });
 
 export type InquirySubmission = z.input<typeof inquirySubmissionSchema>;
@@ -67,7 +71,8 @@ export const MAX_PER_EMAIL_PER_DAY = 3;
 export type SpamVerdict = { allowed: true } | { allowed: false; reason: "honeypot" | "too_fast" };
 
 export function checkSpamSignals(input: { company?: string; elapsedMs: number }): SpamVerdict {
-  if (input.company && input.company.trim().length > 0) return { allowed: false, reason: "honeypot" };
+  if (input.company && input.company.trim().length > 0)
+    return { allowed: false, reason: "honeypot" };
   if (input.elapsedMs < MIN_FILL_MS) return { allowed: false, reason: "too_fast" };
   return { allowed: true };
 }

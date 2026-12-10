@@ -14,9 +14,20 @@ async function deliveryHome(userId: string): Promise<"/workspace" | "/portal"> {
   const client = supabase as any;
   const [{ data: memberships }, { data: admin }] = await Promise.all([
     client.from("organization_memberships").select("role").eq("user_id", userId),
-    client.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle(),
+    client
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "admin")
+      .maybeSingle(),
   ]);
-  if (admin || memberships?.some((m: { role: string }) => ["owner", "team_member", "contractor"].includes(m.role))) return "/workspace";
+  if (
+    admin ||
+    memberships?.some((m: { role: string }) =>
+      ["owner", "team_member", "contractor"].includes(m.role),
+    )
+  )
+    return "/workspace";
   return "/portal";
 }
 
@@ -29,9 +40,15 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Sign in — CH Business Services" },
-      { name: "description", content: "Sign in to your CH Business Services workspace or client portal." },
+      {
+        name: "description",
+        content: "Sign in to your CH Business Services workspace or client portal.",
+      },
       { property: "og:title", content: "Sign in — CH Business Services" },
-      { property: "og:description", content: "Sign in to the CH Business Services owner workspace." },
+      {
+        property: "og:description",
+        content: "Sign in to the CH Business Services owner workspace.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
@@ -86,8 +103,16 @@ function AuthPage() {
     if (mode === "signin") {
       const { error } = await supabase.auth.signInWithPassword(parsed.data);
       setBusy(false);
-      if (error) return setError(error.message === "Invalid login credentials" ? "Email or password is incorrect." : error.message);
-      navigate({ to: await deliveryHome((await supabase.auth.getUser()).data.user!.id), replace: true });
+      if (error)
+        return setError(
+          error.message === "Invalid login credentials"
+            ? "Email or password is incorrect."
+            : error.message,
+        );
+      navigate({
+        to: await deliveryHome((await supabase.auth.getUser()).data.user!.id),
+        replace: true,
+      });
     } else {
       const { data, error } = await supabase.auth.signUp({
         ...parsed.data,
@@ -107,11 +132,18 @@ function AuthPage() {
     });
     if (result.error) return setError(result.error.message ?? "Sign-in failed. Please try again.");
     if (result.redirected) return;
-    navigate({ to: await deliveryHome((await supabase.auth.getUser()).data.user!.id), replace: true });
+    navigate({
+      to: await deliveryHome((await supabase.auth.getUser()).data.user!.id),
+      replace: true,
+    });
   }
 
   const title =
-    mode === "signin" ? "Owner sign-in" : mode === "signup" ? "Create an account" : "Reset your password";
+    mode === "signin"
+      ? "Owner sign-in"
+      : mode === "signup"
+        ? "Create an account"
+        : "Reset your password";
 
   return (
     <AuthShell>
@@ -128,7 +160,11 @@ function AuthPage() {
           <MailCheck className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
           <div>
             <p>{notice}</p>
-            <button type="button" onClick={() => switchMode("signin")} className="link-underline mt-3 text-sm text-muted-foreground">
+            <button
+              type="button"
+              onClick={() => switchMode("signin")}
+              className="link-underline mt-3 text-sm text-muted-foreground"
+            >
               Back to sign in
             </button>
           </div>
@@ -145,26 +181,46 @@ function AuthPage() {
                 <GoogleIcon />
                 Continue with Google
               </button>
-              <button type="button" className="lovable-auth-button h-12 w-full" onClick={() => oauth("lovable")}>
+              <button
+                type="button"
+                className="lovable-auth-button h-12 w-full"
+                onClick={() => oauth("lovable")}
+              >
                 Continue with Lovable
               </button>
               <div className="my-3 flex items-center gap-3 text-xs text-muted-foreground">
-                <span className="h-px flex-1 bg-border" /> or with email <span className="h-px flex-1 bg-border" />
+                <span className="h-px flex-1 bg-border" /> or with email{" "}
+                <span className="h-px flex-1 bg-border" />
               </div>
             </div>
           )}
 
-          <form onSubmit={onSubmit} noValidate className={mode === "forgot" ? "mt-8 grid gap-5" : "grid gap-5"}>
+          <form
+            onSubmit={onSubmit}
+            noValidate
+            className={mode === "forgot" ? "mt-8 grid gap-5" : "grid gap-5"}
+          >
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" autoComplete="email" className="h-12 text-base" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                className="h-12 text-base"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
             </div>
             {mode !== "forgot" && (
               <div className="grid gap-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="password">Password</Label>
                   {mode === "signin" && (
-                    <button type="button" onClick={() => switchMode("forgot")} className="link-underline text-xs text-muted-foreground">
+                    <button
+                      type="button"
+                      onClick={() => switchMode("forgot")}
+                      className="link-underline text-xs text-muted-foreground"
+                    >
                       Forgot password?
                     </button>
                   )}
@@ -186,7 +242,11 @@ function AuthPage() {
             )}
             <Button type="submit" size="xl" disabled={busy} className="w-full">
               {busy && <Loader2 className="animate-spin" aria-hidden />}
-              {mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link"}
+              {mode === "signin"
+                ? "Sign in"
+                : mode === "signup"
+                  ? "Create account"
+                  : "Send reset link"}
             </Button>
           </form>
 
@@ -194,14 +254,22 @@ function AuthPage() {
             {mode === "signin" ? (
               <>
                 No account yet?{" "}
-                <button type="button" onClick={() => switchMode("signup")} className="text-foreground underline">
+                <button
+                  type="button"
+                  onClick={() => switchMode("signup")}
+                  className="text-foreground underline"
+                >
                   Create one
                 </button>
               </>
             ) : (
               <>
                 Already have an account?{" "}
-                <button type="button" onClick={() => switchMode("signin")} className="text-foreground underline">
+                <button
+                  type="button"
+                  onClick={() => switchMode("signin")}
+                  className="text-foreground underline"
+                >
                   Sign in
                 </button>
               </>

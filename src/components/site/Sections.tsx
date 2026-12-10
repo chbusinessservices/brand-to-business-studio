@@ -8,23 +8,30 @@ import {
 } from "@/components/ui/accordion";
 import { Monogram } from "./Logo";
 import { InquiryForm } from "./InquiryForm";
-import {
-  ABOUT,
-  FAQS,
-  PILLARS,
-  PROBLEMS,
-  PROFESSIONAL_DISCLAIMER,
-  SITE,
-  STEPS,
-} from "@/lib/site";
+import { ABOUT, FAQS, PILLARS, PROBLEMS, PROFESSIONAL_DISCLAIMER, SITE, STEPS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const wrap = "mx-auto max-w-7xl px-5 md:px-10";
 
-function SectionLabel({ index, children, dark }: { index: string; children: string; dark?: boolean }) {
+function SectionLabel({
+  index,
+  children,
+  dark,
+}: {
+  index: string;
+  children: string;
+  dark?: boolean;
+}) {
   return (
-    <p className={cn("eyebrow flex items-center gap-3", dark ? "text-ink-muted" : "text-muted-foreground")}>
-      <span className={cn("tabular-nums", dark ? "text-ink-foreground" : "text-foreground")}>{index}</span>
+    <p
+      className={cn(
+        "eyebrow flex items-center gap-3",
+        dark ? "text-ink-muted" : "text-muted-foreground",
+      )}
+    >
+      <span className={cn("tabular-nums", dark ? "text-ink-foreground" : "text-foreground")}>
+        {index}
+      </span>
       <span aria-hidden className={cn("h-px w-8", dark ? "bg-ink-border" : "bg-border")} />
       {children}
     </p>
@@ -45,7 +52,9 @@ export function Hero() {
           className="display mt-8 text-[clamp(2.9rem,9vw,7.75rem)] animate-rise [animation-delay:80ms]"
         >
           We build the business{" "}
-          <span className="font-serif font-normal italic tracking-[-0.01em]">behind the brand.</span>
+          <span className="font-serif font-normal italic tracking-[-0.01em]">
+            behind the brand.
+          </span>
         </h1>
 
         <div className="mt-10 grid gap-10 pb-16 md:mt-14 md:grid-cols-12 md:pb-24 animate-rise [animation-delay:160ms]">
@@ -251,7 +260,11 @@ export function Method() {
               className="pointer-events-none absolute inset-0 flex items-center justify-center"
             >
               <div className="rounded-full bg-background p-2 sm:p-3">
-                <Monogram variant="onLight" size={88} className="h-16 w-16 sm:h-[88px] sm:w-[88px]" />
+                <Monogram
+                  variant="onLight"
+                  size={88}
+                  className="h-16 w-16 sm:h-[88px] sm:w-[88px]"
+                />
               </div>
             </div>
           </div>
@@ -276,8 +289,8 @@ export function HowItWorks() {
             </h2>
           </div>
           <p className="text-lg leading-relaxed text-muted-foreground md:col-span-5 md:col-start-8 md:self-end">
-            The introductory call is for understanding, not for selling. A detailed proposal, if
-            one makes sense, comes afterward.
+            The introductory call is for understanding, not for selling. A detailed proposal, if one
+            makes sense, comes afterward.
           </p>
         </div>
 
@@ -322,20 +335,29 @@ export function About() {
             <div className="border p-4">
               <p className="eyebrow text-muted-foreground">01 · BUILD</p>
               <p className="mt-2 font-medium">Establish the foundation</p>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Strategy, positioning, brand assets, websites, and business documentation.</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Strategy, positioning, brand assets, websites, and business documentation.
+              </p>
             </div>
             <div className="border p-4">
               <p className="eyebrow text-muted-foreground">02 · CONNECT</p>
               <p className="mt-2 font-medium">Reach and convert customers</p>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Visibility, lead capture, CRM, follow-up, and customer acquisition systems.</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Visibility, lead capture, CRM, follow-up, and customer acquisition systems.
+              </p>
             </div>
             <div className="border p-4">
               <p className="eyebrow text-muted-foreground">03 · GROW</p>
               <p className="mt-2 font-medium">Develop the business</p>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Operations, growth roadmaps, market research, and business development support.</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Operations, growth roadmaps, market research, and business development support.
+              </p>
             </div>
           </div>
-          <p className="mt-8 text-sm leading-relaxed text-muted-foreground">Initial market focus: New Jersey and New York, with nationwide and selective international engagements considered where the project is a fit.</p>
+          <p className="mt-8 text-sm leading-relaxed text-muted-foreground">
+            Initial market focus: New Jersey and New York, with nationwide and selective
+            international engagements considered where the project is a fit.
+          </p>
           {ABOUT.founderBio.map((para) => (
             <p key={para.slice(0, 24)} className="mt-5 leading-relaxed text-muted-foreground">
               {para}
@@ -433,7 +455,9 @@ export function Contact() {
                 >
                   <ArrowUpRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
                   <span>
-                    <span className="eyebrow block text-muted-foreground">Prefer to book directly?</span>
+                    <span className="eyebrow block text-muted-foreground">
+                      Prefer to book directly?
+                    </span>
                     <span className="link-underline">Open the booking calendar</span>
                   </span>
                 </a>

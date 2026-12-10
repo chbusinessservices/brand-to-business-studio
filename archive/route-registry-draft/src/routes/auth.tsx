@@ -1,8 +1,8 @@
 /**
  * CH Business Services - Authentication Route
- * 
+ *
  * Implements spec Section 8: Authentication, roles and workspace navigation
- * 
+ *
  * Requirements from section:
  * - Secure entry, session recovery and role-based routing
  * - Safe redirects restricted to approved destinations
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/auth")({
         title: "CH Business Services — Access",
         description: "Secure entry to CH Business Systems Workspace",
       };
-    }
+    },
   },
 
   // Main auth shell (login/signup required)
@@ -31,9 +31,9 @@ export const Route = createFileRoute("/auth")({
     async handler({ search }: { search: URLSearchParams }) {
       return {
         title: `Access — ${search.get("redirect") || "Sign in"}`,
-        content: <AuthShell redirect={search.get("redirect")} />
+        content: <AuthShell redirect={search.get("redirect")} />,
       };
-    }
+    },
   },
 
   // Sign In
@@ -42,10 +42,10 @@ export const Route = createFileRoute("/auth")({
       async handler() {
         return {
           title: "Sign Into CH Business Services",
-          content: <SignInForm />
+          content: <SignInForm />,
         };
-      }
-    }
+      },
+    },
   },
 
   // Sign Up
@@ -54,10 +54,10 @@ export const Route = createFileRoute("/auth")({
       async handler() {
         return {
           title: "Create CH Business Services Account",
-          content: <SignUpForm />
+          content: <SignUpForm />,
         };
-      }
-    }
+      },
+    },
   },
 
   // Auth Callback (SSO or OAuth)
@@ -70,26 +70,28 @@ export const Route = createFileRoute("/auth")({
           url: `https://${redirectTo}`,
           status: 200,
         };
-      }
-    }
+      },
+    },
   },
 
   // Invitation Link
   "/invite/:token": {
     GET: {
       async handler({ params }: { params: { token: string } }) {
-        const isValid = await supabaseAdmin.rpc("auth.check_invitation", { invitation_token: params.token });
-        
+        const isValid = await supabaseAdmin.rpc("auth.check_invitation", {
+          invitation_token: params.token,
+        });
+
         if (!isValid) {
           return { error: "Invalid invitation link" };
         }
 
         return {
           title: "Invitation Accepted — Please Log In",
-          content: <LinkToSignIn />
+          content: <LinkToSignIn />,
         };
-      }
-    }
+      },
+    },
   },
 
   // MFA Step-up
@@ -98,15 +100,15 @@ export const Route = createFileRoute("/auth")({
       async handler({ body }: { body: Omit<SignUp, "otp"> }) {
         try {
           const { email, otp } = body;
-          
+
           if (!email || !otp) {
             return { error: "Missing required fields" };
           }
 
           // Verify OTP token (spec Section 8.2: Step-up/MFA where required)
-          const verifyResult = await supabaseAdmin.rpc("auth.verify_otp", { 
-            email, 
-            totp: otp 
+          const verifyResult = await supabaseAdmin.rpc("auth.verify_otp", {
+            email,
+            totp: otp,
           });
 
           if (!verifyResult.success) {
@@ -117,8 +119,8 @@ export const Route = createFileRoute("/auth")({
         } catch (error) {
           return { error: "Verification failed" };
         }
-      }
-    }
+      },
+    },
   },
 
   // Recover Account
@@ -127,18 +129,20 @@ export const Route = createFileRoute("/auth")({
       async handler() {
         return {
           title: "Recover Your Account",
-          content: <RecoveryForm />
+          content: <RecoveryForm />,
         };
-      }
-    }
+      },
+    },
   },
 });
 
 // Auth Shell - Protected routing with redirect handling
 function AuthShell({ redirectTo }: { redirect?: string }) {
   // Check if user is already authenticated
-  const { data: { session } } = supabaseClient.auth.getSession();
-  
+  const {
+    data: { session },
+  } = supabaseClient.auth.getSession();
+
   if (session) {
     return <Link href={redirectTo || "/dashboard"}>Redirecting...</Link>;
   }
@@ -148,7 +152,9 @@ function AuthShell({ redirectTo }: { redirect?: string }) {
       <div className="max-w-md w-full text-center px-4 py-8">
         <h1 className="text-2xl font-bold mb-4">Please sign in</h1>
         <p className="text-gray-600 mb-6">You need access to view CH Business Services content.</p>
-        <Link href="/sign-in" className="btn-primary">Continue</Link>
+        <Link href="/sign-in" className="btn-primary">
+          Continue
+        </Link>
       </div>
     </div>
   );
@@ -174,7 +180,9 @@ function LinkToSignIn() {
     <div className="max-w-md w-full mx-auto p-8 bg-white rounded-lg shadow">
       <h1 className="text-2xl font-bold mb-4">Invitation Accepted</h1>
       <p>Please log in to continue</p>
-      <Link href="/sign-in" className="btn-primary mt-4">Continue</Link>
+      <Link href="/sign-in" className="btn-primary mt-4">
+        Continue
+      </Link>
     </div>
   );
 }

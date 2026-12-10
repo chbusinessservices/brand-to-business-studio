@@ -46,7 +46,9 @@ BEGIN
          v_role = 'contractor'
          AND EXISTS (
            SELECT 1 FROM public.project_assignments pa
-           WHERE pa.project_id = v_project_id AND pa.user_id = auth.uid()
+           WHERE pa.project_id = v_project_id
+             AND pa.user_id = auth.uid()
+             AND pa.role = 'contractor'::public.org_role
          )
        )
      ) THEN

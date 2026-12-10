@@ -1,8 +1,8 @@
 /**
  * CH Business Services - Navigation Links Component
- * 
+ *
  * Implements spec Section 3.1: Public navigation structure
- * 
+ *
  * Desktop: CH logo/home | Services | How We Work | Examples | About | primary action CTA
  * Mobile: Accessible menu button, primary contact action; drawer trap focus appropriately
  */
@@ -23,9 +23,9 @@ export function NavLinks() {
     <nav className="flex items-center gap-x-6 py-4">
       {/* Navigation links */}
       {NAV_LINKS.map((link) => (
-        <Link 
-          key={link.href} 
-          href={`#${link.href}`} 
+        <Link
+          key={link.href}
+          href={`#${link.href}`}
           className="text-sm font-semibold text-primary-secondary hover:text-primary-dark transition-colors"
         >
           {link.label}

@@ -1,6 +1,6 @@
 /**
  * CH Business Services - Components Exports
- * 
+ *
  * Central exports for all components following spec Section 4 and Section 6 requirements.
  */
 
@@ -19,16 +19,16 @@ export { default as Logo } from "./site/Logo";
 export { default as NavLinks, NAV_LINKS } from "./site/NavLinks";
 
 // Export types
-export type { 
-  HeroProps, 
-  StatementProps, 
-  ProblemsProps, 
+export type {
+  HeroProps,
+  StatementProps,
+  ProblemsProps,
   ServicesProps,
   MethodProps,
   HowItWorksProps,
   TrustOSProps,
   FaqProps,
-  ContactProps
+  ContactProps,
 } from "./site/Sections";
 
 // Inquiry form exports

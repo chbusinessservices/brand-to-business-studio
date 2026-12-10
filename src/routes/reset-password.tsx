@@ -72,11 +72,25 @@ function ResetPassword() {
         <form onSubmit={onSubmit} noValidate className="mt-8 grid gap-5">
           <div className="grid gap-2">
             <Label htmlFor="pw">New password</Label>
-            <Input id="pw" type="password" autoComplete="new-password" className="h-12 text-base" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <Input
+              id="pw"
+              type="password"
+              autoComplete="new-password"
+              className="h-12 text-base"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="pw2">Confirm new password</Label>
-            <Input id="pw2" type="password" autoComplete="new-password" className="h-12 text-base" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+            <Input
+              id="pw2"
+              type="password"
+              autoComplete="new-password"
+              className="h-12 text-base"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+            />
           </div>
           {error && (
             <p role="alert" className="text-sm text-destructive">

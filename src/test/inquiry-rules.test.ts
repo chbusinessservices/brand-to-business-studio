@@ -31,13 +31,18 @@ describe("inquiry form rules", () => {
 
   it("only allows CODE, SHIELD, SIGNAL, SYSTEM and General Inquiry as service interests", () => {
     expect(
-      inquiryFieldsSchema.safeParse({ ...valid, serviceInterest: ["CODE", "General Inquiry"] }).success,
+      inquiryFieldsSchema.safeParse({ ...valid, serviceInterest: ["CODE", "General Inquiry"] })
+        .success,
     ).toBe(true);
-    expect(inquiryFieldsSchema.safeParse({ ...valid, serviceInterest: ["COURSES"] }).success).toBe(false);
+    expect(inquiryFieldsSchema.safeParse({ ...valid, serviceInterest: ["COURSES"] }).success).toBe(
+      false,
+    );
   });
 
   it("rejects messages over 2000 characters", () => {
-    expect(inquiryFieldsSchema.safeParse({ ...valid, message: "a".repeat(2001) }).success).toBe(false);
+    expect(inquiryFieldsSchema.safeParse({ ...valid, message: "a".repeat(2001) }).success).toBe(
+      false,
+    );
   });
 
   it("adds https:// to a bare website", () => {

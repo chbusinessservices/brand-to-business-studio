@@ -38,7 +38,9 @@ BEGIN
         v_role = 'contractor'
         AND EXISTS (
           SELECT 1 FROM public.project_assignments pa
-          WHERE pa.project_id = v_project_id AND pa.user_id = auth.uid()
+          WHERE pa.project_id = v_project_id
+            AND pa.user_id = auth.uid()
+            AND pa.role = 'contractor'::public.org_role
         )
       )
     )
@@ -59,3 +61,11 @@ $$;
 
 REVOKE ALL ON FUNCTION public.can_upload_delivery_storage_path(text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.can_upload_delivery_storage_path(text) TO authenticated;
+
+-- A private delivery object is immutable after insert. This restrictive policy
+-- blocks accidental or future permissive UPDATE policies from enabling overwrite.
+CREATE POLICY ch_delivery_prevent_object_update ON storage.objects
+  AS RESTRICTIVE
+  FOR UPDATE TO authenticated
+  USING (bucket_id <> 'ch-client-delivery')
+  WITH CHECK (bucket_id <> 'ch-client-delivery');

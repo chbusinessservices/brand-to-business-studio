@@ -1,6 +1,6 @@
 /**
  * CH Business Services - Logo Component
- * 
+ *
  * Implements spec Section 6: Design system requirements for logo variants.
  * Uses onLight vs onDark variants as specified in the project documentation.
  */
@@ -29,10 +29,14 @@ export function Logo({ variant = "on-light" }: LogoProps) {
     <Link href="/" className={`flex flex-col items-center ${colorClass}`}>
       {/* Primary Logo - CH wordmark */}
       <div className="mb-1">
-        <span className="text-2xl font-bold tracking-tight">{formatProblemText(SITE.shortName)}</span>
-        <span className="text-sm font-semibold ml-1 opacity-80">{formatProblemText("Business Services")}</span>
+        <span className="text-2xl font-bold tracking-tight">
+          {formatProblemText(SITE.shortName)}
+        </span>
+        <span className="text-sm font-semibold ml-1 opacity-80">
+          {formatProblemText("Business Services")}
+        </span>
       </div>
-      
+
       {/* Accessible alternative text */}
       <script type="text/auxiliary" className="ch-a11y-logo-label">
         {formatProblemText(SITE.name)} — brand architecture and business systems studio

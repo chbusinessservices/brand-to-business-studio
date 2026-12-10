@@ -25,7 +25,13 @@ export function pageHead(path: string, title: string, description: string, type 
   };
 }
 
-export function PageShell({ children, assistant = true }: { children: ReactNode; assistant?: boolean }) {
+export function PageShell({
+  children,
+  assistant = true,
+}: {
+  children: ReactNode;
+  assistant?: boolean;
+}) {
   return (
     <div className="min-h-screen bg-background">
       <a
@@ -42,14 +48,24 @@ export function PageShell({ children, assistant = true }: { children: ReactNode;
   );
 }
 
-export function PageIntro({ eyebrow, title, lead }: { eyebrow: string; title: ReactNode; lead?: ReactNode }) {
+export function PageIntro({
+  eyebrow,
+  title,
+  lead,
+}: {
+  eyebrow: string;
+  title: ReactNode;
+  lead?: ReactNode;
+}) {
   return (
     <section className="border-b">
       <div className="mx-auto max-w-7xl px-5 pt-14 pb-14 md:px-10 md:pt-24 md:pb-20">
         <p className="eyebrow text-muted-foreground">{eyebrow}</p>
         <h1 className="display mt-6 max-w-5xl text-[clamp(2.5rem,6.5vw,5.5rem)]">{title}</h1>
         {lead && (
-          <p className="mt-8 max-w-2xl text-lg leading-relaxed text-foreground/80 md:text-xl">{lead}</p>
+          <p className="mt-8 max-w-2xl text-lg leading-relaxed text-foreground/80 md:text-xl">
+            {lead}
+          </p>
         )}
       </div>
     </section>
@@ -85,7 +101,8 @@ export function NextStep({ title = "Not sure where to start?" }: { title?: strin
         <div>
           <h2 className="display text-[clamp(2rem,4.2vw,3.2rem)]">{title}</h2>
           <p className="mt-4 max-w-xl text-ink-muted">
-            A free 15-minute clarity call is a conversation, not a pitch. You leave with a sensible next step—or none.
+            A free 15-minute clarity call is a conversation, not a pitch. You leave with a sensible
+            next step—or none.
           </p>
         </div>
         <a

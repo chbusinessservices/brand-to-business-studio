@@ -1,8 +1,8 @@
 /**
  * CH Business Services - Supabase Auth Middleware
- * 
+ *
  * Aligns with spec Section 8: Authentication, roles and workspace navigation
- * 
+ *
  * This provides secure session handling following the operating platform specification.
  */
 
@@ -19,29 +19,26 @@ export async function handleAuth(request: Request) {
     const sessionToken = new URLSearchParams(cookieHeader).get("session_token") || null;
 
     if (!sessionToken) {
-      return new Response(
-        JSON.stringify({ error: "No authentication token" }), 
-        { status: 401, headers: { "Content-Type": "application/json" } }
-      );
+      return new Response(JSON.stringify({ error: "No authentication token" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     // Verify token with Supabase (spec Section 9 authorization requirements)
     const verifyResult = await supabaseAdmin.rpc("auth.check_auth", { token: sessionToken });
-    
+
     if (!verifyResult.success) {
-      return new Response(
-        JSON.stringify({ error: "Authentication failed" }), 
-        { status: 401 }
-      );
+      return new Response(JSON.stringify({ error: "Authentication failed" }), { status: 401 });
     }
 
     return null; // No middleware needed when auth verified
   } catch (error) {
     console.error("Auth verification failed:", error);
-    return new Response(
-      JSON.stringify({ error: "Server error during authentication" }), 
-      { status: 500, headers: { "Content-Type": "application/json" } }
-    );
+    return new Response(JSON.stringify({ error: "Server error during authentication" }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 }
 
@@ -51,18 +48,15 @@ export async function withAuthCheck(next: RequestHandler) {
     await handleAuth(request);
     return await next();
   } catch (error) {
-    return new Response(
-      JSON.stringify({ error: "Access denied" }), 
-      { status: 403, headers: { "Content-Type": "application/json" } }
-    );
+    return new Response(JSON.stringify({ error: "Access denied" }), {
+      status: 403,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 }
 
 /** Role-based access control following spec Section 9 authorization matrix */
-export async function withRoleCheck(
-  request: Request,
-  requiredRoles: string[]
-): Promise<boolean> {
+export async function withRoleCheck(request: Request, requiredRoles: string[]): Promise<boolean> {
   try {
     const cookieHeader = request.headers.get("Cookie") || "";
     const sessionToken = new URLSearchParams(cookieHeader).get("session_token");

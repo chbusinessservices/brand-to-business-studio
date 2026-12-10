@@ -12,29 +12,61 @@ BEGIN;
 -- STEP 1: SAFE ENUM TYPE CREATION (With duplicate handling for idempotency)
 -- ============================================================================
 
-DO $$ 
-  BEGIN
-    CREATE TYPE public.org_role AS ENUM ('owner', 'team_member', 'contractor', 'client_admin', 'client_contributor', 'client_billing');
-  EXCEPTION WHEN duplicate_object THEN END;
-END $$;
+DO $$
+BEGIN
+  CREATE TYPE public.org_role AS ENUM (
+    'owner',
+    'team_member',
+    'contractor',
+    'client_admin',
+    'client_contributor',
+    'client_billing'
+  );
+EXCEPTION
+  WHEN duplicate_object THEN
+    NULL;
+END
+$$;
 
-DO $$ 
-  BEGIN
-    CREATE TYPE public.trust_pillar AS ENUM ('CODE', 'SHIELD', 'SIGNAL', 'SYSTEM');
-  EXCEPTION WHEN duplicate_object THEN END;
-END $$;
+DO $$
+BEGIN
+  CREATE TYPE public.item_visibility AS ENUM (
+    'client_review',
+    'owner_prep'
+  );
+EXCEPTION
+  WHEN duplicate_object THEN
+    NULL;
+END
+$$;
 
-DO $$ 
-  BEGIN
-    CREATE TYPE public.item_visibility AS ENUM ('client_review', 'owner_prep');
-  EXCEPTION WHEN duplicate_object THEN END;
-END $$;
+DO $$
+BEGIN
+  CREATE TYPE public.trust_pillar AS ENUM (
+    'CODE',
+    'SHIELD',
+    'SIGNAL',
+    'SYSTEM'
+  );
+EXCEPTION
+  WHEN duplicate_object THEN
+    NULL;
+END
+$$;
 
-DO $$ 
-  BEGIN
-    CREATE TYPE public.approval_status AS ENUM ('pending', 'approved', 'changes_requested', 'superseded');
-  EXCEPTION WHEN duplicate_object THEN END;
-END $$;
+DO $$
+BEGIN
+  CREATE TYPE public.approval_status AS ENUM (
+    'pending',
+    'approved',
+    'changes_requested',
+    'superseded'
+  );
+EXCEPTION
+  WHEN duplicate_object THEN
+    NULL;
+END
+$$;
 
 -- ============================================================================
 -- STEP 2: MULTI-TENANT ORGANIZATIONS & MEMBERSHIPS (Gap 1 & 3)
@@ -64,12 +96,12 @@ CREATE TABLE IF NOT EXISTS public.organization_memberships (
 
 CREATE TABLE IF NOT EXISTS public.projects (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id UUID REFERENCES public.organizations(id) ON DELETE CASCADE,
+  organization_id UUID NOT NULL REFERENCES public.organizations(id) ON DELETE RESTRICT,
   name TEXT NOT NULL,
   objective TEXT,
   scope_summary TEXT,
   exclusions TEXT,
-  active_pillars public.trust_pillar[] NOT NULL DEFAULT ARRAY['CODE', 'SHIELD', 'SIGNAL', 'SYSTEM'],
+  active_pillars public.trust_pillar[] NOT NULL DEFAULT ARRAY['CODE', 'SHIELD', 'SIGNAL', 'SYSTEM']::public.trust_pillar[],
   status TEXT NOT NULL DEFAULT 'onboarding',
   billing_url TEXT,
   handoff_notes TEXT,
@@ -84,7 +116,8 @@ CREATE TABLE IF NOT EXISTS public.project_assignments (
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   role public.org_role NOT NULL,
   assigned_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT project_assignments_project_user_unique UNIQUE (project_id, user_id)
 );
 
 -- ============================================================================
@@ -159,19 +192,26 @@ CREATE TABLE IF NOT EXISTS public.review_requests (
   requested_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   status public.approval_status NOT NULL DEFAULT 'pending',
   priority TEXT NOT NULL DEFAULT 'normal',
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT review_requests_id_version_unique UNIQUE (id, file_version_id)
 );
 
 CREATE TABLE IF NOT EXISTS public.approval_decisions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  review_request_id UUID NOT NULL REFERENCES public.review_requests(id) ON DELETE CASCADE,
-  file_version_id UUID NOT NULL REFERENCES public.file_versions(id) ON DELETE CASCADE,
+  review_request_id UUID NOT NULL UNIQUE REFERENCES public.review_requests(id) ON DELETE RESTRICT,
+  file_version_id UUID NOT NULL REFERENCES public.file_versions(id) ON DELETE RESTRICT,
   decided_by UUID NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
-  decision public.approval_status NOT NULL,
+  decision public.approval_status NOT NULL
+    CHECK (decision IN ('approved', 'changes_requested')),
   comments TEXT,
-  disclaimer_acknowledged BOOLEAN NOT NULL DEFAULT true,
+  disclaimer_acknowledged BOOLEAN NOT NULL
+    CHECK (disclaimer_acknowledged IS TRUE),
   version_commented TEXT,
-  decided_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  decided_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT approval_decisions_review_version_fk
+    FOREIGN KEY (review_request_id, file_version_id)
+    REFERENCES public.review_requests (id, file_version_id)
+    ON DELETE RESTRICT
 );
 
 -- Auto-invalidate prior approvals when new file version is uploaded
@@ -223,7 +263,7 @@ CREATE TABLE IF NOT EXISTS public.audit_events (
   actor_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   organization_id UUID REFERENCES public.organizations(id) ON DELETE SET NULL,
   project_id UUID REFERENCES public.projects(id) ON DELETE SET NULL,
-  action TEXT NOT NULL CHECK (action LIKE '%UPDATE%' OR action LIKE '%DELETE%'),
+  action TEXT NOT NULL CHECK (action IN ('INSERT', 'UPDATE', 'DELETE')),
   target_table TEXT NOT NULL,
   target_id UUID,
   metadata JSONB DEFAULT '{}'::jsonb,
@@ -243,29 +283,20 @@ SECURITY DEFINER
 STABLE
 SET search_path = public, pg_temp
 AS $$
-DECLARE
-  ch_org_id UUID;
 BEGIN
   -- Prevent callers from probing another user's internal-staff status.
   IF uid IS DISTINCT FROM auth.uid() THEN
     RETURN FALSE;
   END IF;
 
-  SELECT id INTO ch_org_id
-  FROM public.organizations
-  WHERE slug = 'ch-business-services'
-    AND is_ch_internal = true
-  LIMIT 1;
-
-  IF NOT FOUND THEN
-    RETURN FALSE;
-  END IF;
-
+  -- The protected is_ch_internal flag is authoritative; do not rely on a
+  -- hard-coded slug or accidentally treat membership in a client org as staff.
   RETURN EXISTS (
     SELECT 1
     FROM public.organization_memberships om
-    WHERE om.organization_id = ch_org_id
-      AND om.user_id = uid
+    JOIN public.organizations o ON o.id = om.organization_id
+    WHERE om.user_id = uid
+      AND o.is_ch_internal = true
       AND om.role IN ('owner', 'team_member')
   );
 END;
@@ -318,8 +349,14 @@ BEGIN
   ) OR EXISTS (
     SELECT 1
     FROM public.project_assignments pa
+    JOIN public.projects p ON p.id = pa.project_id
+    JOIN public.organization_memberships om
+      ON om.organization_id = p.organization_id
+     AND om.user_id = pa.user_id
+     AND om.role = pa.role
     WHERE pa.user_id = uid
       AND pa.project_id = pid
+      AND om.role IN ('contractor', 'client_contributor')
   );
 END;
 $$;
@@ -387,15 +424,23 @@ CREATE POLICY "files_scoped_read" ON public.files FOR SELECT
     AND (public.is_ch_internal_staff(auth.uid()) OR visibility = 'client_review')
   );
 
-CREATE POLICY "file_versions_scoped_read" ON public.file_versions FOR SELECT
-  USING (
-    exists (
-      SELECT 1 FROM public.files f
-      WHERE f.id = file_id 
-        AND public.has_scoped_project_access(auth.uid(), f.project_id)
-        AND (f.visibility = 'client_review' OR public.is_ch_internal_staff(auth.uid()))
-    )
-  );
+CREATE POLICY "file_versions_scoped_read"
+ON public.file_versions FOR SELECT
+USING (
+  EXISTS (
+    SELECT 1
+    FROM public.files f
+    WHERE f.id = file_versions.file_id
+      AND public.has_scoped_project_access(auth.uid(), f.project_id)
+      AND (
+        public.is_ch_internal_staff(auth.uid())
+        OR (
+          f.visibility = 'client_review'
+          AND file_versions.visibility = 'client_review'
+        )
+      )
+  )
+);
 
 -- Approval Decisions: Only assigned admin or CH staff can write; others read only
 CREATE POLICY "review_requests_read" ON public.review_requests FOR SELECT
@@ -420,19 +465,31 @@ CREATE POLICY "approval_decisions_read" ON public.approval_decisions FOR SELECT
     )
   );
 
-CREATE POLICY "approval_decisions_write" ON public.approval_decisions FOR INSERT
-  WITH CHECK (
-    decided_by = auth.uid() 
-    AND (public.is_ch_internal_staff(auth.uid()) 
-         OR EXISTS (
-           SELECT 1 FROM public.review_requests rr
-           JOIN public.project_assignments pa ON pa.project_id = rr.project_id
-           WHERE rr.id = review_request_id 
-             AND pa.user_id = auth.uid() 
-             AND pa.role = 'client_admin'
-         )
+CREATE POLICY "approval_decisions_write"
+ON public.approval_decisions FOR INSERT
+WITH CHECK (
+  decided_by = auth.uid()
+  AND (
+    public.is_ch_internal_staff(auth.uid())
+    OR EXISTS (
+      SELECT 1
+      FROM public.review_requests rr
+      JOIN public.projects p
+        ON p.id = rr.project_id
+      JOIN public.project_assignments pa
+        ON pa.project_id = p.id
+       AND pa.user_id = auth.uid()
+       AND pa.role = 'client_admin'
+      JOIN public.organization_memberships om
+        ON om.organization_id = p.organization_id
+       AND om.user_id = pa.user_id
+       AND om.role = pa.role
+      WHERE rr.id = approval_decisions.review_request_id
+        AND rr.status = 'pending'
+        AND public.has_scoped_project_access(auth.uid(), rr.project_id)
     )
-  );
+  )
+);
 
 -- Internal Notes: Strictly CH staff only (zero client access)
 CREATE POLICY "internal_notes_staff_only" ON public.internal_notes FOR ALL

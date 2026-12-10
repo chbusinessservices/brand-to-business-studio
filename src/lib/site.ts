@@ -157,7 +157,8 @@ export const OFFERS = [
   {
     slug: "cleaning-business-setup",
     name: "Cleaning Business Setup",
-    short: "A focused setup for owner-led residential cleaning businesses that already have customers.",
+    short:
+      "A focused setup for owner-led residential cleaning businesses that already have customers.",
     whoFor:
       "Owner-led residential cleaning businesses with existing customers. Our initial focus is Hudson County, New Jersey; other service businesses are welcome to ask whether it fits.",
     problem:
@@ -179,7 +180,8 @@ export const OFFERS = [
     slug: "websites-inquiry",
     name: "Websites & Inquiry",
     short: "A website that explains your offer and an inquiry path that reliably reaches you.",
-    whoFor: "Service businesses whose site leaves visitors unsure what you do or how to take the next step.",
+    whoFor:
+      "Service businesses whose site leaves visitors unsure what you do or how to take the next step.",
     problem:
       "Visitors read the page and leave, or messages arrive incomplete, in different places, or not at all.",
     includes: [
@@ -220,21 +222,48 @@ export type Offer = (typeof OFFERS)[number];
 
 /** Evidence standard used on /examples. Nothing below may be client proof until approved. */
 export const EVIDENCE_LABELS = [
-  { label: "Illustrative sample", body: "Created by CH to show the format of a deliverable. Not a real client and not a result." },
+  {
+    label: "Illustrative sample",
+    body: "Created by CH to show the format of a deliverable. Not a real client and not a result.",
+  },
   { label: "CH internal work", body: "Work CH did on its own business, such as this website." },
-  { label: "Client evidence", body: "Published only with the client's written permission and the facts checked. None is published yet." },
+  {
+    label: "Client evidence",
+    body: "Published only with the client's written permission and the facts checked. None is published yet.",
+  },
 ] as const;
 
 /** Ungated self-reflection. No scores, no diagnosis, nothing is stored or sent. */
 export const BACKUP_CHECK = [
   { area: "Offer", q: "Could someone else explain what you sell, to whom, in two sentences?" },
-  { area: "First contact", q: "If a new customer messages you today, do you know exactly where it lands and who answers?" },
-  { area: "Quoting", q: "Do you price and quote the same way each time, written down somewhere other than your head?" },
-  { area: "First visit", q: "Does every new customer get the same welcome and the same information before the first visit?" },
-  { area: "Responsibilities", q: "Is it written down who does what, including what you would hand off if you were away for a week?" },
-  { area: "Follow-up", q: "After a job, is there a set next step—a check-in, a review request, a rebooking?" },
-  { area: "Records", q: "Could you find a customer's history, agreements and notes in under two minutes?" },
-  { area: "Professional review", q: "Do you know which questions in your business need a lawyer, accountant or insurer rather than a guess?" },
+  {
+    area: "First contact",
+    q: "If a new customer messages you today, do you know exactly where it lands and who answers?",
+  },
+  {
+    area: "Quoting",
+    q: "Do you price and quote the same way each time, written down somewhere other than your head?",
+  },
+  {
+    area: "First visit",
+    q: "Does every new customer get the same welcome and the same information before the first visit?",
+  },
+  {
+    area: "Responsibilities",
+    q: "Is it written down who does what, including what you would hand off if you were away for a week?",
+  },
+  {
+    area: "Follow-up",
+    q: "After a job, is there a set next step—a check-in, a review request, a rebooking?",
+  },
+  {
+    area: "Records",
+    q: "Could you find a customer's history, agreements and notes in under two minutes?",
+  },
+  {
+    area: "Professional review",
+    q: "Do you know which questions in your business need a lawyer, accountant or insurer rather than a guess?",
+  },
 ] as const;
 
 export const LEGAL_DRAFT_NOTE =
