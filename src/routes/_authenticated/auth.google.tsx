@@ -2,7 +2,7 @@
  * Google OAuth Handler - Redirects user to Google's OIDC provider
  */
 
-import { type PageLoad } from "@supabase/supabase-types";
+type PageLoad = () => Promise<{ content: string }>;
 
 export const LOAD: PageLoad = async () => {
   // Netlify handles the OAuth flow automatically for /auth/sign-in?provider=google

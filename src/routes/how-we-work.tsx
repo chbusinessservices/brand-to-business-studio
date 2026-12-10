@@ -9,7 +9,6 @@ export const Route = createFileRoute("/how-we-work")({
       "How We Work",
       "The CH Trust OS method, the four steps from first inquiry to agreed scope, and answers to common questions.",
     ),
-  head: () => pageHead("/how-we-work/", "How We Work", "The CH Trust OS method, the four steps from first inquiry to agreed scope, and answers to common questions."),
   component: () => (
     <PageShell>
       <PageIntro

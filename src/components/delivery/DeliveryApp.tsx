@@ -992,7 +992,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                                   mutation.mutate(() =>
                                     db.rpc("submit_client_input", {
                                       p_request_id: item.id,
-                                      p_response_text: inputResponse[item.id].trim(),
+                                      p_response_text: (inputResponse[item.id] ?? "").trim(),
                                     }),
                                   )
                                 }
@@ -1127,7 +1127,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                     </form>
                   )}
                   <div className="mt-4 space-y-2 border-t pt-4">
-                    {data.assignments.map((assignment: any) => (
+                    {(data?.assignments ?? []).map((assignment: any) => (
                       <div
                         key={assignment.id}
                         className="flex items-center justify-between gap-3 text-xs"
@@ -1330,7 +1330,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                       approve or request changes against that exact version.
                     </p>
                     <div className="mt-2 space-y-2">
-                      {data.files
+                      {(data?.files ?? [])
                         .filter(
                           (file: any) =>
                             file.visibility === "client_review" && file.current_version_number > 0,
@@ -1339,7 +1339,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                           const latest = fileVersion(file.id)[0];
                           const alreadyRequested =
                             latest &&
-                            data.reviews.some((r: any) => r.file_version_id === latest.id);
+                            (data?.reviews ?? []).some((r: any) => r.file_version_id === latest.id);
                           return (
                             <div
                               key={file.id}
