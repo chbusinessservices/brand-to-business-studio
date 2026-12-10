@@ -10,6 +10,7 @@ export const Route = createFileRoute("/terms")({
       "Draft terms for using the CH Business Services website. These do not replace a written service agreement.",
       "article",
     ),
+  head: () => pageHead("/terms/", "Website Terms", "Draft terms for using the CH Business Services website. These do not replace a written service agreement.", "article"),
   component: () => (
     <PageShell>
       <Prose>

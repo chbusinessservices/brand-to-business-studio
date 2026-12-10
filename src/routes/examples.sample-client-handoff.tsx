@@ -16,6 +16,7 @@ export const Route = createFileRoute("/examples/sample-client-handoff")({
       "An illustrative handoff document for a fictional cleaning business, showing the format CH uses. Not a real client or result.",
       "article",
     ),
+  head: () => pageHead("/examples/sample-client-handoff", "Sample Client Handoff (Illustrative)", "An illustrative handoff document for a fictional cleaning business, showing the format CH uses. Not a real client or result.", "article"),
   component: Sample,
 });
 

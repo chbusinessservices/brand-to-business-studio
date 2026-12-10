@@ -15,6 +15,11 @@ export const Route = createFileRoute("/services/cleaning-business-setup")({
       offer.name,
       "A focused setup for owner-led residential cleaning businesses with existing customers in Hudson County, New Jersey.",
     ),
+  head: () => pageHead(
+    "/services/cleaning-business-setup",
+    offer.name,
+    "A focused setup for owner-led residential cleaning businesses with existing customers in Hudson County, New Jersey.",
+  ),
   component: CleaningBusinessSetupPage,
 });
 

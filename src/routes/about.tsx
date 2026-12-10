@@ -9,6 +9,7 @@ export const Route = createFileRoute("/about")({
       "About",
       "About CH Business Services, a business strategy, digital implementation, and business development company.",
     ),
+  head: () => pageHead("/about/", "About", "About CH Business Services, a business strategy, digital implementation, and business development company."),
   component: () => (
     <PageShell>
       <About />

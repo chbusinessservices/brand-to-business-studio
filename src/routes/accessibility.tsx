@@ -10,6 +10,7 @@ export const Route = createFileRoute("/accessibility")({
       "The accessibility work done on the CH Business Services website, known limitations, and how to ask for help.",
       "article",
     ),
+  head: () => pageHead("/accessibility/", "Accessibility", "The accessibility work done on the CH Business Services website, known limitations, and how to ask for help.", "article"),
   component: () => (
     <PageShell>
       <Prose>

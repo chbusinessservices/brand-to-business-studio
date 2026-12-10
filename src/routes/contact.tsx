@@ -9,6 +9,7 @@ export const Route = createFileRoute("/contact")({
       "Request a Clarity Call",
       "Send a short inquiry to CH Business Services to arrange a free 15-minute clarity call, or email or call directly.",
     ),
+  head: () => pageHead("/contact/", "Request a Clarity Call", "Send a short inquiry to CH Business Services to arrange a free 15-minute clarity call, or email or call directly."),
   component: () => (
     <PageShell>
       <Contact />
