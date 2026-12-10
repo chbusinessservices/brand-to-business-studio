@@ -118,26 +118,13 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       return (data ?? []) as { organization_id: string; role: Role }[];
     },
   });
-  const adminAccess = useQuery({
-    queryKey: ["delivery-platform-admin", user.id],
-    queryFn: async () => {
-      const { data, error } = await db
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .eq("role", "admin")
-        .maybeSingle();
-      if (error) throw error;
-      return Boolean(data);
-    },
-  });
   const role = memberships.data?.some(
     (m) => m.role === "owner" || m.role === "team_member" || m.role === "contractor",
   )
     ? memberships.data.find(
         (m) => m.role === "owner" || m.role === "team_member" || m.role === "contractor",
       )!.role
-    : (memberships.data?.[0]?.role ?? (adminAccess.data ? "owner" : undefined));
+    : memberships.data?.[0]?.role;
   const isInternal = role === "owner" || role === "team_member" || role === "contractor";
   const canManage = role === "owner" || role === "team_member";
   const orgIds = useMemo(

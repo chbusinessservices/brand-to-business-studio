@@ -12,22 +12,19 @@ import { Label } from "@/components/ui/label";
 
 async function deliveryHome(userId: string): Promise<"/workspace" | "/portal"> {
   const client = supabase as any;
-  const [{ data: memberships }, { data: admin }] = await Promise.all([
-    client.from("organization_memberships").select("role").eq("user_id", userId),
-    client
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle(),
-  ]);
+  const { data: memberships } = await client
+    .from("organization_memberships")
+    .select("role")
+    .eq("user_id", userId);
+
   if (
-    admin ||
     memberships?.some((m: { role: string }) =>
       ["owner", "team_member", "contractor"].includes(m.role),
     )
-  )
+  ) {
     return "/workspace";
+  }
+
   return "/portal";
 }
 
