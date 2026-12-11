@@ -93,7 +93,12 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   const [activeProject, setActiveProject] = useState("");
   const [showNewOrg, setShowNewOrg] = useState(false);
   const [showNewProject, setShowNewProject] = useState(false);
+  const [showNewClientRecord, setShowNewClientRecord] = useState(false);
   const [orgName, setOrgName] = useState("");
+  const [clientRecordName, setClientRecordName] = useState("");
+  const [clientRecordEmail, setClientRecordEmail] = useState("");
+  const [clientRecordCompany, setClientRecordCompany] = useState("");
+  const [clientRecordPhone, setClientRecordPhone] = useState("");
   const [projectName, setProjectName] = useState("");
   const [selectedClientId, setSelectedClientId] = useState("");
   const [objective, setObjective] = useState("");
@@ -194,11 +199,9 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
     queryKey: ["delivery-clients", selectedOrg],
     enabled: isInternal && showNewProject && Boolean(selectedOrg),
     queryFn: async () => {
-      const { data, error } = await db
-        .from("clients")
-        .select("id, name, company")
-        .eq("organization_id", selectedOrg)
-        .order("name");
+      const { data, error } = await db.rpc("delivery_list_organization_clients", {
+        p_organization_id: selectedOrg,
+      });
       if (error) throw error;
       return (data ?? []) as Client[];
     },
@@ -328,6 +331,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
     void qc.invalidateQueries({ queryKey: ["delivery-project-detail"] });
     void qc.invalidateQueries({ queryKey: ["delivery-memberships"] });
     void qc.invalidateQueries({ queryKey: ["delivery-organizations"] });
+    void qc.invalidateQueries({ queryKey: ["delivery-clients"] });
   };
   const mutation = useMutation({
     mutationFn: async (run: () => Promise<any>) => {
@@ -346,12 +350,39 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       .mutateAsync(() =>
         db.rpc("create_client_organization", { p_name: orgName.trim(), p_slug: null }),
       )
-      .then(() => {
+      .then((organizationId) => {
+        if (typeof organizationId === "string") setActiveOrgId(organizationId);
         setOrgName("");
         setShowNewOrg(false);
         toast.success("Client organization created.");
       })
       .catch(() => undefined);
+  const createClientRecord = () => {
+    const name = clientRecordName.trim();
+    const email = clientRecordEmail.trim();
+    if (!selectedOrg || name.length < 2 || !email) return;
+    mutation
+      .mutateAsync(() =>
+        db.rpc("delivery_create_client_record", {
+          p_organization_id: selectedOrg,
+          p_name: name,
+          p_email: email,
+          p_company: clientRecordCompany.trim() || null,
+          p_phone: clientRecordPhone.trim() || null,
+        }),
+      )
+      .then((clientId) => {
+        setClientRecordName("");
+        setClientRecordEmail("");
+        setClientRecordCompany("");
+        setClientRecordPhone("");
+        setShowNewClientRecord(false);
+        if (typeof clientId === "string") setSelectedClientId(clientId);
+        void qc.invalidateQueries({ queryKey: ["delivery-clients", selectedOrg] });
+        toast.success("Client record created.");
+      })
+      .catch(() => undefined);
+  };
   const createProject = () => {
     const trimmedName = projectName.trim();
     if (!selectedOrg || !selectedClient || trimmedName.length < 2) return;
@@ -573,7 +604,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
         <div className="flex flex-wrap gap-2">
           {isChStaff && (
             <Button variant="outline" onClick={() => setShowNewOrg((v) => !v)}>
-              <Users className="mr-2 h-4 w-4" /> New client
+              <Users className="mr-2 h-4 w-4" /> New organization
             </Button>
           )}
           {isInternal && canManage && selectedOrg && (
@@ -597,7 +628,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
               disabled={orgName.trim().length < 2 || mutation.isPending}
               onClick={createOrganization}
             >
-              Create client
+              Create organization
             </Button>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
@@ -645,10 +676,45 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                   We couldn't load client records for this organization.
                 </p>
               ) : !clients.isPending && !clients.data?.length ? (
-                <p className="text-sm text-muted-foreground">
-                  No client record is associated with this organization yet.
-                </p>
+                <div className="space-y-2">
+                  <p className="text-sm text-muted-foreground">
+                    No client record is associated with this organization yet.
+                  </p>
+                  <Button size="sm" variant="outline" onClick={() => setShowNewClientRecord((v) => !v)}>
+                    <Plus className="mr-2 h-4 w-4" /> Add client record
+                  </Button>
+                </div>
               ) : null}
+              {showNewClientRecord && (
+                <div className="mt-3 space-y-3 rounded-md border p-3">
+                  <div className="space-y-1">
+                    <Label>Client name</Label>
+                    <Input value={clientRecordName} onChange={(e) => setClientRecordName(e.target.value)} placeholder="Full name or contact name" />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Email</Label>
+                    <Input inputMode="email" value={clientRecordEmail} onChange={(e) => setClientRecordEmail(e.target.value)} placeholder="client@example.com" />
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-1">
+                      <Label>Company (optional)</Label>
+                      <Input value={clientRecordCompany} onChange={(e) => setClientRecordCompany(e.target.value)} placeholder="Company name" />
+                    </div>
+                    <div className="space-y-1">
+                      <Label>Phone (optional)</Label>
+                      <Input value={clientRecordPhone} onChange={(e) => setClientRecordPhone(e.target.value)} placeholder="Phone number" />
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button size="sm" disabled={clientRecordName.trim().length < 2 || !clientRecordEmail.trim() || mutation.isPending} onClick={createClientRecord}>
+                      Create client record
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => setShowNewClientRecord(false)}>
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
             <div className="space-y-1">
               <Label>Objective</Label>
