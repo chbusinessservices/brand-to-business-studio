@@ -10,15 +10,22 @@ DO $preflight$
 DECLARE
   v_projects regclass := to_regclass('public.projects');
   v_clients regclass := to_regclass('public.clients');
+  v_organizations regclass := to_regclass('public.organizations');
+  v_client_memberships regclass := to_regclass('public.client_memberships');
   v_projects_client_id smallint;
   v_client_fk boolean;
+  v_project_org_fk boolean;
+  v_client_org_fk boolean;
+  v_membership_client_fk boolean;
+  v_membership_user_fk boolean;
   v_table text;
   v_type_name text;
   v_labels text[];
 BEGIN
-  IF v_projects IS NULL OR v_clients IS NULL
+  IF v_projects IS NULL OR v_clients IS NULL OR v_organizations IS NULL
+     OR v_client_memberships IS NULL OR to_regclass('public.profiles') IS NULL
      OR to_regclass('auth.users') IS NULL THEN
-    RAISE EXCEPTION 'Asset 6 preflight failed: projects, clients, or auth.users is missing';
+    RAISE EXCEPTION 'Asset 6 preflight failed: a required legacy project/client/organization/membership/profile/auth table is missing';
   END IF;
 
   IF NOT EXISTS (
@@ -36,8 +43,17 @@ BEGIN
   ) OR NOT EXISTS (
     SELECT 1 FROM pg_attribute
     WHERE attrelid = v_clients AND attname = 'organization_id' AND NOT attisdropped
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_attribute
+    WHERE attrelid = v_client_memberships AND attname = 'client_id' AND attnotnull AND NOT attisdropped
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_attribute
+    WHERE attrelid = v_client_memberships AND attname = 'user_id' AND attnotnull AND NOT attisdropped
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_attribute
+    WHERE attrelid = 'public.profiles'::regclass AND attname = 'id' AND NOT attisdropped
   ) THEN
-    RAISE EXCEPTION 'Asset 6 preflight failed: legacy project/client columns do not match the reviewed contract';
+    RAISE EXCEPTION 'Asset 6 preflight failed: legacy project/client/membership/profile columns do not match the reviewed contract';
   END IF;
 
   SELECT attnum INTO v_projects_client_id
@@ -55,6 +71,29 @@ BEGIN
 
   IF NOT v_client_fk THEN
     RAISE EXCEPTION 'Asset 6 preflight failed: projects.client_id must reference clients(id)';
+  END IF;
+
+  SELECT EXISTS (
+    SELECT 1 FROM pg_constraint c
+    WHERE c.conrelid = v_projects AND c.contype = 'f' AND c.confrelid = v_organizations
+  ) INTO v_project_org_fk;
+  SELECT EXISTS (
+    SELECT 1 FROM pg_constraint c
+    WHERE c.conrelid = v_clients AND c.contype = 'f' AND c.confrelid = v_organizations
+  ) INTO v_client_org_fk;
+  SELECT EXISTS (
+    SELECT 1 FROM pg_constraint c
+    WHERE c.conrelid = v_client_memberships AND c.contype = 'f' AND c.confrelid = v_clients
+  ) INTO v_membership_client_fk;
+  SELECT EXISTS (
+    SELECT 1 FROM pg_constraint c
+    WHERE c.conrelid = v_client_memberships AND c.contype = 'f'
+      AND c.confrelid = 'auth.users'::regclass
+  ) INTO v_membership_user_fk;
+
+  IF NOT v_project_org_fk OR NOT v_client_org_fk
+     OR NOT v_membership_client_fk OR NOT v_membership_user_fk THEN
+    RAISE EXCEPTION 'Asset 6 preflight failed: organization/client membership foreign-key contracts do not match the reviewed schema';
   END IF;
 
   FOREACH v_table IN ARRAY ARRAY[
