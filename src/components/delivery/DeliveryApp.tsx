@@ -202,6 +202,12 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
     queryKey: ["delivery-project-detail", projectId, role],
     enabled: Boolean(projectId),
     queryFn: async () => {
+      if (canManage) {
+        const { error: stateError } = await db.rpc("delivery_ensure_project_state", {
+          p_project_id: projectId,
+        });
+        if (stateError) throw stateError;
+      }
       const [
         milestones,
         tasks,
@@ -959,7 +965,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                             variant="outline"
                             onClick={() =>
                               mutation.mutate(() =>
-                                db.rpc("complete_client_task", { p_task_id: task.id }),
+                                db.rpc("delivery_complete_client_task", { p_task_id: task.id }),
                               )
                             }
                           >
