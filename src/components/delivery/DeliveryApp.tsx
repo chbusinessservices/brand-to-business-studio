@@ -360,7 +360,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
             organization_id: selectedOrg,
             name: clientName.trim(),
             company: clientCompany.trim() || null,
-            email: clientEmail.trim().toLowerCase() || null,
+            email: clientEmail.trim().toLowerCase(),
             phone: clientPhone.trim() || null,
           })
           .select("id, name, company")
@@ -639,14 +639,24 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
             </div>
             <div className="space-y-1">
               <Label>Email</Label>
-              <Input type="email" value={clientEmail} onChange={(e) => setClientEmail(e.target.value)} placeholder="name@company.com" />
+              <Input
+                type="email"
+                value={clientEmail}
+                onChange={(e) => setClientEmail(e.target.value)}
+                placeholder="name@company.com"
+                required
+              />
             </div>
             <div className="space-y-1">
               <Label>Phone</Label>
               <Input value={clientPhone} onChange={(e) => setClientPhone(e.target.value)} placeholder="Optional phone" />
             </div>
           </div>
-          <Button className="mt-4" onClick={createClientRecord} disabled={clientName.trim().length < 2 || mutation.isPending}>
+          <Button className="mt-4" onClick={createClientRecord} disabled={
+              clientName.trim().length < 2 ||
+              !clientEmail.trim() ||
+              mutation.isPending
+            }>
             Create client record
           </Button>
         </section>
