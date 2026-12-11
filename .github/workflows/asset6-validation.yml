@@ -54,6 +54,7 @@ jobs:
           src/components/delivery/DeliveryApp.tsx
           src/routes/_authenticated/invite.accept.tsx
           supabase/functions/delivery-invite/index.ts
+          supabase/functions/delivery-download/index.ts
           supabase/functions/delivery-create-checkout/index.ts
           supabase/functions/delivery-stripe-webhook/index.ts
           --rule 'prettier/prettier: off'
