@@ -130,6 +130,14 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       return (data ?? []) as { organization_id: string; role: Role }[];
     },
   });
+  const adminAccess = useQuery({
+    queryKey: ["delivery-ch-staff", user.id],
+    queryFn: async () => {
+      const { data, error } = await db.rpc("delivery_is_ch_staff");
+      if (error) throw error;
+      return Boolean(data);
+    },
+  });
   const role = memberships.data?.some(
     (m) => m.role === "owner" || m.role === "team_member" || m.role === "contractor",
   )
@@ -137,8 +145,8 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
         (m) => m.role === "owner" || m.role === "team_member" || m.role === "contractor",
       )!.role
     : memberships.data?.[0]?.role;
-  const isInternal = role === "owner" || role === "team_member" || role === "contractor";
-  const canManage = role === "owner" || role === "team_member";
+  const isInternal = Boolean(adminAccess.data) || role === "contractor";
+  const canManage = Boolean(adminAccess.data);
   const orgIds = useMemo(
     () => (memberships.data ?? []).map((m) => m.organization_id),
     [memberships.data],
@@ -1146,7 +1154,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                     email address, expires automatically, and grants only the selected role and
                     project scope.
                   </p>
-                  {role === "owner" && (
+                  {canManage && (
                     <form
                       className="mt-4 grid gap-2 sm:grid-cols-[1fr_190px_auto]"
                       onSubmit={(e) => {
