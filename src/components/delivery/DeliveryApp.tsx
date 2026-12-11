@@ -210,6 +210,30 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   const selected =
     visibleProjects.find((p) => p.id === activeProject) ?? visibleProjects[0] ?? null;
   const projectId = selected?.id ?? "";
+  const assignmentCandidates = useQuery({
+    queryKey: ["delivery-assignment-candidates", selected?.organization_id],
+    enabled: Boolean(projectId) && canManage,
+    queryFn: async () => {
+      if (!selected?.organization_id) return [];
+      const { data: orgMembers, error: memberError } = await db
+        .from("organization_memberships")
+        .select("user_id, role")
+        .eq("organization_id", selected.organization_id)
+        .in("role", ["owner", "team_member", "contractor", "client_admin", "client_contributor"]);
+      if (memberError) throw memberError;
+      const memberIds = [...new Set((orgMembers ?? []).map((member: any) => member.user_id))];
+      if (!memberIds.length) return [];
+      const { data: profiles, error: profileError } = await db
+        .from("profiles")
+        .select("id, email")
+        .in("id", memberIds);
+      if (profileError) throw profileError;
+      return (profiles ?? []).map((profile: any) => ({
+        ...profile,
+        role: orgMembers.find((member: any) => member.user_id === profile.id)?.role,
+      }));
+    },
+  });
 
   const detail = useQuery({
     queryKey: ["delivery-project-detail", projectId, role],
@@ -1245,11 +1269,18 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                       setAssignmentUserId("");
                     }}
                   >
-                    <Input
-                      value={assignmentUserId}
-                      onChange={(e) => setAssignmentUserId(e.target.value)}
-                      placeholder="Assign existing member by user UUID"
-                    />
+                    <Select value={assignmentUserId} onValueChange={setAssignmentUserId}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select an organization member" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(assignmentCandidates.data ?? []).map((candidate: any) => (
+                          <SelectItem key={candidate.id} value={candidate.id}>
+                            {candidate.email} · {String(candidate.role).replaceAll("_", " ")}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <Button type="submit" variant="outline">
                       Assign to project
                     </Button>
