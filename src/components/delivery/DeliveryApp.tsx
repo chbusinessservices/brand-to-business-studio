@@ -110,6 +110,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   const [reviewComments, setReviewComments] = useState<Record<string, string>>({});
   const [approvalAcknowledged, setApprovalAcknowledged] = useState<Record<string, boolean>>({});
   const [uploadTitle, setUploadTitle] = useState("");
+  const [pendingFileRecord, setPendingFileRecord] = useState<any>(null);
   const [uploadVisibility, setUploadVisibility] = useState<"client_review" | "owner_prep">(
     "client_review",
   );
@@ -1505,18 +1506,29 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                           return;
                         }
                         try {
-                          const { data: created, error } = await db
-                            .from("project_files")
-                            .insert({
-                              project_id: projectId,
-                              title: uploadTitle.trim(),
-                              visibility: uploadVisibility,
-                              created_by: user.id,
-                            })
-                            .select()
-                            .single();
-                          if (error) throw error;
-                          await registerAndUploadVersion(created, file);
+                          let targetFile = pendingFileRecord;
+                          if (targetFile && targetFile.title !== uploadTitle.trim()) {
+                            throw new Error(
+                              "Finish the pending upload with its original document title before creating another file.",
+                            );
+                          }
+                          if (!targetFile) {
+                            const { data: created, error } = await db
+                              .from("project_files")
+                              .insert({
+                                project_id: projectId,
+                                title: uploadTitle.trim(),
+                                visibility: uploadVisibility,
+                                created_by: user.id,
+                              })
+                              .select()
+                              .single();
+                            if (error) throw error;
+                            targetFile = created;
+                            setPendingFileRecord(created);
+                          }
+                          await registerAndUploadVersion(targetFile, file);
+                          setPendingFileRecord(null);
                           setUploadTitle("");
                           form.reset();
                           toast.success("Document uploaded.");
