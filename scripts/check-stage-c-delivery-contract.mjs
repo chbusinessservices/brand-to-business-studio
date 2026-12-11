@@ -16,6 +16,8 @@ const required = [
   'disabled={!version.uploaded_at}',
   'role === "contractor" && file.visibility === "client_review"',
   "pendingFileRecord",
+  "fileVersion(file.id).length === 0",
+  "targetFile.project_id !== projectId",
 ];
 
 for (const contract of required) {
