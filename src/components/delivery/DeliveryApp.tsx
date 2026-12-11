@@ -108,6 +108,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   const [note, setNote] = useState("");
   const [billingLabel, setBillingLabel] = useState("");
   const [billingUrl, setBillingUrl] = useState("");
+  const [billingAmount, setBillingAmount] = useState("");
   const [reviewComments, setReviewComments] = useState<Record<string, string>>({});
   const [approvalAcknowledged, setApprovalAcknowledged] = useState<Record<string, boolean>>({});
   const [uploadTitle, setUploadTitle] = useState("");
@@ -1636,6 +1637,52 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                       placeholder="https://…"
                     />
                     <Button type="submit">Add link</Button>
+                  </form>
+                )}
+                {isInternal && canManage && (
+                  <form
+                    className="mt-4 grid gap-2 border-t pt-4 sm:grid-cols-[1fr_180px_auto]"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const amount = Math.round(Number(billingAmount) * 100);
+                      if (!billingLabel.trim() || !Number.isSafeInteger(amount) || amount < 50) return;
+                      void mutation
+                        .mutateAsync(() =>
+                          supabase.functions.invoke("delivery-create-checkout", {
+                            body: {
+                              project_id: projectId,
+                              label: billingLabel.trim(),
+                              amount_cents: amount,
+                              currency: "usd",
+                            },
+                          }),
+                        )
+                        .then(() => {
+                          setBillingLabel("");
+                          setBillingAmount("");
+                          toast.success("Stripe checkout created and added to billing links.");
+                        })
+                        .catch(() => undefined);
+                    }}
+                  >
+                    <Input
+                      value={billingLabel}
+                      onChange={(e) => setBillingLabel(e.target.value)}
+                      placeholder="Stripe checkout label"
+                      required
+                    />
+                    <Input
+                      type="number"
+                      min="0.50"
+                      step="0.01"
+                      value={billingAmount}
+                      onChange={(e) => setBillingAmount(e.target.value)}
+                      placeholder="Amount (USD)"
+                      required
+                    />
+                    <Button type="submit" variant="outline" disabled={mutation.isPending}>
+                      Create Stripe checkout
+                    </Button>
                   </form>
                 )}
               </section>
