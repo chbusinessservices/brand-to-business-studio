@@ -45,6 +45,7 @@ type Project = {
   scope_summary: string | null;
   exclusions: string | null;
   status: string;
+  delivery_status: string;
   start_date: string | null;
   target_completion_date: string | null;
   handoff_notes: string | null;
@@ -223,6 +224,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
         if (stateError) throw stateError;
       }
       const [
+        deliveryState,
         milestones,
         tasks,
         inputs,
@@ -234,6 +236,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
         audit,
         assignments,
       ] = await Promise.all([
+        db.from("project_delivery_state").select("*").eq("project_id", projectId).maybeSingle(),
         db.from("project_milestones").select("*").eq("project_id", projectId).order("position"),
         db.from("project_tasks").select("*").eq("project_id", projectId).order("created_at"),
         db
@@ -277,6 +280,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
         db.from("project_assignments").select("*").eq("project_id", projectId),
       ]);
       for (const result of [
+        deliveryState,
         milestones,
         tasks,
         inputs,
@@ -290,6 +294,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       ])
         if (result.error) throw result.error;
       return {
+        deliveryState: deliveryState.data ?? null,
         milestones: milestones.data ?? [],
         tasks: tasks.data ?? [],
         inputs: inputs.data ?? [],
@@ -786,7 +791,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                   >
                     <span className="block text-sm font-medium">{project.name}</span>
                     <span className="mt-1 block text-xs text-muted-foreground">
-                      {statusLabel[project.status] ?? project.status}
+                      {statusLabel[project.delivery_status] ?? project.delivery_status}
                     </span>
                   </button>
                 ))}
@@ -821,7 +826,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                     </p>
                     <h2 className="display mt-2 text-3xl">{selected.name}</h2>
                   </div>
-                  <Badge variant="outline">{statusLabel[selected.status] ?? selected.status}</Badge>
+                  <Badge variant="outline">{statusLabel[data?.deliveryState?.status ?? selected.delivery_status] ?? (data?.deliveryState?.status ?? selected.delivery_status)}</Badge>
                 </div>
                 {selected.objective && (
                   <p className="mt-4 max-w-3xl leading-relaxed">{selected.objective}</p>
@@ -851,10 +856,13 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                 {isInternal && canManage && (
                   <div className="mt-5 flex flex-wrap gap-2">
                     <Select
-                      value={selected.status}
+                      value={data?.deliveryState?.status ?? selected.delivery_status}
                       onValueChange={(value) =>
                         mutation.mutate(() =>
-                          db.from("projects").update({ status: value }).eq("id", projectId),
+                          db
+                            .from("project_delivery_state")
+                            .update({ status: value, updated_at: new Date().toISOString() })
+                            .eq("project_id", projectId),
                         )
                       }
                     >
