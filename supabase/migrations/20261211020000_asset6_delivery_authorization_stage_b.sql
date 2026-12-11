@@ -498,6 +498,8 @@ AS $
   SELECT b.*
   FROM public.project_billing_links b
   WHERE public.delivery_can_read_billing(b.project_id)
+    AND b.status IN ('active','paid')
+    AND b.url IS NOT NULL
   ORDER BY b.created_at DESC;
 $;
 
