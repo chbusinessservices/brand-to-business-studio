@@ -56,11 +56,11 @@ CREATE OR REPLACE FUNCTION public.delivery_create_invitation(
 )
 RETURNS TABLE(invitation_id uuid, invited_email text, invitation_token text)
 LANGUAGE plpgsql SECURITY DEFINER
-SET search_path = pg_catalog, public, auth, extensions
+SET search_path = pg_catalog, public, auth
 AS $$
 DECLARE
   v_email text := lower(trim(coalesce(p_email,'')));
-  v_token text := encode(extensions.gen_random_bytes(32),'hex');
+  v_token text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
   v_org public.organizations;
   v_client public.clients;
   v_project public.projects;
@@ -102,7 +102,7 @@ BEGIN
     token_hash, invited_by, expires_at
   ) VALUES (
     p_organization_id, p_client_id, p_project_id, v_email, p_role,
-    encode(extensions.digest(convert_to(v_token,'UTF8'),'sha256'),'hex'),
+    md5(v_token),
     auth.uid(), now() + make_interval(days => p_expires_in_days)
   )
   RETURNING id INTO v_id;
@@ -130,7 +130,7 @@ BEGIN
 
   SELECT * INTO v_inv
   FROM public.delivery_invitations
-  WHERE token_hash=encode(extensions.digest(convert_to(p_token,'UTF8'),'sha256'),'hex')
+  WHERE token_hash=md5(p_token)
   FOR UPDATE;
 
   IF NOT FOUND OR v_inv.revoked_at IS NOT NULL
