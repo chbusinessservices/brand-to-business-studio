@@ -53,6 +53,7 @@ Do not place service-role or Stripe secrets in Vite environment variables or bro
 Deploy only after the reconciled migrations are applied and tested in staging:
 
 - `delivery-invite`: authenticated CH staff call; creates a one-time email-bound invitation, generates a Supabase Auth invite or magic link, and sends it through Resend.
+- `delivery-download`: authenticated caller; reads file-version metadata under the caller's RLS context, then uses the service role to issue a 60-second signed URL. Direct authenticated reads from the delivery Storage bucket are not granted.
 - `delivery-create-checkout`: authenticated CH staff call; creates a billing draft and Stripe Checkout Session, then binds the returned URL and session ID to the billing record.
 - `delivery-stripe-webhook`: public webhook endpoint; verifies Stripe's HMAC signature and timestamp before sending an idempotent event to the service-role reconciliation RPC.
 
