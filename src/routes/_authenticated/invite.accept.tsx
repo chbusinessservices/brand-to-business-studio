@@ -52,7 +52,11 @@ function AcceptDeliveryInvitation() {
       <section className="w-full max-w-lg border bg-background p-8">
         <p className="eyebrow text-muted-foreground">CH Business Services</p>
         <h1 className="display mt-3 text-3xl">
-          {state === "success" ? "You're all set." : state === "error" ? "Invitation issue" : "Accept invitation"}
+          {state === "success"
+            ? "You're all set."
+            : state === "error"
+              ? "Invitation issue"
+              : "Accept invitation"}
         </h1>
         <p role="status" className="mt-4 text-sm leading-relaxed text-muted-foreground">
           {message}
@@ -63,7 +67,11 @@ function AcceptDeliveryInvitation() {
           </Button>
         )}
         {state === "error" && (
-          <Button className="mt-6" variant="outline" onClick={() => navigate({ to: "/auth", replace: true })}>
+          <Button
+            className="mt-6"
+            variant="outline"
+            onClick={() => navigate({ to: "/auth", replace: true })}
+          >
             Return to sign in
           </Button>
         )}
