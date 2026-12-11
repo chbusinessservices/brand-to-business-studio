@@ -38,6 +38,7 @@ type Role =
   "owner" | "team_member" | "contractor" | "client_admin" | "client_contributor" | "client_billing";
 type Project = {
   id: string;
+  client_id: string;
   organization_id: string;
   name: string;
   objective: string | null;
@@ -553,8 +554,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
             </Button>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            The signed-in CH owner is added as the organization owner. Add client accounts after
-            their users have signed in at least once.
+            The signed-in CH owner is added as the organization owner. Invite client users by email from the project access panel.
           </p>
         </section>
       )}
@@ -1138,29 +1138,46 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                     <Users className="h-4 w-4" /> Client access and team assignments
                   </h3>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Add accounts that have already signed in to this app. Use the account's Supabase
-                    user ID; database policies enforce their permissions.
+                    Send an invitation to the person's email. The invitation is bound to that
+                    email address, expires automatically, and grants only the selected role and
+                    project scope.
                   </p>
                   {role === "owner" && (
                     <form
                       className="mt-4 grid gap-2 sm:grid-cols-[1fr_190px_auto]"
                       onSubmit={(e) => {
                         e.preventDefault();
-                        if (!memberUserId.trim()) return;
-                        mutation.mutate(() =>
-                          db.rpc("add_organization_member", {
-                            p_organization_id: selected.organization_id,
-                            p_user_id: memberUserId.trim(),
-                            p_role: memberRole,
-                          }),
-                        );
-                        setMemberUserId("");
+                        const email = memberUserId.trim().toLowerCase();
+                        if (!email.includes("@")) return;
+                        void mutation
+                          .mutateAsync(() =>
+                            supabase.functions.invoke("delivery-invite", {
+                              body: {
+                                organization_id: selected.organization_id,
+                                client_id: selected.client_id,
+                                project_id:
+                                  memberRole === "contractor" || memberRole === "client_contributor"
+                                    ? projectId
+                                    : null,
+                                email,
+                                role: memberRole,
+                                expires_in_days: 7,
+                              },
+                            }),
+                          )
+                          .then(() => {
+                            setMemberUserId("");
+                            toast.success("Invitation email sent.");
+                          })
+                          .catch(() => undefined);
                       }}
                     >
                       <Input
+                        type="email"
                         value={memberUserId}
                         onChange={(e) => setMemberUserId(e.target.value)}
-                        placeholder="Supabase user UUID"
+                        placeholder="name@company.com"
+                        required
                       />
                       <Select value={memberRole} onValueChange={(v) => setMemberRole(v as Role)}>
                         <SelectTrigger>
@@ -1182,7 +1199,9 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                           ))}
                         </SelectContent>
                       </Select>
-                      <Button type="submit">Add member</Button>
+                      <Button type="submit" disabled={mutation.isPending}>
+                        Send invitation
+                      </Button>
                     </form>
                   )}
                   <div className="mt-4 space-y-2 border-t pt-4">
@@ -1206,30 +1225,11 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                       </div>
                     ))}
                   </div>
-                  <form
-                    className="mt-4 grid gap-2 border-t pt-4 sm:grid-cols-[1fr_auto]"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (!assignmentUserId.trim()) return;
-                      mutation.mutate(() =>
-                        db.from("project_assignments").insert({
-                          project_id: projectId,
-                          user_id: assignmentUserId.trim(),
-                          assigned_by: user.id,
-                        }),
-                      );
-                      setAssignmentUserId("");
-                    }}
-                  >
-                    <Input
-                      value={assignmentUserId}
-                      onChange={(e) => setAssignmentUserId(e.target.value)}
-                      placeholder="Assign existing member by user UUID"
-                    />
-                    <Button type="submit" variant="outline">
-                      Assign to project
-                    </Button>
-                  </form>
+                  <p className="mt-3 border-t pt-3 text-xs text-muted-foreground">
+                    Contractors and client contributors are assigned to this project automatically
+                    when they accept an invitation. Remove an assignment above to revoke project
+                    access.
+                  </p>
                 </section>
               )}
 
