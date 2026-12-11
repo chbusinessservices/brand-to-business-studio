@@ -469,47 +469,63 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
     data?.versions.filter((v: any) => v.project_file_id === fileId) ?? [];
   const openReview = (versionId: string) =>
     data?.reviews.find((r: any) => r.file_version_id === versionId && r.status === "pending");
-  const uploadNextVersion = async (fileRecord: any, file: File) => {
+  const registerAndUploadVersion = async (fileRecord: any, file: File) => {
     if (!allowedMime.has(file.type) || file.size < 1 || file.size > 25 * 1024 * 1024) {
-      toast.error("Choose an allowed document under 25 MB.");
-      return;
+      throw new Error("Choose an allowed document under 25 MB.");
     }
-    const nextVersion = Number(fileRecord.current_version_number) + 1;
-    const storagePath =
-      projectId +
-      "/" +
-      fileRecord.id +
-      "/" +
-      nextVersion +
-      "/" +
-      file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-    try {
-      const { error: versionError } = await db.from("project_file_versions").insert({
-        project_file_id: fileRecord.id,
-        version_number: nextVersion,
-        storage_path: storagePath,
-        original_filename: file.name,
-        mime_type: file.type,
-        size_bytes: file.size,
-        uploaded_by: user.id,
-      });
-      if (versionError) throw versionError;
-      const { error: uploadError } = await supabase.storage
-        .from(bucket)
-        .upload(storagePath, file, { contentType: file.type, upsert: false });
-      if (uploadError) throw uploadError;
-      const { error: updateError } = await db.rpc("finalize_delivery_file_version", {
+    const { data: registration, error: registrationError } = await db.rpc(
+      "delivery_register_file_version",
+      {
         p_project_file_id: fileRecord.id,
-        p_version_number: nextVersion,
-      });
-      if (updateError) throw updateError;
+        p_original_filename: file.name,
+        p_mime_type: file.type,
+        p_size_bytes: file.size,
+      },
+    );
+    if (registrationError) throw registrationError;
+    const version = Array.isArray(registration) ? registration[0] : registration;
+    if (!version?.id || !version?.storage_path) {
+      throw new Error("The server did not return a registered file version.");
+    }
+
+    const { error: uploadError } = await supabase.storage
+      .from(bucket)
+      .upload(version.storage_path, file, { contentType: file.type, upsert: false });
+    if (uploadError) {
+      // A retry may follow a lost response after Storage accepted the first upload.
+      // Reuse the same registered version and accept only byte-for-byte identical content.
+      const { data: existing, error: downloadError } = await supabase.storage
+        .from(bucket)
+        .download(version.storage_path);
+      if (downloadError || !existing) throw uploadError;
+      const [existingBytes, incomingBytes] = await Promise.all([
+        existing.arrayBuffer(),
+        file.arrayBuffer(),
+      ]);
+      if (existingBytes.byteLength !== incomingBytes.byteLength) throw uploadError;
+      const left = new Uint8Array(existingBytes);
+      const right = new Uint8Array(incomingBytes);
+      for (let index = 0; index < left.length; index += 1) {
+        if (left[index] !== right[index]) throw uploadError;
+      }
+    }
+
+    const { error: finalizeError } = await db.rpc(
+      "delivery_finalize_file_version_upload",
+      { p_project_file_version_id: version.id },
+    );
+    if (finalizeError) throw finalizeError;
+    return version;
+  };
+
+  const uploadNextVersion = async (fileRecord: any, file: File) => {
+    try {
+      await registerAndUploadVersion(fileRecord, file);
       toast.success("New file version uploaded. Any new review must reference this version.");
       refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Version upload failed. Check storage permissions.",
+        error instanceof Error ? error.message : "Version upload failed. Retry the same file.",
       );
     }
   };
