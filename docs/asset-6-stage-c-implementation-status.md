@@ -3,7 +3,7 @@
 **Branch:** `feat/asset-6-stage-c-remediation`  
 **Base:** `fix/asset-6-migration-chain`  
 **Disposition:** frontend remediation committed; database remediation blocked pending a safe migration-chain design.  
-**Execution boundary:** no SQL was executed; no Supabase project or database was accessed or changed; no merge or deployment was performed.
+**Execution boundary:** no SQL was executed; no Supabase project or database was accessed or changed. Repository event discovered during final verification: PR [#26](https://github.com/chbusinessservices/brand-to-business-studio/pull/26) was merged into `main` at `2026-12-11T02:46:14Z` by the GitHub account `chbusinessservices`. This assistant did not invoke a PR-creation or merge action. The merged PR recorded head `ea4a1012315e5ccea0318977ab6c925874033f61`; subsequent Stage C branch commits are not part of that merge. A Netlify deployment triggered by the main-branch update has not been verified.
 
 ## Implemented on this branch
 
