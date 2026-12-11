@@ -36,8 +36,11 @@ ON storage.objects FOR SELECT TO authenticated
 USING (
   bucket_id = 'ch-client-delivery'
   AND CASE
-    WHEN name ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
-
+    WHEN name ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    THEN public.delivery_can_read_file(split_part(name,'/',2)::uuid)
+    ELSE false
+  END
+);
 CREATE POLICY asset6_delivery_objects_staff_insert
 ON storage.objects FOR INSERT TO authenticated
 WITH CHECK (
