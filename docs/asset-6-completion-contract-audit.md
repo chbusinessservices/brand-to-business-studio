@@ -89,6 +89,31 @@ Only the final corrected file-version finalization and Storage behavior should b
 
 Enforce the model in RLS and narrowly scoped RPCs. Validate project-to-client and client-to-membership relationships for every client-facing read or write. Client approval must bind to one exact file version and retain the acknowledgement that it is a review record, not an e-signature.
 
+## Current branch implementation
+
+The first isolated schema increment is now authored at
+`supabase/migrations/20261211010000_asset6_delivery_schema_stage_a.sql`.
+
+It adds a one-to-one `project_delivery_state` record plus the delivery milestones,
+tasks, input requests, files, versions, reviews, approvals, billing links,
+internal notes, and audit tables. It adds the five delivery-specific enums and
+delivery-only indexes. Its preflight checks the reviewed project/client/
+organization/client-membership/profile/auth relationships and aborts if the
+target delivery objects already exist or a same-named enum has different labels.
+
+Stage A deliberately:
+- does not alter `projects`, `clients`, `organizations`, memberships,
+  profiles, either assignment table, or any legacy table;
+- does not drop or create policies on shared legacy tables;
+- does not redefine legacy functions or triggers;
+- does not create or modify any Storage bucket or policy;
+- enables RLS and revokes authenticated/anonymous access on the new tables,
+  granting table access only to `service_role` until Stage B is reviewed.
+
+This is a branch artifact only. It has not been applied to any database and has
+not been executed against a local or staging Supabase instance. It is not yet a
+complete functioning Workspace/Portal backend.
+
 ## Safe completion sequence
 
 1. **Preflight inventory:** verify current table/column/constraint/index definitions, effective policies, function owners/signatures/grants, triggers, default privileges, and Storage bucket rows/settings. Separately capture row counts and NULL/identity checks in an isolated restore or explicitly authorized read-only data capture.
