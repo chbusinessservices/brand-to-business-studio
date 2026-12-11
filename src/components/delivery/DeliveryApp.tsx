@@ -129,6 +129,16 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       return (data ?? []) as { organization_id: string; role: Role }[];
     },
   });
+  const chStaff = useQuery({
+    queryKey: ["delivery-ch-staff", user.id],
+    enabled: !memberships.isPending && !memberships.isError,
+    queryFn: async () => {
+      const { data, error } = await db.rpc("is_ch_internal_staff", { uid: user.id });
+      if (error) throw error;
+      return data === true;
+    },
+  });
+  const isChStaff = chStaff.data === true;
   const role = memberships.data?.some(
     (m) => m.role === "owner" || m.role === "team_member" || m.role === "contractor",
   )
