@@ -676,15 +676,13 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                   We couldn't load client records for this organization.
                 </p>
               ) : !clients.isPending && !clients.data?.length ? (
-                <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">
-                    No client record is associated with this organization yet.
-                  </p>
-                  <Button size="sm" variant="outline" onClick={() => setShowNewClientRecord((v) => !v)}>
-                    <Plus className="mr-2 h-4 w-4" /> Add client record
-                  </Button>
-                </div>
+                <p className="text-sm text-muted-foreground">
+                  No client record is associated with this organization yet.
+                </p>
               ) : null}
+              <Button size="sm" variant="outline" onClick={() => setShowNewClientRecord((v) => !v)}>
+                <Plus className="mr-2 h-4 w-4" /> Add client record
+              </Button>
               {showNewClientRecord && (
                 <div className="mt-3 space-y-3 rounded-md border p-3">
                   <div className="space-y-1">
