@@ -179,7 +179,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
     enabled: orgIds.length > 0,
     queryFn: async () => {
       const { data, error } = await db.rpc("delivery_list_accessible_projects", {
-        p_organization_ids: orgIds,
+        p_organization_ids: adminAccess.data ? null : orgIds,
       });
       if (error) throw error;
       return (data ?? []) as Project[];
