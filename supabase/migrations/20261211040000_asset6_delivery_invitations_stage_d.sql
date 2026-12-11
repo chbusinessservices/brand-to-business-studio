@@ -69,6 +69,9 @@ BEGIN
   IF auth.uid() IS NULL OR NOT public.delivery_is_ch_staff() THEN
     RAISE EXCEPTION 'Only CH staff may issue delivery invitations';
   END IF;
+  INSERT INTO public.profiles (id,email)
+  SELECT id,lower(email) FROM auth.users WHERE id=auth.uid()
+  ON CONFLICT (id) DO NOTHING;
   IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id=auth.uid()) THEN
     RAISE EXCEPTION 'A CH profile is required to issue project-scoped invitations';
   END IF;
