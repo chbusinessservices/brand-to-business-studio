@@ -116,6 +116,7 @@ AS $$
 DECLARE
   v_inv public.delivery_invitations;
   v_email text;
+  v_existing_role public.org_role;
 BEGIN
   IF auth.uid() IS NULL OR length(coalesce(p_token,'')) <> 64 THEN
     RAISE EXCEPTION 'A signed-in user and valid invitation token are required';
@@ -145,6 +146,14 @@ BEGIN
 
   IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id=auth.uid()) THEN
     RAISE EXCEPTION 'A CH profile must exist before accepting this invitation';
+  END IF;
+
+  SELECT role INTO v_existing_role
+  FROM public.organization_memberships
+  WHERE organization_id=v_inv.organization_id AND user_id=auth.uid();
+
+  IF FOUND AND v_existing_role IS DISTINCT FROM v_inv.role THEN
+    RAISE EXCEPTION 'This account already has a different organization role. Ask CH to review the existing membership before accepting.';
   END IF;
 
   INSERT INTO public.organization_memberships (organization_id,user_id,role)
