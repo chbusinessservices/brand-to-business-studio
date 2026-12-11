@@ -116,7 +116,6 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   );
   const [memberUserId, setMemberUserId] = useState("");
   const [memberRole, setMemberRole] = useState<Role>("client_admin");
-  const [assignmentUserId, setAssignmentUserId] = useState("");
   const [activeOrgId, setActiveOrgId] = useState("");
 
   const memberships = useQuery({
@@ -147,7 +146,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
     queryKey: ["delivery-billing-only", user.id],
     enabled: role === "client_billing",
     queryFn: async () => {
-      const { data, error } = await db.rpc("get_client_billing_links");
+      const { data, error } = await db.rpc("delivery_list_billing_links");
       if (error) throw error;
       return data ?? [];
     },
@@ -241,7 +240,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
               .order("created_at", { ascending: false })
           : Promise.resolve({ data: [], error: null }),
         role === "client_billing"
-          ? db.rpc("get_client_billing_links")
+          ? db.rpc("delivery_list_billing_links")
           : db
               .from("project_billing_links")
               .select("*")
@@ -1154,7 +1153,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                             supabase.functions.invoke("delivery-invite", {
                               body: {
                                 organization_id: selected.organization_id,
-                                client_id: selected.client_id,
+                                client_id: memberRole === "team_member" ? null : selected.client_id,
                                 project_id:
                                   memberRole === "contractor" || memberRole === "client_contributor"
                                     ? projectId
@@ -1186,7 +1185,6 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                         <SelectContent>
                           {(
                             [
-                              "team_member",
                               "contractor",
                               "client_admin",
                               "client_contributor",
