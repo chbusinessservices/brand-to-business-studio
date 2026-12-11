@@ -51,15 +51,16 @@ Deno.serve(async (request) => {
   params.set("client_reference_id", draft.id);
   params.set("metadata[delivery_billing_link_id]", draft.id);
   params.set("line_items[0][quantity]", "1");
-  params.set("line_items[0][price_data][currency]", input.currency ?? "usd");
-  params.set("line_items[0][price_data][unit_amount]", String(input.amount_cents));
-  params.set("line_items[0][price_data][product_data][name]", input.label);
+  params.set("line_items[0][price_data][currency]", draft.currency);
+  params.set("line_items[0][price_data][unit_amount]", String(draft.amount_cents));
+  params.set("line_items[0][price_data][product_data][name]", draft.label);
 
   const stripeResponse = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${stripeSecret}`,
       "Content-Type": "application/x-www-form-urlencoded",
+      "Idempotency-Key": `delivery-checkout-${draft.id}`,
     },
     body: params,
   });
