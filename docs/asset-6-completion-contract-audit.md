@@ -3,7 +3,7 @@
 **Branch:** `feature/asset-6-completion`  
 **Baseline:** `fix/asset-6-migration-chain`  
 **Evidence:** prior uploaded production schema snapshot and CH Asset 6 reconciliation specification in the Library.  
-**Status:** read-only source reconciliation plus this documentation commit. No application, migration, production, or deployment changes.
+**Status:** implementation artifacts authored on the isolated branch. Nothing has been applied to a database or deployed. Build, lint, type generation, and end-to-end tests remain unverified.
 
 ## Corrected production baseline
 
@@ -113,6 +113,19 @@ Stage A deliberately:
 This is a branch artifact only. It has not been applied to any database and has
 not been executed against a local or staging Supabase instance. It is not yet a
 complete functioning Workspace/Portal backend.
+
+## Current implementation added on the isolated branch
+
+- **Stage A schema:** delivery lifecycle state, milestones, tasks, input requests, files, versions, reviews, approvals, billing links, internal notes, and audit records. It references the existing `public.projects` root and adds same-project constraints for milestones, tasks, files, versions, and review requests.
+- **Stage B authorization:** auth.uid()-derived CH staff, client-admin, project-assignment, client-contributor, and billing-only helpers; RLS policies for delivery tables; exact-client project listing RPC; narrow client task, input-response, and approval RPCs. Existing legacy shared-table policies are not changed.
+- **Stage C files:** private delivery bucket preflight, delivery-only Storage policies, server-created version paths, server-side finalization and version supersession, and discard/cleanup RPC.
+- **Stage D invitations:** pending email invitations with hashed one-time tokens, expiry/revocation, email binding, idempotent acceptance, role-conflict protection, and project assignment creation. The Edge Function uses Supabase Auth-generated links and Resend.
+- **Stage E billing:** optional Stripe checkout creation, signed webhook verification, provider event idempotency, amount/currency/reference matching, and server-side paid/expired status reconciliation.
+- **Workspace/Portal integration:** exact-client project listing RPC, project state initialization, client record creation, email invitation controls, scoped client responses and approvals, client-action completion, CH-only internal notes, server-generated file-version paths, upload cleanup, and Stripe checkout creation UI.
+- **Invitation acceptance route:** authenticated `/invite/accept` route registered in the generated TanStack route tree.
+- **Verification documentation:** updated actor matrix and deployment/configuration runbook.
+
+These are authored source changes, not verified runtime behavior. The Stripe adapter currently does not implement refunds, disputes, subscriptions, tax, receipts, or payout reconciliation. Client and contractor uploads are not enabled; CH staff uploads are the only supported delivery upload path.
 
 ## Safe completion sequence
 
