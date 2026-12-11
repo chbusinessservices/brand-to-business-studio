@@ -44,6 +44,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install dependencies
+        id: install
         run: npm ci
       - name: Build
         run: npm run build
@@ -61,5 +62,5 @@ jobs:
         run: npm run lint
         continue-on-error: true
       - name: Unit tests
-        if: always()
+        if: always() && steps.install.outcome == 'success'
         run: npm test
