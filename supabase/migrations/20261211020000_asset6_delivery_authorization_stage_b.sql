@@ -369,4 +369,54 @@ REVOKE ALL ON FUNCTION public.delivery_record_approval(uuid,public.delivery_appr
 GRANT EXECUTE ON FUNCTION public.delivery_submit_input_response(uuid,text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.delivery_record_approval(uuid,public.delivery_approval_status,text,boolean) TO authenticated, service_role;
 
+-- The legacy projects_scoped_read policy is intentionally left untouched.
+-- The application uses this SECURITY DEFINER listing RPC instead of selecting
+-- public.projects directly, so the legacy organization-wide OR policy cannot
+-- broaden Asset 6's project list.
+CREATE OR REPLACE FUNCTION public.delivery_list_accessible_projects(
+  p_organization_ids uuid[] DEFAULT NULL
+)
+RETURNS SETOF public.projects
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $
+  SELECT p.*
+  FROM public.projects p
+  WHERE (p_organization_ids IS NULL OR p.organization_id = ANY(p_organization_ids))
+    AND (
+      public.delivery_is_ch_staff()
+      OR EXISTS (
+        SELECT 1
+        FROM public.client_memberships cm
+        WHERE cm.client_id = p.client_id
+          AND cm.user_id = auth.uid()
+          AND NOT EXISTS (
+            SELECT 1
+            FROM public.organization_memberships om
+            WHERE om.organization_id = p.organization_id
+              AND om.user_id = auth.uid()
+              AND om.role = 'client_billing'::public.org_role
+          )
+      )
+      OR EXISTS (
+        SELECT 1
+        FROM public.project_assignments pa
+        JOIN public.profiles pr ON pr.id = pa.user_id
+        WHERE pa.project_id = p.id
+          AND pr.id = auth.uid()
+          AND pa.can_view
+          AND pa.role IN (
+            'contractor'::public.org_role,
+            'client_contributor'::public.org_role,
+            'team_member'::public.org_role
+          )
+      )
+    )
+  ORDER BY p.updated_at DESC;
+$;
+
+ALTER FUNCTION public.delivery_list_accessible_projects(uuid[]) OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.delivery_list_accessible_projects(uuid[]) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.delivery_list_accessible_projects(uuid[]) TO authenticated, service_role;
+
 COMMIT;
