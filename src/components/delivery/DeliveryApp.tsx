@@ -1442,7 +1442,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                                       disabled={!approvalAcknowledged[review.id]}
                                       onClick={() =>
                                         mutation.mutate(() =>
-                                          db.rpc("record_client_approval", {
+                                          db.rpc("delivery_record_approval", {
                                             p_review_request_id: review.id,
                                             p_decision: "changes_requested",
                                             p_comments: reviewComments[review.id] || null,
