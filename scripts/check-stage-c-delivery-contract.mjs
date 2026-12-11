@@ -15,6 +15,7 @@ const required = [
   '.from("profiles")',
   'disabled={!version.uploaded_at}',
   'role === "contractor" && file.visibility === "client_review"',
+  "pendingFileRecord",
 ];
 
 for (const contract of required) {
