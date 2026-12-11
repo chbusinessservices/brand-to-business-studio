@@ -439,4 +439,19 @@ ALTER FUNCTION public.delivery_list_accessible_projects(uuid[]) OWNER TO postgre
 REVOKE ALL ON FUNCTION public.delivery_list_accessible_projects(uuid[]) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.delivery_list_accessible_projects(uuid[]) TO authenticated, service_role;
 
+CREATE OR REPLACE FUNCTION public.delivery_list_billing_links()
+RETURNS SETOF public.project_billing_links
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $
+  SELECT b.*
+  FROM public.project_billing_links b
+  WHERE public.delivery_can_read_billing(b.project_id)
+  ORDER BY b.created_at DESC;
+$;
+
+ALTER FUNCTION public.delivery_list_billing_links() OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.delivery_list_billing_links() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.delivery_list_billing_links() TO authenticated, service_role;
+
 COMMIT;
