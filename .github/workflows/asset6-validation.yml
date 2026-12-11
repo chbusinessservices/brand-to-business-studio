@@ -39,6 +39,16 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
+      - name: Lint Asset 6 touched TypeScript
+        run: >-
+          npx eslint
+          src/components/delivery/DeliveryApp.tsx
+          src/routes/_authenticated/invite.accept.tsx
+          supabase/functions/delivery-invite/index.ts
+          supabase/functions/delivery-create-checkout/index.ts
+          supabase/functions/delivery-stripe-webhook/index.ts
+          --rule 'prettier/prettier: off'
+          --rule '@typescript-eslint/no-explicit-any: off'
       - name: Lint (repository baseline)
         run: npm run lint
         continue-on-error: true
