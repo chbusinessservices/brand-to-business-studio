@@ -1308,6 +1308,20 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                             </p>
                           </div>
                         </div>
+                        {fileVersion(file.id).length === 0 &&
+                          (canManage ||
+                            (role === "contractor" && file.visibility === "client_review")) && (
+                            <Input
+                              type="file"
+                              className="mt-2 max-w-xs"
+                              accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.docx,.xlsx,.pptx"
+                              onChange={(e) => {
+                                const firstVersion = e.target.files?.[0];
+                                if (firstVersion) void uploadNextVersion(file, firstVersion);
+                                e.target.value = "";
+                              }}
+                            />
+                          )}
                         {fileVersion(file.id).map((version: any) => {
                           const review = openReview(version.id);
                           return (
@@ -1507,9 +1521,14 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                         }
                         try {
                           let targetFile = pendingFileRecord;
-                          if (targetFile && targetFile.title !== uploadTitle.trim()) {
+                          if (
+                            targetFile &&
+                            (targetFile.title !== uploadTitle.trim() ||
+                              targetFile.visibility !== uploadVisibility ||
+                              targetFile.project_id !== projectId)
+                          ) {
                             throw new Error(
-                              "Finish the pending upload with its original document title before creating another file.",
+                              "Finish the pending upload with its original project, title, and visibility before creating another file.",
                             );
                           }
                           if (!targetFile) {
