@@ -249,7 +249,11 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
           .select("*")
           .eq("project_id", projectId)
           .order("created_at", { ascending: false }),
-        db.from("project_file_versions").select("*").order("version_number", { ascending: false }),
+        db
+          .from("project_file_versions")
+          .select("*")
+          .eq("project_id", projectId)
+          .order("version_number", { ascending: false }),
         db
           .from("project_review_requests")
           .select("*")
