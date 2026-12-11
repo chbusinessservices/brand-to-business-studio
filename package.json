@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:delivery": "node scripts/local-delivery-smoke.mjs",
-    "test:delivery:storage": "node scripts/local-delivery-storage-approval-smoke.mjs"
+    "test:delivery:storage": "node scripts/local-delivery-storage-approval-smoke.mjs",
+    "test:delivery:contracts": "node scripts/check-stage-c-delivery-contract.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1"
