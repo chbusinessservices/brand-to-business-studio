@@ -487,7 +487,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       refresh();
     } catch (error) {
       if (versionRecord?.id) {
-        if (uploaded && versionRecord.storage_path) {
+        if (versionRecord.storage_path) {
           const { error: removeError } = await supabase.storage
             .from(bucket)
             .remove([versionRecord.storage_path]);
