@@ -129,6 +129,16 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       return (data ?? []) as { organization_id: string; role: Role }[];
     },
   });
+  const chStaff = useQuery({
+    queryKey: ["delivery-ch-staff", user.id],
+    enabled: !memberships.isPending && !memberships.isError,
+    queryFn: async () => {
+      const { data, error } = await db.rpc("is_ch_internal_staff", { uid: user.id });
+      if (error) throw error;
+      return data === true;
+    },
+  });
+  const isChStaff = chStaff.data === true;
   const role = memberships.data?.some(
     (m) => m.role === "owner" || m.role === "team_member" || m.role === "contractor",
   )
@@ -136,8 +146,9 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
         (m) => m.role === "owner" || m.role === "team_member" || m.role === "contractor",
       )!.role
     : memberships.data?.[0]?.role;
-  const isInternal = role === "owner" || role === "team_member" || role === "contractor";
-  const canManage = role === "owner" || role === "team_member";
+  const isInternal =
+    isChStaff || role === "owner" || role === "team_member" || role === "contractor";
+  const canManage = isChStaff || role === "owner" || role === "team_member";
   const orgIds = useMemo(
     () => (memberships.data ?? []).map((m) => m.organization_id),
     [memberships.data],
@@ -146,7 +157,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
     queryKey: ["delivery-billing-only", user.id],
     enabled: role === "client_billing",
     queryFn: async () => {
-      const { data, error } = await db.rpc("get_client_billing_links");
+      const { data, error } = await db.rpc("delivery_get_client_billing_links");
       if (error) throw error;
       return data ?? [];
     },
@@ -199,6 +210,30 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   const selected =
     visibleProjects.find((p) => p.id === activeProject) ?? visibleProjects[0] ?? null;
   const projectId = selected?.id ?? "";
+  const assignmentCandidates = useQuery({
+    queryKey: ["delivery-assignment-candidates", selected?.organization_id],
+    enabled: Boolean(projectId) && canManage,
+    queryFn: async () => {
+      if (!selected?.organization_id) return [];
+      const { data: orgMembers, error: memberError } = await db
+        .from("organization_memberships")
+        .select("user_id, role")
+        .eq("organization_id", selected.organization_id)
+        .in("role", ["owner", "team_member", "contractor", "client_admin", "client_contributor"]);
+      if (memberError) throw memberError;
+      const memberIds = [...new Set((orgMembers ?? []).map((member: any) => member.user_id))];
+      if (!memberIds.length) return [];
+      const { data: profiles, error: profileError } = await db
+        .from("profiles")
+        .select("id, email")
+        .in("id", memberIds);
+      if (profileError) throw profileError;
+      return (profiles ?? []).map((profile: any) => ({
+        ...profile,
+        role: orgMembers.find((member: any) => member.user_id === profile.id)?.role,
+      }));
+    },
+  });
 
   const detail = useQuery({
     queryKey: ["delivery-project-detail", projectId, role],
@@ -234,7 +269,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
           .select("*")
           .eq("project_id", projectId)
           .order("created_at", { ascending: false }),
-        isInternal
+        isChStaff
           ? db
               .from("project_internal_notes")
               .select("*")
@@ -242,13 +277,13 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
               .order("created_at", { ascending: false })
           : Promise.resolve({ data: [], error: null }),
         role === "client_billing"
-          ? db.rpc("get_client_billing_links")
+          ? db.rpc("delivery_get_client_billing_links")
           : db
               .from("project_billing_links")
               .select("*")
               .eq("project_id", projectId)
               .eq("status", "active"),
-        isInternal && (role === "owner" || role === "team_member")
+        isChStaff
           ? db
               .from("delivery_audit_events")
               .select("*")
@@ -350,7 +385,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       .catch(() => undefined);
   };
 
-  if (memberships.isPending || adminAccess.isPending)
+  if (memberships.isPending || chStaff.isPending)
     return (
       <div className="space-y-3">
         <Skeleton className="h-10 w-64" />
@@ -363,7 +398,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
         We couldn't load your delivery access. Refresh or contact CH.
       </div>
     );
-  if (!role)
+  if (!role && !isChStaff)
     return (
       <div className="mx-auto max-w-xl border bg-background p-8">
         <ShieldCheck className="h-7 w-7" />
@@ -458,47 +493,63 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
     data?.versions.filter((v: any) => v.project_file_id === fileId) ?? [];
   const openReview = (versionId: string) =>
     data?.reviews.find((r: any) => r.file_version_id === versionId && r.status === "pending");
-  const uploadNextVersion = async (fileRecord: any, file: File) => {
+  const registerAndUploadVersion = async (fileRecord: any, file: File) => {
     if (!allowedMime.has(file.type) || file.size < 1 || file.size > 25 * 1024 * 1024) {
-      toast.error("Choose an allowed document under 25 MB.");
-      return;
+      throw new Error("Choose an allowed document under 25 MB.");
     }
-    const nextVersion = Number(fileRecord.current_version_number) + 1;
-    const storagePath =
-      projectId +
-      "/" +
-      fileRecord.id +
-      "/" +
-      nextVersion +
-      "/" +
-      file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-    try {
-      const { error: versionError } = await db.from("project_file_versions").insert({
-        project_file_id: fileRecord.id,
-        version_number: nextVersion,
-        storage_path: storagePath,
-        original_filename: file.name,
-        mime_type: file.type,
-        size_bytes: file.size,
-        uploaded_by: user.id,
-      });
-      if (versionError) throw versionError;
-      const { error: uploadError } = await supabase.storage
-        .from(bucket)
-        .upload(storagePath, file, { contentType: file.type, upsert: false });
-      if (uploadError) throw uploadError;
-      const { error: updateError } = await db.rpc("finalize_delivery_file_version", {
+    const { data: registration, error: registrationError } = await db.rpc(
+      "delivery_register_file_version",
+      {
         p_project_file_id: fileRecord.id,
-        p_version_number: nextVersion,
-      });
-      if (updateError) throw updateError;
+        p_original_filename: file.name,
+        p_mime_type: file.type,
+        p_size_bytes: file.size,
+      },
+    );
+    if (registrationError) throw registrationError;
+    const version = Array.isArray(registration) ? registration[0] : registration;
+    if (!version?.id || !version?.storage_path) {
+      throw new Error("The server did not return a registered file version.");
+    }
+
+    const { error: uploadError } = await supabase.storage
+      .from(bucket)
+      .upload(version.storage_path, file, { contentType: file.type, upsert: false });
+    if (uploadError) {
+      // A retry may follow a lost response after Storage accepted the first upload.
+      // Reuse the same registered version and accept only byte-for-byte identical content.
+      const { data: existing, error: downloadError } = await supabase.storage
+        .from(bucket)
+        .download(version.storage_path);
+      if (downloadError || !existing) throw uploadError;
+      const [existingBytes, incomingBytes] = await Promise.all([
+        existing.arrayBuffer(),
+        file.arrayBuffer(),
+      ]);
+      if (existingBytes.byteLength !== incomingBytes.byteLength) throw uploadError;
+      const left = new Uint8Array(existingBytes);
+      const right = new Uint8Array(incomingBytes);
+      for (let index = 0; index < left.length; index += 1) {
+        if (left[index] !== right[index]) throw uploadError;
+      }
+    }
+
+    const { error: finalizeError } = await db.rpc(
+      "delivery_finalize_file_version_upload",
+      { p_project_file_version_id: version.id },
+    );
+    if (finalizeError) throw finalizeError;
+    return version;
+  };
+
+  const uploadNextVersion = async (fileRecord: any, file: File) => {
+    try {
+      await registerAndUploadVersion(fileRecord, file);
       toast.success("New file version uploaded. Any new review must reference this version.");
       refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Version upload failed. Check storage permissions.",
+        error instanceof Error ? error.message : "Version upload failed. Retry the same file.",
       );
     }
   };
@@ -520,7 +571,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {isInternal && adminAccess.data && (
+          {isChStaff && (
             <Button variant="outline" onClick={() => setShowNewOrg((v) => !v)}>
               <Users className="mr-2 h-4 w-4" /> New client
             </Button>
@@ -959,7 +1010,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                             variant="outline"
                             onClick={() =>
                               mutation.mutate(() =>
-                                db.rpc("complete_client_task", { p_task_id: task.id }),
+                                db.rpc("delivery_complete_client_task", { p_task_id: task.id }),
                               )
                             }
                           >
@@ -1046,7 +1097,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                                 disabled={!inputResponse[item.id]?.trim()}
                                 onClick={() =>
                                   mutation.mutate(() =>
-                                    db.rpc("submit_client_input", {
+                                    db.rpc("delivery_submit_client_input", {
                                       p_request_id: item.id,
                                       p_response_text: (inputResponse[item.id] ?? "").trim(),
                                     }),
@@ -1218,11 +1269,18 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                       setAssignmentUserId("");
                     }}
                   >
-                    <Input
-                      value={assignmentUserId}
-                      onChange={(e) => setAssignmentUserId(e.target.value)}
-                      placeholder="Assign existing member by user UUID"
-                    />
+                    <Select value={assignmentUserId} onValueChange={setAssignmentUserId}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select an organization member" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(assignmentCandidates.data ?? []).map((candidate: any) => (
+                          <SelectItem key={candidate.id} value={candidate.id}>
+                            {candidate.email} · {String(candidate.role).replaceAll("_", " ")}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <Button type="submit" variant="outline">
                       Assign to project
                     </Button>
@@ -1274,7 +1332,9 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                               <Button
                                 size="sm"
                                 variant="outline"
+                                disabled={!version.uploaded_at}
                                 onClick={async () => {
+                                  if (!version.uploaded_at) return;
                                   const { data: signed, error } = await supabase.storage
                                     .from(bucket)
                                     .createSignedUrl(version.storage_path, 60);
@@ -1283,10 +1343,11 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                                     window.open(signed.signedUrl, "_blank", "noopener,noreferrer");
                                 }}
                               >
-                                Open file
+                                {version.uploaded_at ? "Open file" : "Upload pending"}
                               </Button>
                               {isInternal &&
-                                (canManage || role === "contractor") &&
+                                (canManage ||
+                                  (role === "contractor" && file.visibility === "client_review")) &&
                                 version.version_number === file.current_version_number && (
                                   <Input
                                     type="file"
@@ -1337,7 +1398,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                                       disabled={!approvalAcknowledged[review.id]}
                                       onClick={() =>
                                         mutation.mutate(() =>
-                                          db.rpc("record_client_approval", {
+                                          db.rpc("delivery_record_client_approval", {
                                             p_review_request_id: review.id,
                                             p_decision: "approved",
                                             p_comments: reviewComments[review.id] || null,
@@ -1354,7 +1415,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                                       disabled={!approvalAcknowledged[review.id]}
                                       onClick={() =>
                                         mutation.mutate(() =>
-                                          db.rpc("record_client_approval", {
+                                          db.rpc("delivery_record_client_approval", {
                                             p_review_request_id: review.id,
                                             p_decision: "changes_requested",
                                             p_comments: reviewComments[review.id] || null,
@@ -1410,11 +1471,10 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                                 disabled={!latest || Boolean(alreadyRequested)}
                                 onClick={() =>
                                   mutation.mutate(() =>
-                                    db.from("project_review_requests").insert({
-                                      project_id: projectId,
-                                      file_version_id: latest.id,
-                                      requested_by: user.id,
-                                      request_message:
+                                    db.rpc("delivery_create_review_request", {
+                                      p_project_id: projectId,
+                                      p_file_version_id: latest.id,
+                                      p_request_message:
                                         "Please review this version and approve or request changes.",
                                     }),
                                   )
@@ -1456,33 +1516,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                             .select()
                             .single();
                           if (error) throw error;
-                          const storagePath =
-                            projectId +
-                            "/" +
-                            created.id +
-                            "/1/" +
-                            file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-                          const { error: versionError } = await db
-                            .from("project_file_versions")
-                            .insert({
-                              project_file_id: created.id,
-                              version_number: 1,
-                              storage_path: storagePath,
-                              original_filename: file.name,
-                              mime_type: file.type,
-                              size_bytes: file.size,
-                              uploaded_by: user.id,
-                            });
-                          if (versionError) throw versionError;
-                          const { error: uploadError } = await supabase.storage
-                            .from(bucket)
-                            .upload(storagePath, file, { contentType: file.type, upsert: false });
-                          if (uploadError) throw uploadError;
-                          const { error: updateError } = await db.rpc(
-                            "finalize_delivery_file_version",
-                            { p_project_file_id: created.id, p_version_number: 1 },
-                          );
-                          if (updateError) throw updateError;
+                          await registerAndUploadVersion(created, file);
                           setUploadTitle("");
                           form.reset();
                           toast.success("Document uploaded.");
@@ -1529,7 +1563,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                 )}
               </section>
 
-              {isInternal && (
+              {isChStaff && (
                 <section className="border bg-background p-5">
                   <h3 className="font-medium">Internal notes</h3>
                   {data?.notes.map((item: any) => (
@@ -1626,7 +1660,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                 )}
               </section>
 
-              {isInternal && (role === "owner" || role === "team_member") && (
+              {isChStaff && (
                 <section className="border bg-background p-5">
                   <h3 className="flex items-center gap-2 font-medium">
                     <FileCheck2 className="h-4 w-4" /> Delivery activity
