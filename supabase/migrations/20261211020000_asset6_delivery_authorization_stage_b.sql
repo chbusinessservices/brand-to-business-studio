@@ -51,15 +51,12 @@ AS $$
     SELECT 1
     FROM public.projects p
     JOIN public.client_memberships cm ON cm.client_id = p.client_id
+    JOIN public.organization_memberships om
+      ON om.organization_id = p.organization_id
+     AND om.user_id = cm.user_id
+     AND om.role IN ('owner'::public.org_role,'client_admin'::public.org_role)
     WHERE p.id = p_project_id
       AND cm.user_id = auth.uid()
-      AND NOT EXISTS (
-        SELECT 1
-        FROM public.organization_memberships om
-        WHERE om.organization_id = p.organization_id
-          AND om.user_id = auth.uid()
-          AND om.role = 'client_billing'::public.org_role
-      )
   );
 $$;
 
@@ -408,15 +405,12 @@ AS $
       OR EXISTS (
         SELECT 1
         FROM public.client_memberships cm
+        JOIN public.organization_memberships om
+          ON om.organization_id = p.organization_id
+         AND om.user_id = cm.user_id
+         AND om.role IN ('owner'::public.org_role,'client_admin'::public.org_role)
         WHERE cm.client_id = p.client_id
           AND cm.user_id = auth.uid()
-          AND NOT EXISTS (
-            SELECT 1
-            FROM public.organization_memberships om
-            WHERE om.organization_id = p.organization_id
-              AND om.user_id = auth.uid()
-              AND om.role = 'client_billing'::public.org_role
-          )
       )
       OR EXISTS (
         SELECT 1
