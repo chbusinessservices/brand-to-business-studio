@@ -147,9 +147,9 @@ BEGIN
     RAISE EXCEPTION 'Invitation has already been accepted by another account';
   END IF;
 
-  IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id=auth.uid()) THEN
-    RAISE EXCEPTION 'A CH profile must exist before accepting this invitation';
-  END IF;
+  INSERT INTO public.profiles (id,email)
+  SELECT id,lower(email) FROM auth.users WHERE id=auth.uid()
+  ON CONFLICT (id) DO NOTHING;
 
   SELECT role INTO v_existing_role
   FROM public.organization_memberships
