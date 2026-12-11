@@ -1049,7 +1049,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                                 disabled={!inputResponse[item.id]?.trim()}
                                 onClick={() =>
                                   mutation.mutate(() =>
-                                    db.rpc("submit_client_input", {
+                                    db.rpc("delivery_submit_input_response", {
                                       p_request_id: item.id,
                                       p_response_text: inputResponse[item.id].trim(),
                                     }),
@@ -1288,8 +1288,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                               >
                                 Open file
                               </Button>
-                              {isInternal &&
-                                (canManage || role === "contractor") &&
+                              {canManage &&
                                 version.version_number === file.current_version_number && (
                                   <Input
                                     type="file"
@@ -1340,7 +1339,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                                       disabled={!approvalAcknowledged[review.id]}
                                       onClick={() =>
                                         mutation.mutate(() =>
-                                          db.rpc("record_client_approval", {
+                                          db.rpc("delivery_record_approval", {
                                             p_review_request_id: review.id,
                                             p_decision: "approved",
                                             p_comments: reviewComments[review.id] || null,
@@ -1537,7 +1536,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                 )}
               </section>
 
-              {isInternal && (
+              {canManage && (
                 <section className="border bg-background p-5">
                   <h3 className="font-medium">Internal notes</h3>
                   {data?.notes.map((item: any) => (
