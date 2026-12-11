@@ -69,6 +69,9 @@ BEGIN
   IF auth.uid() IS NULL OR NOT public.delivery_is_ch_staff() THEN
     RAISE EXCEPTION 'Only CH staff may issue delivery invitations';
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id=auth.uid()) THEN
+    RAISE EXCEPTION 'A CH profile is required to issue project-scoped invitations';
+  END IF;
   IF v_email !~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'
      OR p_expires_in_days NOT BETWEEN 1 AND 30 THEN
     RAISE EXCEPTION 'A valid email and expiry between 1 and 30 days are required';
