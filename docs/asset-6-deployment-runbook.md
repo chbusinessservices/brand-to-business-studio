@@ -13,9 +13,25 @@ The reconciled implementation is authored as five additive stages:
 4. `20261211040000_asset6_delivery_invitations_stage_d.sql`
 5. `20261211050000_asset6_billing_reconciliation_stage_e.sql`
 
-**Do not run `supabase db push` or replay the historical migrations yet.** The branch still contains the original 20261118 and 20261204 migration files. The hosted migration ledger was not verified in the prior inventory. A normal Supabase migration run may attempt to replay those older files before Stage A. The release operator must first compare the exact hosted migration ledger with every repository migration and establish a reviewed reconciliation plan. Do not mark migrations applied or repair migration history by guesswork.
+**Do not run `supabase db push` or replay the historical migrations yet.** The branch still contains the original 20261118 and 20261204 migration files. A fresh read-only Supabase migration listing returned an empty `migrations` array even though the production database already contains the legacy public schema and policies. Treat the schema as manually provisioned/untracked until proven otherwise. A normal Supabase migration run may attempt to replay the historical files before Stage A. The release operator must first compare the exact hosted migration ledger with every repository migration and establish a reviewed reconciliation plan. Do not mark migrations applied or repair migration history by guesswork.
 
 The Stage A–E files have not been executed against local, staging, or production Supabase. Their SQL still requires execution against an isolated restore of the current production schema, followed by review of the query plans, constraints, effective policies, and runtime behavior.
+
+## Fresh read-only production findings
+
+The latest read-only inventory against project `psesntkpypaqetossebl` confirmed:
+
+- `public.projects`, `clients`, `profiles`, `client_memberships`, `organization_memberships`, and `project_assignments` exist.
+- `projects` requires `client_id`, `title`, and unique `slug`; it has nullable `organization_id`, `name`, and `created_by`, and uses the legacy `project_status` enum. It has canonical `target_completion_date` and `handoff_notes`.
+- `clients.email` is required. The Workspace client-record form therefore requires an email and uses a CH-authorized RPC instead of relying on the legacy `clients` table policy.
+- `profiles.id` references `auth.users.id`; the production profile table currently has zero rows. The invitation RPC now bootstraps the inviter/invitee profile from the authenticated user's email before creating profile-backed assignments.
+- Unique indexes exist for `organization_memberships(organization_id,user_id)`, `client_memberships(client_id,user_id)`, and `project_assignments(project_id,user_id)`; the invitation acceptance upserts target those verified keys.
+- The production `projects_scoped_read` policy contains an organization-wide client-membership condition. Asset 6 avoids that legacy read path by listing projects through the new exact-client/assignment-scoped RPC; the legacy policy itself is not changed.
+- The `clients` table's existing full-access policy uses `is_admin_or_owner()`, not the CH staff helper. Asset 6 uses dedicated CH-staff RPCs to list and create client records instead of assuming that legacy policy grants the intended access.
+- Storage currently has a private `client-vault` bucket with no size/MIME restrictions; `ch-client-delivery` is absent. Stage C creates a separate private bucket with a 25 MB allowlist and leaves `client-vault` unchanged.
+- Production currently reports zero rows in clients, projects, profiles, assignments, and most legacy delivery tables; the organizations and organization-membership tables contain existing rows. Do not treat this as authorization test coverage.
+
+These are read-only metadata/schema observations. No production data or schema was changed.
 
 ## Required Edge Function secrets
 
