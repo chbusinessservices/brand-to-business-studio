@@ -51,6 +51,11 @@ type Project = {
   handoff_notes: string | null;
 };
 type Client = { id: string; name: string; company: string | null };
+type StagedFileVersion = {
+  id: string;
+  storage_path: string;
+  version_number: number;
+};
 const db = supabase as any;
 const bucket = "ch-client-delivery";
 const projectSlug = (name: string) => {
@@ -518,7 +523,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       toast.error("Choose an allowed document under 25 MB.");
       return;
     }
-    let versionRecord: any = null;
+    let versionRecord: StagedFileVersion | null = null;
     try {
       const { data: version, error: versionError } = await db.rpc("delivery_create_file_version", {
         p_project_file_id: fileRecord.id,
@@ -527,7 +532,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
         p_size_bytes: file.size,
       });
       if (versionError) throw versionError;
-      versionRecord = version;
+      versionRecord = version as StagedFileVersion | null;
       if (!versionRecord?.storage_path) throw new Error("The server did not register the file version.");
       const { error: uploadError } = await supabase.storage
         .from(bucket)
@@ -1536,8 +1541,8 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                           toast.error("Choose an allowed document under 25 MB.");
                           return;
                         }
-                        let createdFile: any = null;
-                        let stagedVersion: any = null;
+                        let createdFile: { id: string } | null = null;
+                        let stagedVersion: StagedFileVersion | null = null;
                         try {
                           const { data: created, error } = await db
                             .from("project_files")
@@ -1550,7 +1555,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                             .select()
                             .single();
                           if (error) throw error;
-                          createdFile = created;
+                          createdFile = created as { id: string };
                           const { data: version, error: versionError } = await db.rpc(
                             "delivery_create_file_version",
                             {
@@ -1561,7 +1566,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                             },
                           );
                           if (versionError) throw versionError;
-                          stagedVersion = version;
+                          stagedVersion = version as StagedFileVersion | null;
                           if (!stagedVersion?.storage_path) throw new Error("The server did not register the file version.");
                           const { error: uploadError } = await supabase.storage
                             .from(bucket)
