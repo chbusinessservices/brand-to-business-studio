@@ -129,9 +129,18 @@ BEGIN
   WHERE token_hash=encode(extensions.digest(convert_to(p_token,'UTF8'),'sha256'),'hex')
   FOR UPDATE;
 
-  IF NOT FOUND OR v_inv.revoked_at IS NOT NULL OR v_inv.accepted_at IS NOT NULL
+  IF NOT FOUND OR v_inv.revoked_at IS NOT NULL
      OR v_inv.expires_at <= now() OR v_inv.email <> v_email THEN
-    RAISE EXCEPTION 'Invitation is invalid, expired, already used, or belongs to another email';
+    RAISE EXCEPTION 'Invitation is invalid, expired, revoked, or belongs to another email';
+  END IF;
+
+  -- Safe retry: an invitation already accepted by this exact authenticated
+  -- identity is idempotent, including React StrictMode / browser retry behavior.
+  IF v_inv.accepted_at IS NOT NULL THEN
+    IF v_inv.accepted_by = auth.uid() THEN
+      RETURN v_inv.id;
+    END IF;
+    RAISE EXCEPTION 'Invitation has already been accepted by another account';
   END IF;
 
   IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id=auth.uid()) THEN
