@@ -84,7 +84,7 @@ CREATE OR REPLACE FUNCTION public.delivery_is_client_actor(p_project_id uuid)
 RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, auth
-AS $
+AS $$
   SELECT public.delivery_is_client_member(p_project_id)
       OR EXISTS (
         SELECT 1
@@ -95,7 +95,7 @@ AS $
           AND pa.can_view
           AND pa.role = 'client_contributor'::public.org_role
       );
-$;
+$$;
 
 CREATE OR REPLACE FUNCTION public.delivery_can_read_project(p_project_id uuid)
 RETURNS boolean
@@ -396,7 +396,7 @@ CREATE OR REPLACE FUNCTION public.delivery_list_accessible_projects(
 RETURNS SETOF public.projects
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, auth
-AS $
+AS $$
   SELECT p.*
   FROM public.projects p
   WHERE (p_organization_ids IS NULL OR p.organization_id = ANY(p_organization_ids))
@@ -427,7 +427,7 @@ AS $
       )
     )
   ORDER BY p.updated_at DESC;
-$;
+$$;
 
 ALTER FUNCTION public.delivery_list_accessible_projects(uuid[]) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.delivery_list_accessible_projects(uuid[]) FROM PUBLIC, anon;
@@ -437,7 +437,7 @@ CREATE OR REPLACE FUNCTION public.delivery_complete_client_task(p_task_id uuid)
 RETURNS public.project_tasks
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public, auth
-AS $
+AS $$
 DECLARE
   v_task public.project_tasks;
 BEGIN
@@ -464,13 +464,13 @@ BEGIN
 
   RETURN v_task;
 END;
-$;
+$$;
 
 CREATE OR REPLACE FUNCTION public.delivery_ensure_project_state(p_project_id uuid)
 RETURNS public.project_delivery_state
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public, auth
-AS $
+AS $$
 DECLARE
   v_state public.project_delivery_state;
 BEGIN
@@ -488,20 +488,20 @@ BEGIN
 
   RETURN v_state;
 END;
-$;
+$$;
 
 CREATE OR REPLACE FUNCTION public.delivery_list_billing_links()
 RETURNS SETOF public.project_billing_links
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, auth
-AS $
+AS $$
   SELECT b.*
   FROM public.project_billing_links b
   WHERE public.delivery_can_read_billing(b.project_id)
     AND b.status IN ('active','paid')
     AND b.url IS NOT NULL
   ORDER BY b.created_at DESC;
-$;
+$$;
 
 ALTER FUNCTION public.delivery_complete_client_task(uuid) OWNER TO postgres;
 ALTER FUNCTION public.delivery_ensure_project_state(uuid) OWNER TO postgres;
