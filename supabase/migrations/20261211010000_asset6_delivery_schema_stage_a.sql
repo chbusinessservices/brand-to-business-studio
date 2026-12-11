@@ -193,13 +193,14 @@ CREATE TABLE public.project_milestones (
   due_at timestamptz,
   completed_at timestamptz,
   created_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (id, project_id)
 );
 
 CREATE TABLE public.project_tasks (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   project_id uuid NOT NULL REFERENCES public.projects(id) ON DELETE CASCADE,
-  milestone_id uuid REFERENCES public.project_milestones(id) ON DELETE SET NULL,
+  milestone_id uuid,
   title text NOT NULL CHECK (length(trim(title)) BETWEEN 2 AND 180),
   description text,
   status public.delivery_task_status NOT NULL DEFAULT 'todo',
@@ -211,7 +212,11 @@ CREATE TABLE public.project_tasks (
   completed_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
   created_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   created_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (NOT is_client_action OR visibility = 'client_review')
+  CHECK (NOT is_client_action OR visibility = 'client_review'),
+  CONSTRAINT project_tasks_milestone_same_project_fk
+    FOREIGN KEY (milestone_id, project_id)
+    REFERENCES public.project_milestones(id, project_id)
+    ON DELETE RESTRICT
 );
 
 CREATE TABLE public.project_input_requests (
@@ -239,12 +244,14 @@ CREATE TABLE public.project_files (
   current_version_number integer NOT NULL DEFAULT 0 CHECK (current_version_number >= 0),
   created_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (id, project_id)
 );
 
 CREATE TABLE public.project_file_versions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  project_file_id uuid NOT NULL REFERENCES public.project_files(id) ON DELETE CASCADE,
+  project_file_id uuid NOT NULL,
+  project_id uuid NOT NULL REFERENCES public.projects(id) ON DELETE CASCADE,
   version_number integer NOT NULL CHECK (version_number > 0),
   storage_path text NOT NULL UNIQUE,
   original_filename text NOT NULL CHECK (length(original_filename) BETWEEN 1 AND 255),
@@ -258,7 +265,12 @@ CREATE TABLE public.project_file_versions (
   checksum_sha256 text,
   uploaded_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   created_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (project_file_id, version_number)
+  UNIQUE (project_file_id, version_number),
+  UNIQUE (id, project_id),
+  CONSTRAINT project_file_versions_file_same_project_fk
+    FOREIGN KEY (project_file_id, project_id)
+    REFERENCES public.project_files(id, project_id)
+    ON DELETE CASCADE
 );
 
 CREATE TABLE public.project_review_requests (
@@ -271,7 +283,11 @@ CREATE TABLE public.project_review_requests (
   due_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT project_review_requests_id_version_unique UNIQUE (id, file_version_id)
+  CONSTRAINT project_review_requests_id_version_unique UNIQUE (id, file_version_id),
+  CONSTRAINT project_review_requests_version_same_project_fk
+    FOREIGN KEY (file_version_id, project_id)
+    REFERENCES public.project_file_versions(id, project_id)
+    ON DELETE CASCADE
 );
 
 CREATE TABLE public.project_approval_decisions (
