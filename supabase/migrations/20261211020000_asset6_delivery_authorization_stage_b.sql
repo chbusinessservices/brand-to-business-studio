@@ -439,6 +439,63 @@ ALTER FUNCTION public.delivery_list_accessible_projects(uuid[]) OWNER TO postgre
 REVOKE ALL ON FUNCTION public.delivery_list_accessible_projects(uuid[]) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.delivery_list_accessible_projects(uuid[]) TO authenticated, service_role;
 
+CREATE OR REPLACE FUNCTION public.delivery_complete_client_task(p_task_id uuid)
+RETURNS public.project_tasks
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $
+DECLARE
+  v_task public.project_tasks;
+BEGIN
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
+
+  SELECT * INTO v_task
+  FROM public.project_tasks
+  WHERE id=p_task_id
+  FOR UPDATE;
+
+  IF NOT FOUND
+     OR NOT v_task.is_client_action
+     OR v_task.visibility <> 'client_review'::public.delivery_visibility
+     OR NOT public.delivery_is_client_actor(v_task.project_id) THEN
+    RAISE EXCEPTION 'Client action not found or access denied';
+  END IF;
+
+  IF v_task.status = 'done' THEN RETURN v_task; END IF;
+
+  UPDATE public.project_tasks
+  SET status='done', completed_at=now(), completed_by=auth.uid()
+  WHERE id=p_task_id
+  RETURNING * INTO v_task;
+
+  RETURN v_task;
+END;
+$;
+
+CREATE OR REPLACE FUNCTION public.delivery_ensure_project_state(p_project_id uuid)
+RETURNS public.project_delivery_state
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $
+DECLARE
+  v_state public.project_delivery_state;
+BEGIN
+  IF auth.uid() IS NULL OR NOT public.delivery_is_ch_staff() THEN
+    RAISE EXCEPTION 'Only CH staff may initialize delivery state';
+  END IF;
+
+  INSERT INTO public.project_delivery_state(project_id,created_by)
+  VALUES (p_project_id,auth.uid())
+  ON CONFLICT (project_id) DO NOTHING;
+
+  SELECT * INTO v_state
+  FROM public.project_delivery_state
+  WHERE project_id=p_project_id;
+
+  RETURN v_state;
+END;
+$;
+
 CREATE OR REPLACE FUNCTION public.delivery_list_billing_links()
 RETURNS SETOF public.project_billing_links
 LANGUAGE sql STABLE SECURITY DEFINER
@@ -449,6 +506,13 @@ AS $
   WHERE public.delivery_can_read_billing(b.project_id)
   ORDER BY b.created_at DESC;
 $;
+
+ALTER FUNCTION public.delivery_complete_client_task(uuid) OWNER TO postgres;
+ALTER FUNCTION public.delivery_ensure_project_state(uuid) OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.delivery_complete_client_task(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.delivery_ensure_project_state(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.delivery_complete_client_task(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.delivery_ensure_project_state(uuid) TO authenticated, service_role;
 
 ALTER FUNCTION public.delivery_list_billing_links() OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.delivery_list_billing_links() FROM PUBLIC, anon;
