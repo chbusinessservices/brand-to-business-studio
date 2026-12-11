@@ -519,6 +519,79 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION public.delivery_log_audit_event()
+RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $
+DECLARE
+  v_row jsonb;
+  v_project_id uuid;
+  v_target_id uuid;
+  v_organization_id uuid;
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    v_row := to_jsonb(OLD);
+  ELSE
+    v_row := to_jsonb(NEW);
+  END IF;
+
+  v_target_id := nullif(v_row->>'id','')::uuid;
+  v_project_id := nullif(v_row->>'project_id','')::uuid;
+
+  IF v_project_id IS NULL AND TG_TABLE_NAME = 'project_approval_decisions' THEN
+    SELECT project_id INTO v_project_id
+    FROM public.project_file_versions
+    WHERE id = nullif(v_row->>'file_version_id','')::uuid;
+  END IF;
+
+  IF v_project_id IS NOT NULL THEN
+    SELECT coalesce(p.organization_id,cl.organization_id)
+    INTO v_organization_id
+    FROM public.projects p
+    JOIN public.clients cl ON cl.id=p.client_id
+    WHERE p.id=v_project_id;
+  END IF;
+
+  INSERT INTO public.delivery_audit_events (
+    actor_id, organization_id, project_id, action, target_table, target_id, metadata
+  ) VALUES (
+    auth.uid(), v_organization_id, v_project_id, lower(TG_OP), TG_TABLE_NAME, v_target_id,
+    jsonb_strip_nulls(jsonb_build_object(
+      'status',v_row->>'status',
+      'visibility',v_row->>'visibility',
+      'version_number',v_row->>'version_number',
+      'decision',v_row->>'decision',
+      'label',v_row->>'label'
+    ))
+  );
+
+  IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+  RETURN NEW;
+END;
+$;
+
+ALTER FUNCTION public.delivery_log_audit_event() OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.delivery_log_audit_event() FROM PUBLIC, anon, authenticated;
+
+DO $audit_triggers$
+DECLARE
+  t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY[
+    'project_delivery_state','project_milestones','project_tasks',
+    'project_input_requests','project_files','project_file_versions',
+    'project_review_requests','project_approval_decisions',
+    'project_billing_links','project_internal_notes'
+  ] LOOP
+    EXECUTE format(
+      'CREATE TRIGGER %I AFTER INSERT OR UPDATE OR DELETE ON public.%I FOR EACH ROW EXECUTE FUNCTION public.delivery_log_audit_event()',
+      t || '_audit_event', t
+    );
+  END LOOP;
+END
+$audit_triggers$;
+
 CREATE OR REPLACE FUNCTION public.delivery_list_billing_links()
 RETURNS SETOF public.project_billing_links
 LANGUAGE sql STABLE SECURITY DEFINER
