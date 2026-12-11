@@ -31,19 +31,6 @@ END
 $bucket_preflight$;
 
 -- Names are unique to Asset 6; existing client-vault policies remain untouched.
-CREATE POLICY asset6_delivery_objects_read
-ON storage.objects FOR SELECT TO authenticated
-USING (
-  bucket_id = 'ch-client-delivery'
-  AND CASE
-    WHEN name ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    THEN public.delivery_can_read_storage_object(
-      split_part(name,'/',1)::uuid,
-      split_part(name,'/',2)::uuid
-    )
-    ELSE false
-  END
-);
 CREATE POLICY asset6_delivery_objects_staff_insert
 ON storage.objects FOR INSERT TO authenticated
 WITH CHECK (
