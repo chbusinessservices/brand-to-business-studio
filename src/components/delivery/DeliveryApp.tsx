@@ -181,7 +181,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
     },
   });
   const projects = useQuery({
-    queryKey: ["delivery-projects", orgIds],
+    queryKey: ["delivery-projects", orgIds, adminAccess.data],
     enabled: orgIds.length > 0,
     queryFn: async () => {
       const { data, error } = await db.rpc("delivery_list_accessible_projects", {
@@ -214,7 +214,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   const projectId = selected?.id ?? "";
 
   const detail = useQuery({
-    queryKey: ["delivery-project-detail", projectId, role],
+    queryKey: ["delivery-project-detail", projectId, role, adminAccess.data],
     enabled: Boolean(projectId),
     queryFn: async () => {
       if (canManage) {
