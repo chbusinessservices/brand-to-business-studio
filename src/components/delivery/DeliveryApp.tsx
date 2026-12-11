@@ -146,8 +146,9 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
         (m) => m.role === "owner" || m.role === "team_member" || m.role === "contractor",
       )!.role
     : memberships.data?.[0]?.role;
-  const isInternal = role === "owner" || role === "team_member" || role === "contractor";
-  const canManage = role === "owner" || role === "team_member";
+  const isInternal =
+    isChStaff || role === "owner" || role === "team_member" || role === "contractor";
+  const canManage = isChStaff || role === "owner" || role === "team_member";
   const orgIds = useMemo(
     () => (memberships.data ?? []).map((m) => m.organization_id),
     [memberships.data],
@@ -156,7 +157,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
     queryKey: ["delivery-billing-only", user.id],
     enabled: role === "client_billing",
     queryFn: async () => {
-      const { data, error } = await db.rpc("get_client_billing_links");
+      const { data, error } = await db.rpc("delivery_get_client_billing_links");
       if (error) throw error;
       return data ?? [];
     },
@@ -244,7 +245,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
           .select("*")
           .eq("project_id", projectId)
           .order("created_at", { ascending: false }),
-        isInternal
+        isChStaff
           ? db
               .from("project_internal_notes")
               .select("*")
@@ -252,13 +253,13 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
               .order("created_at", { ascending: false })
           : Promise.resolve({ data: [], error: null }),
         role === "client_billing"
-          ? db.rpc("get_client_billing_links")
+          ? db.rpc("delivery_get_client_billing_links")
           : db
               .from("project_billing_links")
               .select("*")
               .eq("project_id", projectId)
               .eq("status", "active"),
-        isInternal && (role === "owner" || role === "team_member")
+        isChStaff
           ? db
               .from("delivery_audit_events")
               .select("*")
@@ -360,7 +361,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       .catch(() => undefined);
   };
 
-  if (memberships.isPending || adminAccess.isPending)
+  if (memberships.isPending || chStaff.isPending)
     return (
       <div className="space-y-3">
         <Skeleton className="h-10 w-64" />
@@ -373,7 +374,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
         We couldn't load your delivery access. Refresh or contact CH.
       </div>
     );
-  if (!role)
+  if (!role && !isChStaff)
     return (
       <div className="mx-auto max-w-xl border bg-background p-8">
         <ShieldCheck className="h-7 w-7" />
@@ -530,7 +531,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {isInternal && adminAccess.data && (
+          {isChStaff && (
             <Button variant="outline" onClick={() => setShowNewOrg((v) => !v)}>
               <Users className="mr-2 h-4 w-4" /> New client
             </Button>
@@ -969,7 +970,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                             variant="outline"
                             onClick={() =>
                               mutation.mutate(() =>
-                                db.rpc("complete_client_task", { p_task_id: task.id }),
+                                db.rpc("delivery_complete_client_task", { p_task_id: task.id }),
                               )
                             }
                           >
@@ -1056,7 +1057,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                                 disabled={!inputResponse[item.id]?.trim()}
                                 onClick={() =>
                                   mutation.mutate(() =>
-                                    db.rpc("submit_client_input", {
+                                    db.rpc("delivery_submit_client_input", {
                                       p_request_id: item.id,
                                       p_response_text: inputResponse[item.id].trim(),
                                     }),
@@ -1347,7 +1348,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                                       disabled={!approvalAcknowledged[review.id]}
                                       onClick={() =>
                                         mutation.mutate(() =>
-                                          db.rpc("record_client_approval", {
+                                          db.rpc("delivery_record_client_approval", {
                                             p_review_request_id: review.id,
                                             p_decision: "approved",
                                             p_comments: reviewComments[review.id] || null,
@@ -1364,7 +1365,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                                       disabled={!approvalAcknowledged[review.id]}
                                       onClick={() =>
                                         mutation.mutate(() =>
-                                          db.rpc("record_client_approval", {
+                                          db.rpc("delivery_record_client_approval", {
                                             p_review_request_id: review.id,
                                             p_decision: "changes_requested",
                                             p_comments: reviewComments[review.id] || null,
