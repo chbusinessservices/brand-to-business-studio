@@ -523,7 +523,7 @@ CREATE OR REPLACE FUNCTION public.delivery_log_audit_event()
 RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public, auth
-AS $
+AS $$
 DECLARE
   v_row jsonb;
   v_project_id uuid;
@@ -569,7 +569,7 @@ BEGIN
   IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 ALTER FUNCTION public.delivery_log_audit_event() OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.delivery_log_audit_event() FROM PUBLIC, anon, authenticated;
