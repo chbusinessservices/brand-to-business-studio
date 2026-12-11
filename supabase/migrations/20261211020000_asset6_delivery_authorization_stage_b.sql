@@ -83,6 +83,23 @@ AS $$
   );
 $$;
 
+CREATE OR REPLACE FUNCTION public.delivery_is_client_actor(p_project_id uuid)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $
+  SELECT public.delivery_is_client_member(p_project_id)
+      OR EXISTS (
+        SELECT 1
+        FROM public.project_assignments pa
+        JOIN public.profiles pr ON pr.id = pa.user_id
+        WHERE pa.project_id = p_project_id
+          AND pr.id = auth.uid()
+          AND pa.can_view
+          AND pa.role = 'client_contributor'::public.org_role
+      );
+$;
+
 CREATE OR REPLACE FUNCTION public.delivery_can_read_project(p_project_id uuid)
 RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER
@@ -148,6 +165,7 @@ $$;
 ALTER FUNCTION public.delivery_is_ch_staff() OWNER TO postgres;
 ALTER FUNCTION public.delivery_is_client_member(uuid) OWNER TO postgres;
 ALTER FUNCTION public.delivery_has_project_assignment(uuid) OWNER TO postgres;
+ALTER FUNCTION public.delivery_is_client_actor(uuid) OWNER TO postgres;
 ALTER FUNCTION public.delivery_can_read_project(uuid) OWNER TO postgres;
 ALTER FUNCTION public.delivery_can_read_billing(uuid) OWNER TO postgres;
 ALTER FUNCTION public.delivery_can_read_file(uuid) OWNER TO postgres;
@@ -156,6 +174,7 @@ ALTER FUNCTION public.delivery_can_read_file_version(uuid) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.delivery_is_ch_staff() FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.delivery_is_client_member(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.delivery_has_project_assignment(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.delivery_is_client_actor(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.delivery_can_read_project(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.delivery_can_read_billing(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.delivery_can_read_file(uuid) FROM PUBLIC, anon;
@@ -164,6 +183,7 @@ REVOKE ALL ON FUNCTION public.delivery_can_read_file_version(uuid) FROM PUBLIC, 
 GRANT EXECUTE ON FUNCTION public.delivery_is_ch_staff() TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.delivery_is_client_member(uuid) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.delivery_has_project_assignment(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.delivery_is_client_actor(uuid) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.delivery_can_read_project(uuid) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.delivery_can_read_billing(uuid) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.delivery_can_read_file(uuid) TO authenticated, service_role;
@@ -286,7 +306,7 @@ BEGIN
   WHERE id = p_request_id
   FOR UPDATE;
 
-  IF NOT FOUND OR NOT public.delivery_is_client_member(v_request.project_id) THEN
+  IF NOT FOUND OR NOT public.delivery_is_client_actor(v_request.project_id) THEN
     RAISE EXCEPTION 'Input request not found or access denied';
   END IF;
 
@@ -335,7 +355,7 @@ BEGIN
   FOR UPDATE;
 
   IF NOT FOUND
-     OR NOT public.delivery_is_client_member(v_review.project_id)
+     OR NOT public.delivery_is_client_actor(v_review.project_id)
      OR NOT public.delivery_can_read_file_version(v_review.file_version_id) THEN
     RAISE EXCEPTION 'Review request not found or access denied';
   END IF;
