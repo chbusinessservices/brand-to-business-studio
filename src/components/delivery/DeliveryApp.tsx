@@ -201,11 +201,9 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
     queryKey: ["delivery-clients", selectedOrg],
     enabled: canManage && (showNewProject || showNewClient) && Boolean(selectedOrg),
     queryFn: async () => {
-      const { data, error } = await db
-        .from("clients")
-        .select("id, name, company")
-        .eq("organization_id", selectedOrg)
-        .order("name");
+      const { data, error } = await db.rpc("delivery_list_client_records", {
+        p_organization_id: selectedOrg,
+      });
       if (error) throw error;
       return (data ?? []) as Client[];
     },
@@ -354,17 +352,13 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
     if (!selectedOrg || clientName.trim().length < 2) return;
     mutation
       .mutateAsync(() =>
-        db
-          .from("clients")
-          .insert({
-            organization_id: selectedOrg,
-            name: clientName.trim(),
-            company: clientCompany.trim() || null,
-            email: clientEmail.trim().toLowerCase(),
-            phone: clientPhone.trim() || null,
-          })
-          .select("id, name, company")
-          .single(),
+        db.rpc("delivery_add_client_record", {
+          p_organization_id: selectedOrg,
+          p_name: clientName.trim(),
+          p_company: clientCompany.trim() || null,
+          p_email: clientEmail.trim().toLowerCase(),
+          p_phone: clientPhone.trim() || null,
+        }),
       )
       .then(() => {
         setClientName("");
