@@ -1,1 +1,4 @@
 project_id = "ec"
+
+[functions.delivery-stripe-webhook]
+verify_jwt = false
