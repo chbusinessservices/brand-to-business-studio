@@ -576,7 +576,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
         <div className="flex flex-wrap gap-2">
           {isInternal && adminAccess.data && (
             <Button variant="outline" onClick={() => setShowNewOrg((v) => !v)}>
-              <Users className="mr-2 h-4 w-4" /> New client
+              <Users className="mr-2 h-4 w-4" /> New organization
             </Button>
           )}
           {isInternal && canManage && selectedOrg && (
