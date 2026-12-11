@@ -404,13 +404,14 @@ RETURNS TABLE(
   scope_summary text,
   exclusions text,
   status public.project_status,
+  delivery_status public.delivery_project_status,
   start_date date,
   target_completion_date date,
   handoff_notes text
 )
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, auth
-AS $
+AS $$
   SELECT
     p.id,
     p.client_id,
@@ -420,11 +421,13 @@ AS $
     p.scope_summary,
     p.exclusions,
     p.status,
+    coalesce(ds.status, 'onboarding'::public.delivery_project_status) AS delivery_status,
     p.start_date,
     p.target_completion_date,
     p.handoff_notes
   FROM public.projects p
   LEFT JOIN public.clients cl ON cl.id = p.client_id
+  LEFT JOIN public.project_delivery_state ds ON ds.project_id = p.id
   WHERE (p_organization_ids IS NULL OR coalesce(p.organization_id, cl.organization_id) = ANY(p_organization_ids))
     AND (
       public.delivery_is_ch_staff()
