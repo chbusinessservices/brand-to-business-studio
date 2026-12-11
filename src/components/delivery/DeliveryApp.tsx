@@ -94,6 +94,11 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   const [activeProject, setActiveProject] = useState("");
   const [showNewOrg, setShowNewOrg] = useState(false);
   const [showNewProject, setShowNewProject] = useState(false);
+  const [showNewClient, setShowNewClient] = useState(false);
+  const [clientName, setClientName] = useState("");
+  const [clientCompany, setClientCompany] = useState("");
+  const [clientEmail, setClientEmail] = useState("");
+  const [clientPhone, setClientPhone] = useState("");
   const [orgName, setOrgName] = useState("");
   const [projectName, setProjectName] = useState("");
   const [selectedClientId, setSelectedClientId] = useState("");
@@ -188,7 +193,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   const selectedOrg = activeOrgId || organizations.data?.[0]?.id || orgIds[0] || "";
   const clients = useQuery({
     queryKey: ["delivery-clients", selectedOrg],
-    enabled: isInternal && showNewProject && Boolean(selectedOrg),
+    enabled: canManage && (showNewProject || showNewClient) && Boolean(selectedOrg),
     queryFn: async () => {
       const { data, error } = await db
         .from("clients")
@@ -306,6 +311,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
     void qc.invalidateQueries({ queryKey: ["delivery-project-detail"] });
     void qc.invalidateQueries({ queryKey: ["delivery-memberships"] });
     void qc.invalidateQueries({ queryKey: ["delivery-organizations"] });
+    void qc.invalidateQueries({ queryKey: ["delivery-clients"] });
   };
   const mutation = useMutation({
     mutationFn: async (run: () => Promise<any>) => {
@@ -330,6 +336,33 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
         toast.success("Client organization created.");
       })
       .catch(() => undefined);
+  const createClientRecord = () => {
+    if (!selectedOrg || clientName.trim().length < 2) return;
+    mutation
+      .mutateAsync(() =>
+        db
+          .from("clients")
+          .insert({
+            organization_id: selectedOrg,
+            name: clientName.trim(),
+            company: clientCompany.trim() || null,
+            email: clientEmail.trim().toLowerCase() || null,
+            phone: clientPhone.trim() || null,
+          })
+          .select("id, name, company")
+          .single(),
+      )
+      .then(() => {
+        setClientName("");
+        setClientCompany("");
+        setClientEmail("");
+        setClientPhone("");
+        setShowNewClient(false);
+        toast.success("Client record created.");
+        refresh();
+      })
+      .catch(() => undefined);
+  };
   const createProject = () => {
     const trimmedName = projectName.trim();
     if (!selectedOrg || !selectedClient || trimmedName.length < 2) return;
@@ -542,9 +575,14 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
             </Button>
           )}
           {isInternal && canManage && selectedOrg && (
-            <Button onClick={() => setShowNewProject((v) => !v)}>
-              <Plus className="mr-2 h-4 w-4" /> New project
-            </Button>
+            <>
+              <Button variant="outline" onClick={() => setShowNewClient((v) => !v)}>
+                <Plus className="mr-2 h-4 w-4" /> Add client record
+              </Button>
+              <Button onClick={() => setShowNewProject((v) => !v)}>
+                <Plus className="mr-2 h-4 w-4" /> New project
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -568,6 +606,35 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
           <p className="mt-2 text-xs text-muted-foreground">
             The signed-in CH owner is added as the organization owner. Invite client users by email from the project access panel.
           </p>
+        </section>
+      )}
+      {showNewClient && (
+        <section className="border bg-background p-5">
+          <h2 className="font-medium">Add client record</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            This creates the client entity under the selected organization. Project access is granted separately by invitation.
+          </p>
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
+            <div className="space-y-1">
+              <Label>Client name</Label>
+              <Input value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Contact or business owner" required />
+            </div>
+            <div className="space-y-1">
+              <Label>Company</Label>
+              <Input value={clientCompany} onChange={(e) => setClientCompany(e.target.value)} placeholder="Business name" />
+            </div>
+            <div className="space-y-1">
+              <Label>Email</Label>
+              <Input type="email" value={clientEmail} onChange={(e) => setClientEmail(e.target.value)} placeholder="name@company.com" />
+            </div>
+            <div className="space-y-1">
+              <Label>Phone</Label>
+              <Input value={clientPhone} onChange={(e) => setClientPhone(e.target.value)} placeholder="Optional phone" />
+            </div>
+          </div>
+          <Button className="mt-4" onClick={createClientRecord} disabled={clientName.trim().length < 2 || mutation.isPending}>
+            Create client record
+          </Button>
         </section>
       )}
       {showNewProject && (
