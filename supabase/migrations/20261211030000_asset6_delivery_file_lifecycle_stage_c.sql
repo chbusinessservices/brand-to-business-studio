@@ -88,10 +88,10 @@ BEGIN
   FROM public.project_file_versions WHERE project_file_id=p_project_file_id;
 
   INSERT INTO public.project_file_versions (
-    id, project_file_id, version_number, storage_path, original_filename,
+    id, project_file_id, project_id, version_number, storage_path, original_filename,
     mime_type, size_bytes, uploaded_by
   ) VALUES (
-    v_id, p_project_file_id, v_number,
+    v_id, p_project_file_id, v_file.project_id, v_number,
     (v_file.project_id::text || '/' || p_project_file_id::text || '/' || v_id::text),
     p_original_filename, p_mime_type, p_size_bytes, auth.uid()
   ) RETURNING * INTO v_version;
