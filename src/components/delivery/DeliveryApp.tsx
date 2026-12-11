@@ -1377,12 +1377,13 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                                 size="sm"
                                 variant="outline"
                                 onClick={async () => {
-                                  const { data: signed, error } = await supabase.storage
-                                    .from(bucket)
-                                    .createSignedUrl(version.storage_path, 60);
+                                  const { data: signed, error } = await supabase.functions.invoke(
+                                    "delivery-download",
+                                    { body: { version_id: version.id } },
+                                  );
                                   if (error) toast.error(error.message);
-                                  else if (signed?.signedUrl)
-                                    window.open(signed.signedUrl, "_blank", "noopener,noreferrer");
+                                  else if (signed?.signed_url)
+                                    window.open(signed.signed_url, "_blank", "noopener,noreferrer");
                                 }}
                               >
                                 Open file
