@@ -50,9 +50,10 @@ AS $$
   SELECT auth.uid() IS NOT NULL AND EXISTS (
     SELECT 1
     FROM public.projects p
+    JOIN public.clients cl ON cl.id = p.client_id
     JOIN public.client_memberships cm ON cm.client_id = p.client_id
     JOIN public.organization_memberships om
-      ON om.organization_id = p.organization_id
+      ON om.organization_id = coalesce(p.organization_id, cl.organization_id)
      AND om.user_id = cm.user_id
      AND om.role IN ('owner'::public.org_role,'client_admin'::public.org_role)
     WHERE p.id = p_project_id
@@ -116,8 +117,9 @@ AS $$
     OR EXISTS (
       SELECT 1
       FROM public.projects p
+      JOIN public.clients cl ON cl.id = p.client_id
       JOIN public.organization_memberships om
-        ON om.organization_id = p.organization_id
+        ON om.organization_id = coalesce(p.organization_id, cl.organization_id)
        AND om.user_id = auth.uid()
       WHERE p.id = p_project_id
         AND om.role IN (
@@ -399,14 +401,15 @@ SET search_path = pg_catalog, public, auth
 AS $$
   SELECT p.*
   FROM public.projects p
-  WHERE (p_organization_ids IS NULL OR p.organization_id = ANY(p_organization_ids))
+  LEFT JOIN public.clients cl ON cl.id = p.client_id
+  WHERE (p_organization_ids IS NULL OR coalesce(p.organization_id, cl.organization_id) = ANY(p_organization_ids))
     AND (
       public.delivery_is_ch_staff()
       OR EXISTS (
         SELECT 1
         FROM public.client_memberships cm
         JOIN public.organization_memberships om
-          ON om.organization_id = p.organization_id
+          ON om.organization_id = coalesce(p.organization_id, cl.organization_id)
          AND om.user_id = cm.user_id
          AND om.role IN ('owner'::public.org_role,'client_admin'::public.org_role)
         WHERE cm.client_id = p.client_id
