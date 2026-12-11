@@ -14,7 +14,7 @@ Verified production objects include:
 - legacy `milestones`, `tasks`, `file_versions`, `review_requests`, `approval_decisions`, `internal_notes`, and `audit_events`;
 - existing `org_role`, `item_visibility`, `approval_status`, `project_status`, `task_status`, and other legacy enum types.
 
-The snapshot does **not** define the Asset 6 delivery-specific enums/tables. It does define important legacy behavior that must be preserved.
+The live Supabase inventory also confirms the delivery-specific tables/enums are absent. A fresh migration listing returned an empty migration ledger, despite the existing schema objects; treat this as manually provisioned/untracked schema until reconciled. The live inventory confirms unique membership/assignment indexes, a required `clients.email`, zero `profiles` rows, and only the private legacy `client-vault` bucket.
 
 ## Confirmed contracts that Asset 6 must respect
 
@@ -121,11 +121,11 @@ complete functioning Workspace/Portal backend.
 - **Stage C files:** private delivery bucket preflight, delivery-only Storage policies, server-created version paths, server-side finalization and version supersession, and discard/cleanup RPC.
 - **Stage D invitations:** pending email invitations with hashed one-time tokens, expiry/revocation, email binding, idempotent acceptance, role-conflict protection, and project assignment creation. The Edge Function uses Supabase Auth-generated links and Resend.
 - **Stage E billing:** optional Stripe checkout creation, signed webhook verification, provider event idempotency, amount/currency/reference matching, and server-side paid/expired status reconciliation.
-- **Workspace/Portal integration:** exact-client project listing RPC, project state initialization, client record creation, email invitation controls, scoped client responses and approvals, client-action completion, CH-only internal notes, server-generated file-version paths, upload cleanup, and Stripe checkout creation UI.
+- **Workspace/Portal integration:** exact-client project listing RPC, project state initialization and status, CH-authorized client record listing/creation RPCs (rather than relying on the legacy `clients` policy), email invitation controls, scoped client responses and approvals, client-action completion, CH-only internal notes, server-generated file-version paths, upload cleanup, and Stripe checkout creation UI.
 - **Invitation acceptance route:** authenticated `/invite/accept` route registered in the generated TanStack route tree.
 - **Verification documentation:** updated actor matrix and deployment/configuration runbook.
 
-These are authored source changes, not verified runtime behavior. The Stripe adapter currently does not implement refunds, disputes, subscriptions, tax, receipts, or payout reconciliation. Client and contractor uploads are not enabled; CH staff uploads are the only supported delivery upload path.
+These are authored source changes, not verified runtime behavior. The live production inventory is read-only and did not modify any production objects or data. The Stripe adapter currently does not implement refunds, disputes, subscriptions, tax, receipts, or payout reconciliation. Client and contractor uploads are not enabled; CH staff uploads are the only supported delivery upload path.
 
 ## Safe completion sequence
 
