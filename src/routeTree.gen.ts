@@ -24,6 +24,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedPortalRouteImport } from './routes/_authenticated/portal'
 import { Route as AuthenticatedWorkspaceRouteImport } from './routes/_authenticated/workspace'
+import { Route as AuthenticatedInviteAcceptRouteImport } from './routes/_authenticated/invite.accept'
 import { Route as ExamplesIndexRouteImport } from './routes/examples.index'
 import { Route as ExamplesSampleClientHandoffRouteImport } from './routes/examples.sample-client-handoff'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
@@ -106,6 +107,11 @@ const AuthenticatedWorkspaceRoute = AuthenticatedWorkspaceRouteImport.update({
   path: '/workspace',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedInviteAcceptRoute = AuthenticatedInviteAcceptRouteImport.update({
+  id: '/invite/accept',
+  path: '/invite/accept',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ExamplesIndexRoute = ExamplesIndexRouteImport.update({
   id: '/examples/',
   path: '/examples/',
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/portal': typeof AuthenticatedPortalRoute
   '/workspace': typeof AuthenticatedWorkspaceRoute
+  '/invite/accept': typeof AuthenticatedInviteAcceptRoute
   '/examples/sample-client-handoff': typeof ExamplesSampleClientHandoffRoute
   '/services/cleaning-business-setup': typeof ServicesCleaningBusinessSetupRoute
   '/services/client-journey-systems': typeof ServicesClientJourneySystemsRoute
@@ -184,6 +191,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/portal': typeof AuthenticatedPortalRoute
   '/workspace': typeof AuthenticatedWorkspaceRoute
+  '/invite/accept': typeof AuthenticatedInviteAcceptRoute
   '/examples/sample-client-handoff': typeof ExamplesSampleClientHandoffRoute
   '/services/cleaning-business-setup': typeof ServicesCleaningBusinessSetupRoute
   '/services/client-journey-systems': typeof ServicesClientJourneySystemsRoute
@@ -209,6 +217,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/portal': typeof AuthenticatedPortalRoute
   '/_authenticated/workspace': typeof AuthenticatedWorkspaceRoute
+  '/_authenticated/invite/accept': typeof AuthenticatedInviteAcceptRoute
   '/examples/sample-client-handoff': typeof ExamplesSampleClientHandoffRoute
   '/services/cleaning-business-setup': typeof ServicesCleaningBusinessSetupRoute
   '/services/client-journey-systems': typeof ServicesClientJourneySystemsRoute
@@ -234,6 +243,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/portal'
     | '/workspace'
+    | '/invite/accept'
     | '/examples/sample-client-handoff'
     | '/services/cleaning-business-setup'
     | '/services/client-journey-systems'
@@ -281,6 +291,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/portal'
     | '/_authenticated/workspace'
+    | '/_authenticated/invite/accept'
     | '/examples/sample-client-handoff'
     | '/services/cleaning-business-setup'
     | '/services/client-journey-systems'
@@ -419,6 +430,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkspaceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/invite/accept': {
+      id: '/_authenticated/invite/accept'
+      path: '/invite/accept'
+      fullPath: '/invite/accept'
+      preLoaderRoute: typeof AuthenticatedInviteAcceptRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/examples/': {
       id: '/examples/'
       path: '/examples'
@@ -475,12 +493,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedPortalRoute: typeof AuthenticatedPortalRoute
   AuthenticatedWorkspaceRoute: typeof AuthenticatedWorkspaceRoute
+  AuthenticatedInviteAcceptRoute: typeof AuthenticatedInviteAcceptRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedPortalRoute: AuthenticatedPortalRoute,
   AuthenticatedWorkspaceRoute: AuthenticatedWorkspaceRoute,
+  AuthenticatedInviteAcceptRoute: AuthenticatedInviteAcceptRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
