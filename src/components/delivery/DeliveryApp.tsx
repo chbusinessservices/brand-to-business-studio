@@ -169,11 +169,9 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
     queryKey: ["delivery-projects", orgIds],
     enabled: orgIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await db
-        .from("projects")
-        .select("*")
-        .in("organization_id", orgIds)
-        .order("updated_at", { ascending: false });
+      const { data, error } = await db.rpc("delivery_list_accessible_projects", {
+        p_organization_ids: orgIds,
+      });
       if (error) throw error;
       return (data ?? []) as Project[];
     },
@@ -234,7 +232,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
           .select("*")
           .eq("project_id", projectId)
           .order("created_at", { ascending: false }),
-        isInternal
+        canManage
           ? db
               .from("project_internal_notes")
               .select("*")
@@ -463,38 +461,43 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       toast.error("Choose an allowed document under 25 MB.");
       return;
     }
-    const nextVersion = Number(fileRecord.current_version_number) + 1;
-    const storagePath =
-      projectId +
-      "/" +
-      fileRecord.id +
-      "/" +
-      nextVersion +
-      "/" +
-      file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    let versionRecord: any = null;
+    let uploaded = false;
     try {
-      const { error: versionError } = await db.from("project_file_versions").insert({
-        project_file_id: fileRecord.id,
-        version_number: nextVersion,
-        storage_path: storagePath,
-        original_filename: file.name,
-        mime_type: file.type,
-        size_bytes: file.size,
-        uploaded_by: user.id,
+      const { data: version, error: versionError } = await db.rpc("delivery_create_file_version", {
+        p_project_file_id: fileRecord.id,
+        p_original_filename: file.name,
+        p_mime_type: file.type,
+        p_size_bytes: file.size,
       });
       if (versionError) throw versionError;
+      versionRecord = version;
+      if (!versionRecord?.storage_path) throw new Error("The server did not register the file version.");
       const { error: uploadError } = await supabase.storage
         .from(bucket)
-        .upload(storagePath, file, { contentType: file.type, upsert: false });
+        .upload(versionRecord.storage_path, file, { contentType: file.type, upsert: false });
       if (uploadError) throw uploadError;
+      uploaded = true;
       const { error: updateError } = await db.rpc("finalize_delivery_file_version", {
         p_project_file_id: fileRecord.id,
-        p_version_number: nextVersion,
+        p_version_number: versionRecord.version_number,
       });
       if (updateError) throw updateError;
       toast.success("New file version uploaded. Any new review must reference this version.");
       refresh();
     } catch (error) {
+      if (versionRecord?.id) {
+        if (uploaded && versionRecord.storage_path) {
+          const { error: removeError } = await supabase.storage
+            .from(bucket)
+            .remove([versionRecord.storage_path]);
+          if (removeError) {
+            toast.error("Upload failed and the stored object could not be cleaned up. Contact CH before retrying.");
+            return;
+          }
+        }
+        await db.rpc("delivery_discard_file_version", { p_version_id: versionRecord.id });
+      }
       toast.error(
         error instanceof Error
           ? error.message
@@ -1456,33 +1459,38 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                             .select()
                             .single();
                           if (error) throw error;
-                          const storagePath =
-                            projectId +
-                            "/" +
-                            created.id +
-                            "/1/" +
-                            file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-                          const { error: versionError } = await db
-                            .from("project_file_versions")
-                            .insert({
-                              project_file_id: created.id,
-                              version_number: 1,
-                              storage_path: storagePath,
-                              original_filename: file.name,
-                              mime_type: file.type,
-                              size_bytes: file.size,
-                              uploaded_by: user.id,
-                            });
+                          const { data: version, error: versionError } = await db.rpc(
+                            "delivery_create_file_version",
+                            {
+                              p_project_file_id: created.id,
+                              p_original_filename: file.name,
+                              p_mime_type: file.type,
+                              p_size_bytes: file.size,
+                            },
+                          );
                           if (versionError) throw versionError;
+                          if (!version?.storage_path) throw new Error("The server did not register the file version.");
                           const { error: uploadError } = await supabase.storage
                             .from(bucket)
-                            .upload(storagePath, file, { contentType: file.type, upsert: false });
-                          if (uploadError) throw uploadError;
+                            .upload(version.storage_path, file, { contentType: file.type, upsert: false });
+                          if (uploadError) {
+                            await db.rpc("delivery_discard_file_version", { p_version_id: version.id });
+                            throw uploadError;
+                          }
                           const { error: updateError } = await db.rpc(
                             "finalize_delivery_file_version",
-                            { p_project_file_id: created.id, p_version_number: 1 },
+                            { p_project_file_id: created.id, p_version_number: version.version_number },
                           );
-                          if (updateError) throw updateError;
+                          if (updateError) {
+                            const { error: cleanupError } = await supabase.storage
+                              .from(bucket)
+                              .remove([version.storage_path]);
+                            if (!cleanupError) {
+                              await db.rpc("delivery_discard_file_version", { p_version_id: version.id });
+                              await db.from("project_files").delete().eq("id", created.id);
+                            }
+                            throw updateError;
+                          }
                           setUploadTitle("");
                           form.reset();
                           toast.success("Document uploaded.");
