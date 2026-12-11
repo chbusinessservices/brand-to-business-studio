@@ -74,9 +74,10 @@ Create at least two projects for Client A and one for Client B. Ensure the proje
 | Stored object size differs from registered size | Rejected |
 | Finalization updates current version | Allowed for CH staff |
 | Old review exists when a new version is finalized | Old pending review becomes superseded |
-| Client requests signed URL for owner-prep file | Denied |
-| Client requests signed URL for client-review file in own client | Allowed |
-| Client requests signed URL for another client's file | Denied |
+| Client calls `delivery-download` for owner-prep file | Denied |
+| Client calls `delivery-download` for client-review file in own client | Allowed; signed URL expires after 60 seconds |
+| Client calls `delivery-download` for another client's file | Denied |
+| Authenticated client directly reads `storage.objects` in delivery bucket | Denied; downloads must use the RLS-gated Edge Function |
 | Upload fails before or after object persistence | Cleanup removes object/metadata; any failed cleanup is surfaced for manual follow-up |
 
 ## Billing tests
@@ -99,7 +100,7 @@ Create at least two projects for Client A and one for Client B. Ensure the proje
 - Stripe checkout and reconciliation require Stripe secret and webhook signing secrets. External manual payment URLs remain supported.
 - The Stripe adapter currently supports checkout completion, asynchronous payment success, and checkout expiration. Refund and dispute workflows are not implemented.
 - Client contributor and contractor access is project-assignment scoped. Client admin access is client-record scoped. Billing-only access is organization billing-role scoped.
-- The current browser UI permits CH staff uploads only; clients and contractors cannot upload delivery files.
+- The current browser UI permits CH staff uploads only; clients and contractors cannot upload delivery files. All downloads use an RLS-gated Edge Function that issues 60-second signed URLs; direct authenticated Storage reads are not granted.
 - No migration in this branch has been executed against local, staging, or production Supabase.
 
 ## Release gate
