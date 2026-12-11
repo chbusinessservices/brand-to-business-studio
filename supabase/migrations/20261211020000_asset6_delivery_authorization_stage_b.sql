@@ -395,11 +395,34 @@ GRANT EXECUTE ON FUNCTION public.delivery_record_approval(uuid,public.delivery_a
 CREATE OR REPLACE FUNCTION public.delivery_list_accessible_projects(
   p_organization_ids uuid[] DEFAULT NULL
 )
-RETURNS SETOF public.projects
+RETURNS TABLE(
+  id uuid,
+  client_id uuid,
+  organization_id uuid,
+  name text,
+  objective text,
+  scope_summary text,
+  exclusions text,
+  status public.project_status,
+  start_date date,
+  target_completion_date date,
+  handoff_notes text
+)
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, auth
-AS $$
-  SELECT p.*
+AS $
+  SELECT
+    p.id,
+    p.client_id,
+    coalesce(p.organization_id, cl.organization_id) AS organization_id,
+    coalesce(p.name, p.title) AS name,
+    p.objective,
+    p.scope_summary,
+    p.exclusions,
+    p.status,
+    p.start_date,
+    p.target_completion_date,
+    p.handoff_notes
   FROM public.projects p
   LEFT JOIN public.clients cl ON cl.id = p.client_id
   WHERE (p_organization_ids IS NULL OR coalesce(p.organization_id, cl.organization_id) = ANY(p_organization_ids))
