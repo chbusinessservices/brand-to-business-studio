@@ -1,76 +1,110 @@
-# Asset 6 Completion — Contract Audit and Safe Build Plan
+# Asset 6 Completion — Production Contract Reconciliation
 
 **Branch:** `feature/asset-6-completion`  
 **Baseline:** `fix/asset-6-migration-chain`  
-**Status:** design/audit artifact only; no database or application runtime changes in this commit.
+**Evidence:** prior uploaded production schema snapshot and CH Asset 6 reconciliation specification in the Library.  
+**Status:** read-only source reconciliation plus this documentation commit. No application, migration, production, or deployment changes.
 
-## Purpose
+## Corrected production baseline
 
-Complete the CH Internal Workspace and Client Portal as two permissioned views over one delivery system. Keep organization identity shared, but do not assume the legacy `public.projects` table is a safe delivery-project contract. Client approvals are version-specific review records, not electronic signatures.
+The production schema snapshot is a schema dump, not a row-data dump. It establishes object definitions, but does not establish row counts, profile-to-auth ID equality, current bucket rows/settings, or existing Storage objects.
 
-## Verified source facts on this branch
+Verified production objects include:
+- `organizations`, `organization_memberships`, `clients`, `client_memberships`, `profiles`, `projects`, `project_assignments`, `project_assignments_phase2`;
+- legacy `milestones`, `tasks`, `file_versions`, `review_requests`, `approval_decisions`, `internal_notes`, and `audit_events`;
+- existing `org_role`, `item_visibility`, `approval_status`, `project_status`, `task_status`, and other legacy enum types.
 
-- The Asset 6 foundation migration is `20261204170000_client_delivery.sql`.
-- It creates five delivery enums and delivery tables for milestones, tasks, input requests, files, file versions, review requests, approval decisions, billing links, internal notes, and audit events.
-- It alters `public.organization_memberships` and `public.projects`, then creates indexes and policies against those shared tables.
-- It creates or reuses the `ch-client-delivery` bucket with `ON CONFLICT (id) DO NOTHING`, and installs Storage policies.
-- Membership creation is currently an existing-user workflow: `add_organization_member(p_organization_id, p_user_id, p_role)`. There is no email invitation lifecycle in this migration.
-- The frontend performs browser-side upload steps: create file metadata, create version metadata, upload the object, then call `finalize_delivery_file_version`. The current path does not provide a complete compensating cleanup transaction if one of those steps fails.
-- The frontend's client approval path calls `record_client_approval` and requires explicit acknowledgement that the decision is not an electronic signature.
-- The migration contains a broad policy-removal loop for `organizations`, `organization_memberships`, `projects`, and `project_assignments`. It drops every policy found on those tables before installing the Asset 6 policies.
-- The migration assumes existing columns and relations including `organizations(name, slug, is_ch_internal, created_by)`, `organization_memberships(organization_id, user_id, role)`, `projects(organization_id, status, created_at, created_by)`, and `project_assignments(project_id, user_id, role, assigned_by)`.
+The snapshot does **not** define the Asset 6 delivery-specific enums/tables. It does define important legacy behavior that must be preserved.
 
-## Known compatibility blockers
+## Confirmed contracts that Asset 6 must respect
 
-The previous read-only production inventory reported that the hosted legacy `public.projects` table has `client_id`, `title`, and `slug`, and does not have `name` or `created_by`. It also reported that the delivery tables/enums and `ch-client-delivery` bucket were absent, the profiles table was absent, and the migration ledger could not be verified.
+### Organizations, clients, and memberships
 
-Those findings mean the existing foundation migration is **not approved for direct application**. In particular:
+- `organizations` already has `id`, `name`, `slug`, `is_ch_internal`, `created_by`, and `created_at`.
+- `organization_memberships` has `organization_id`, `user_id`, and `role`, with a unique `(organization_id, user_id)` constraint. `invited_by` is absent and may be considered only as a reviewed additive column.
+- `clients` already exists and has nullable `organization_id`.
+- `client_memberships` already exists and is part of the client access boundary. Client access must be scoped through the actual `projects.client_id` / `clients.organization_id` / `client_memberships.client_id` relationship—not merely organization membership.
 
-1. Its indexes, policies, triggers, and audit logic assume a project contract that is not present in the known hosted schema.
-2. Dropping every policy from shared organization/project tables could remove protections used by other parts of the existing application.
-3. `ON CONFLICT DO NOTHING` does not validate or repair an already-existing bucket's privacy, size, or MIME configuration.
-4. Existing-user-ID membership insertion is not an invitation system and must not be presented as one.
-5. The previous inventory flagged authorization-helper and legacy storage-policy concerns that must be rechecked against current definitions before relying on them.
+### Projects
 
-## Required architecture decision
+Production `public.projects` includes:
+- required `client_id`, `title`, and unique `slug`;
+- `status public.project_status`;
+- `start_date`, canonical `target_completion_date`, `organization_id`;
+- `objective`, `scope_summary`, `exclusions`, `active_pillars`;
+- canonical `handoff_notes`, plus `name` and `created_by`.
 
-Use the existing organization and membership records as the shared tenant identity **only after their live definitions and constraints are re-inventoried**. Do not repurpose or mutate the legacy `public.projects` table for Asset 6.
+Preserve the required `client_id`, unique slug, and existing foreign-key delete behavior. Do not add duplicate `target_date` or `handoff_summary`; use `target_completion_date` and `handoff_notes`. Keep the legacy `project_status` distinct from any new delivery lifecycle enum.
 
-The safe candidate is a delivery-owned project root (for example, `delivery_projects`) with a foreign key to the existing organization. All Asset 6 records—milestones, tasks, information requests, files, file versions, reviews, approvals, internal notes, billing links, and audit events—must reference that delivery project root. This isolates delivery lifecycle fields from the legacy project model while preserving the same client organization and user membership boundary.
+Asset 6 should add its own delivery tables (such as `project_milestones`, `project_tasks`, `project_files`, and related records) referencing the verified existing `public.projects` root. Do not invent a parallel `delivery_projects` root and do not merge delivery tables with legacy `milestones`, `tasks`, `file_versions`, or other legacy records.
 
-Before adopting this candidate, verify:
-- exact primary keys, unique constraints, role enum values, and RLS on organizations and memberships;
-- whether an organization may have multiple legacy client/project records and how they map to a delivery engagement;
-- the authoritative CH staff predicate and its execute grants;
-- project-assignment semantics and whether assignments can be represented without assuming profile rows;
-- Storage policy inventory, bucket configuration, and whether the legacy `client-vault` bucket must remain untouched.
+### Profiles and assignments
 
-## Authorization contract
+- `profiles` exists and is keyed by `id`; its `id` references `auth.users(id)`.
+- Legacy `project_assignments.user_id` and `assigned_by` reference `profiles(id)`, not directly `auth.users(id)`. The table also has role and permission flags that must be preserved.
+- `project_assignments_phase2` is a separate table whose `user_id` references `auth.users(id)`. It has RLS enabled and no policy in the schema snapshot.
+- Do not merge the two assignment tables. Do not compare profile IDs directly to `auth.uid()` unless the identity mapping has been verified. Translate through `profiles` or another explicitly verified relationship.
 
-| Actor | Workspace / delivery content | Client-facing material | Billing |
+### Legacy files, approvals, notes, audit, and Storage
+
+- Legacy `file_versions` has `project_id` and no `file_id`; its existing `invalidate_prior_approvals()` trigger/function uses `NEW.project_id` and `NEW.id`.
+- Legacy `review_requests`, `approval_decisions`, `internal_notes`, and `audit_events` must remain separate from the Asset 6 delivery tables.
+- Preserve the legacy `trg_invalidate_prior_approvals` and `trg_auto_audit_internal_notes` contracts.
+- Existing Storage policies are scoped to `client-vault`; preserve them and do not change the legacy bucket behavior.
+- The schema snapshot does not contain bucket rows, so it cannot prove whether `ch-client-delivery` exists or its current settings. Check the bucket row and configuration separately before any bucket operation.
+
+## Confirmed migration hazards
+
+The six source migrations on the Asset 6 branch are:
+1. `20261118000001_0ch_studio_os_schema.sql`
+2. `20261204170000_client_delivery.sql`
+3. `20261204180000_finalize_delivery_file_version.sql`
+4. `20261204190000_fix_finalize_delivery_file_version.sql`
+5. `20261204200000_fix_delivery_storage_upload_policy.sql`
+6. `20261207190000_fix_delivery_storage_content_length.sql`
+
+Do not replay these historical migrations as a production chain.
+
+Specific blockers:
+- The baseline migration redefines legacy `invalidate_prior_approvals()` around a `NEW.file_id` shape that production `file_versions` does not have.
+- The Asset 6 foundation migration contains a blanket policy-drop loop for `organizations`, `organization_memberships`, `projects`, and `project_assignments`. Production has existing policies on these tables; permissive policies combine with OR, so the complete effective policy set must be reconciled without deleting the legacy set.
+- Existing policy names include `org_ch_staff_write` and `projects_ch_staff_write`; plain duplicate `CREATE POLICY` statements will fail.
+- The Asset 6 helpers and assignment trigger treat `project_assignments.user_id` as an auth user ID and do not fully scope clients by `projects.client_id` and `client_memberships`.
+- The baseline migration adds duplicate project fields `target_date` and `handoff_summary` instead of using the canonical production fields.
+- `ON CONFLICT DO NOTHING` for the bucket does not validate the settings of a pre-existing bucket.
+- New tables may inherit broad default privileges in this project; explicitly revoke inherited access and grant only the reviewed minimum.
+
+Only the final corrected file-version finalization and Storage behavior should be carried into a new reconciled migration. Do not retain superseded intermediate function bodies.
+
+## Required authorization model
+
+| Actor | Project delivery scope | Internal notes | Billing |
 |---|---|---|---|
-| CH internal staff | Full authorized management | Full authorized management | Manage |
-| Contractor | Assigned project scope only | Only explicitly client-visible content | No access by default |
-| Client owner/admin | No CH preparation or internal notes | Organization projects and client-facing content | View |
-| Client contributor | Assigned project scope only | Assigned client-facing content and assigned actions | No access by default |
-| Billing-only member | No projects, tasks, files, notes, or reviews | No delivery content | Billing links only |
+| CH staff | Full authorized delivery scope | Read/write | Manage |
+| Contractor | Assigned project scope only | No access | No access by default |
+| Client owner/admin | Client's own projects and client-facing content | No access | View |
+| Client contributor | Assigned client project scope and client-facing actions | No access | No access by default |
+| Billing-only member | No delivery content | No access | Billing-only |
+| Unassigned, unrelated, anonymous | No access | No access | No access |
 
-Enforce this contract in database policies and narrow RPCs, not just conditional rendering. Any security-definer helper that accepts an actor UUID must bind the effective actor to `auth.uid()`; callers must not be able to supply another user's UUID to test or obtain access.
+Enforce the model in RLS and narrowly scoped RPCs. Validate project-to-client and client-to-membership relationships for every client-facing read or write. Client approval must bind to one exact file version and retain the acknowledgement that it is a review record, not an e-signature.
 
-## Build sequence
+## Safe completion sequence
 
-1. **Inventory gate:** capture the live definitions of organizations, memberships, legacy projects, assignments, auth helpers, policies, storage buckets, storage policies, grants, and migration history. Read-only only.
-2. **Schema boundary:** write an additive delivery schema using the verified organization/membership contract and a delivery-owned project root. Do not drop policies on shared legacy tables.
-3. **RLS and RPCs:** implement and test the actor matrix above, including cross-organization denial, billing-only denial, contractor assignment scope, internal-note isolation, and exact-version approval.
-4. **Storage lifecycle:** use a private bucket; validate path, MIME, byte size, ownership, and current-version sequence; make upload finalization recoverable and remove orphan metadata/objects through an authenticated, narrowly scoped cleanup path.
-5. **Invitations:** create pending invitation records keyed to normalized email and organization/role; send invitations through a trusted server-side auth invitation flow; bind accepted identities to membership without trusting a client-supplied user ID.
-6. **Application integration:** point both routes to the same delivery-owned project records and shared organization memberships. Keep internal-only notes and preparation data out of all client queries and signed-download paths.
-7. **Billing boundary:** retain external payment links as links until a provider is selected. Provider webhooks and reconciliation must be server-side, authenticated, idempotent, and auditable; do not mark a link paid based on a browser callback.
-8. **Verification:** regenerate Supabase types from the approved schema; run build, lint, unit, storage, workflow, and negative-access tests; complete the staging matrix before any production rollout.
+1. **Preflight inventory:** verify current table/column/constraint/index definitions, effective policies, function owners/signatures/grants, triggers, default privileges, and Storage bucket rows/settings. Separately capture row counts and NULL/identity checks in an isolated restore or explicitly authorized read-only data capture.
+2. **Preserve legacy:** do not alter shared tables, policies, functions, triggers, assignments, or `client-vault` behavior in the initial delivery-schema stage.
+3. **Add delivery objects:** preflight each enum/table/index before creation. Create the delivery-specific tables referencing existing `public.projects`; keep legacy tables distinct. Explicitly revoke inherited grants and enable deny-by-default RLS.
+4. **Authorization:** implement delivery-only helpers that resolve actor identity correctly through `profiles` where required and scope client access by the exact client record and membership. Never accept a caller-supplied actor UUID as authority.
+5. **Storage:** verify the actual bucket before creating or changing it. Preserve `client-vault`. Add delivery Storage policies only after helper tests; validate object path, version registration, MIME, byte size, ownership, and finalization.
+6. **Application:** connect Workspace and Portal to the same delivery tables and verified organization/client relationships. Internal notes and owner-preparation content must not enter client queries or signed-download paths.
+7. **Invitations:** implement a pending email invitation lifecycle with trusted server-side auth invitation, expiry/acceptance, and membership binding. Do not treat an existing-user UUID insertion as an email invitation.
+8. **Billing:** retain payment links until a provider is selected. Provider webhooks/reconciliation must be server-side, authenticated, idempotent, and auditable.
+9. **Verification:** regenerate Supabase types; run build, lint, unit, storage, workflow, and negative-access tests; complete the staging security matrix before requesting any production rollout.
 
-## Explicit non-actions
+## Non-actions
 
 - No production SQL, migration replay, schema-cache reload, Storage mutation, or deployment.
-- No changes to `main` or the original `fix/asset-6-migration-chain` branch.
-- No destructive changes to the legacy `projects`, organization, membership, or storage policies.
-- No claim that build, lint, E2E, or security tests passed until they are executed in a real checkout and environment.
+- No edits to `main` or the original `fix/asset-6-migration-chain` branch.
+- No dropping/replacing existing policies or legacy functions/triggers.
+- No merging of legacy and delivery tables or the two assignment tables.
+- No claim that build, lint, E2E, or security tests passed until run in a real checkout and environment.
