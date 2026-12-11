@@ -1301,7 +1301,9 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                               <Button
                                 size="sm"
                                 variant="outline"
+                                disabled={!version.uploaded_at}
                                 onClick={async () => {
+                                  if (!version.uploaded_at) return;
                                   const { data: signed, error } = await supabase.storage
                                     .from(bucket)
                                     .createSignedUrl(version.storage_path, 60);
@@ -1310,10 +1312,11 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                                     window.open(signed.signedUrl, "_blank", "noopener,noreferrer");
                                 }}
                               >
-                                Open file
+                                {version.uploaded_at ? "Open file" : "Upload pending"}
                               </Button>
                               {isInternal &&
-                                (canManage || role === "contractor") &&
+                                (canManage ||
+                                  (role === "contractor" && file.visibility === "client_review")) &&
                                 version.version_number === file.current_version_number && (
                                   <Input
                                     type="file"
@@ -1437,11 +1440,10 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                                 disabled={!latest || Boolean(alreadyRequested)}
                                 onClick={() =>
                                   mutation.mutate(() =>
-                                    db.from("project_review_requests").insert({
-                                      project_id: projectId,
-                                      file_version_id: latest.id,
-                                      requested_by: user.id,
-                                      request_message:
+                                    db.rpc("delivery_create_review_request", {
+                                      p_project_id: projectId,
+                                      p_file_version_id: latest.id,
+                                      p_request_message:
                                         "Please review this version and approve or request changes.",
                                     }),
                                   )
@@ -1483,33 +1485,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                             .select()
                             .single();
                           if (error) throw error;
-                          const storagePath =
-                            projectId +
-                            "/" +
-                            created.id +
-                            "/1/" +
-                            file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-                          const { error: versionError } = await db
-                            .from("project_file_versions")
-                            .insert({
-                              project_file_id: created.id,
-                              version_number: 1,
-                              storage_path: storagePath,
-                              original_filename: file.name,
-                              mime_type: file.type,
-                              size_bytes: file.size,
-                              uploaded_by: user.id,
-                            });
-                          if (versionError) throw versionError;
-                          const { error: uploadError } = await supabase.storage
-                            .from(bucket)
-                            .upload(storagePath, file, { contentType: file.type, upsert: false });
-                          if (uploadError) throw uploadError;
-                          const { error: updateError } = await db.rpc(
-                            "finalize_delivery_file_version",
-                            { p_project_file_id: created.id, p_version_number: 1 },
-                          );
-                          if (updateError) throw updateError;
+                          await registerAndUploadVersion(created, file);
                           setUploadTitle("");
                           form.reset();
                           toast.success("Document uploaded.");
@@ -1556,7 +1532,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                 )}
               </section>
 
-              {isInternal && (
+              {isChStaff && (
                 <section className="border bg-background p-5">
                   <h3 className="font-medium">Internal notes</h3>
                   {data?.notes.map((item: any) => (
@@ -1653,7 +1629,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                 )}
               </section>
 
-              {isInternal && (role === "owner" || role === "team_member") && (
+              {isChStaff && (
                 <section className="border bg-background p-5">
                   <h3 className="flex items-center gap-2 font-medium">
                     <FileCheck2 className="h-4 w-4" /> Delivery activity
