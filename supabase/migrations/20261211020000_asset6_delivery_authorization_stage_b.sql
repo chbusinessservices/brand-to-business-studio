@@ -147,6 +147,24 @@ AS $$
   );
 $$;
 
+CREATE OR REPLACE FUNCTION public.delivery_can_read_storage_object(
+  p_project_id uuid,
+  p_file_id uuid
+)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.project_files f
+    WHERE f.id = p_file_id
+      AND f.project_id = p_project_id
+      AND public.delivery_can_read_file(f.id)
+  );
+$$;
+
+
 CREATE OR REPLACE FUNCTION public.delivery_can_read_file_version(p_version_id uuid)
 RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER
@@ -168,6 +186,7 @@ ALTER FUNCTION public.delivery_is_client_actor(uuid) OWNER TO postgres;
 ALTER FUNCTION public.delivery_can_read_project(uuid) OWNER TO postgres;
 ALTER FUNCTION public.delivery_can_read_billing(uuid) OWNER TO postgres;
 ALTER FUNCTION public.delivery_can_read_file(uuid) OWNER TO postgres;
+ALTER FUNCTION public.delivery_can_read_storage_object(uuid,uuid) OWNER TO postgres;
 ALTER FUNCTION public.delivery_can_read_file_version(uuid) OWNER TO postgres;
 
 REVOKE ALL ON FUNCTION public.delivery_is_ch_staff() FROM PUBLIC, anon;
@@ -177,6 +196,7 @@ REVOKE ALL ON FUNCTION public.delivery_is_client_actor(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.delivery_can_read_project(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.delivery_can_read_billing(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.delivery_can_read_file(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.delivery_can_read_storage_object(uuid,uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.delivery_can_read_file_version(uuid) FROM PUBLIC, anon;
 
 GRANT EXECUTE ON FUNCTION public.delivery_is_ch_staff() TO authenticated, service_role;
@@ -186,6 +206,7 @@ GRANT EXECUTE ON FUNCTION public.delivery_is_client_actor(uuid) TO authenticated
 GRANT EXECUTE ON FUNCTION public.delivery_can_read_project(uuid) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.delivery_can_read_billing(uuid) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.delivery_can_read_file(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.delivery_can_read_storage_object(uuid,uuid) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.delivery_can_read_file_version(uuid) TO authenticated, service_role;
 
 -- Read-only grants for browser clients. Staff mutations are exposed through
