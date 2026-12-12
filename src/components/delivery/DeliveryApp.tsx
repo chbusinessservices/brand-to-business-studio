@@ -48,18 +48,8 @@ type Project = {
   target_completion_date: string | null;
   handoff_notes: string | null;
 };
-type Client = { id: string; name: string; company: string | null };
 const db = supabase as any;
 const bucket = "ch-client-delivery";
-const projectSlug = (name: string) => {
-  const normalized = name
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-  return `${normalized || "project"}-${crypto.randomUUID()}`;
-};
 const allowedMime = new Set([
   "application/pdf",
   "image/png",
@@ -100,7 +90,6 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   const [clientRecordCompany, setClientRecordCompany] = useState("");
   const [clientRecordPhone, setClientRecordPhone] = useState("");
   const [projectName, setProjectName] = useState("");
-  const [selectedClientId, setSelectedClientId] = useState("");
   const [objective, setObjective] = useState("");
   const [scope, setScope] = useState("");
   const [exclusions, setExclusions] = useState("");
@@ -158,6 +147,14 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
     () => (memberships.data ?? []).map((m) => m.organization_id),
     [memberships.data],
   );
+  const adminAccess = useQuery({
+    queryKey: ["delivery-admin-access", user.id],
+    queryFn: async () => {
+      const { data, error } = await db.rpc("is_ch_internal_staff", { uid: user.id });
+      if (error) throw error;
+      return data === true;
+    },
+  });
   const billingOnly = useQuery({
     queryKey: ["delivery-billing-only", user.id],
     enabled: role === "client_billing",
@@ -385,17 +382,14 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   };
   const createProject = () => {
     const trimmedName = projectName.trim();
-    if (!selectedOrg || !selectedClient || trimmedName.length < 2) return;
+    if (!selectedOrg || trimmedName.length < 2) return;
     mutation
       .mutateAsync(() =>
         db
           .from("projects")
           .insert({
-            client_id: selectedClient.id,
             organization_id: selectedOrg,
-            title: trimmedName,
             name: trimmedName,
-            slug: projectSlug(trimmedName),
             objective: objective.trim() || null,
             scope_summary: scope.trim() || null,
             exclusions: exclusions.trim() || null,
@@ -406,7 +400,6 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       )
       .then(() => {
         setProjectName("");
-        setSelectedClientId("");
         setObjective("");
         setScope("");
         setExclusions("");
@@ -743,9 +736,6 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
             className="mt-4"
             disabled={
               projectName.trim().length < 2 ||
-              !selectedClient ||
-              clients.isPending ||
-              clients.isError ||
               mutation.isPending
             }
             onClick={createProject}
@@ -782,8 +772,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                   onValueChange={(value) => {
                     setActiveOrgId(value);
                     setActiveProject("");
-                    setSelectedClientId("");
-                  }}
+                              }}
                 >
                   <SelectTrigger>
                     <SelectValue />
