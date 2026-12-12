@@ -12,7 +12,6 @@ export const Route = createFileRoute("/business-backup-check")({
       "Business Backup Check",
       "A practical 10-area self-assessment to identify where your business foundation may need attention.",
     ),
-  head: () => pageHead("/business-backup-check/", "Business Backup Check", "A practical 10-area self-assessment to identify where your business foundation may need attention."),
   component: BusinessBackupCheck,
 });
 

@@ -27,3 +27,7 @@ Interface routes: `/workspace` (internal) and `/portal` (client), both behind th
 ## Visitor assistant
 - [x] Server endpoint for three guide roles with private instructions, limits, allowed sites
 - [x] Question panel on home page with summary hand-off to inquiry form; privacy page updated
+
+## Preview typecheck repair
+- [x] Resolve reported imports, duplicate metadata, environment access, and undefined-data errors
+- [x] Run the full typecheck and verify the affected pages

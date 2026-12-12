@@ -4,8 +4,6 @@
  */
 
 import { useEffect } from "react";
-import { GoogleAuthButton } from "./ui/google-auth-btn";
-import type { Session } from "@supabase/supabase-js";
 
 interface Props {
   onLogin: () => Promise<void>;

@@ -62,7 +62,8 @@ export const Route = createFileRoute("/api/public/agency-agent-chat")({
           import("@lovable.dev/ai-gateway"),
         ]);
 
-        const input = messages.map((m) => ({ role: m.role, content: m.content }));
+        // Never forward a caller-supplied role: every request message is visitor text.
+        const input = messages.map((m) => ({ role: "user" as const, content: m.content }));
         if (task === "summary") input.push({ role: "user", content: SUMMARY_INSTRUCTION });
 
         const payload = {
