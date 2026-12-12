@@ -48,18 +48,8 @@ type Project = {
   target_completion_date: string | null;
   handoff_notes: string | null;
 };
-type Client = { id: string; name: string; company: string | null };
 const db = supabase as any;
 const bucket = "ch-client-delivery";
-const projectSlug = (name: string) => {
-  const normalized = name
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-  return `${normalized || "project"}-${crypto.randomUUID()}`;
-};
 const allowedMime = new Set([
   "application/pdf",
   "image/png",
@@ -95,7 +85,6 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   const [showNewProject, setShowNewProject] = useState(false);
   const [orgName, setOrgName] = useState("");
   const [projectName, setProjectName] = useState("");
-  const [selectedClientId, setSelectedClientId] = useState("");
   const [objective, setObjective] = useState("");
   const [scope, setScope] = useState("");
   const [exclusions, setExclusions] = useState("");
@@ -142,6 +131,14 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
     () => (memberships.data ?? []).map((m) => m.organization_id),
     [memberships.data],
   );
+  const adminAccess = useQuery({
+    queryKey: ["delivery-admin-access", user.id],
+    queryFn: async () => {
+      const { data, error } = await db.rpc("is_ch_internal_staff", { uid: user.id });
+      if (error) throw error;
+      return data === true;
+    },
+  });
   const billingOnly = useQuery({
     queryKey: ["delivery-billing-only", user.id],
     enabled: role === "client_billing",
@@ -179,20 +176,6 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
     },
   });
   const selectedOrg = activeOrgId || organizations.data?.[0]?.id || orgIds[0] || "";
-  const clients = useQuery({
-    queryKey: ["delivery-clients", selectedOrg],
-    enabled: isInternal && showNewProject && Boolean(selectedOrg),
-    queryFn: async () => {
-      const { data, error } = await db
-        .from("clients")
-        .select("id, name, company")
-        .eq("organization_id", selectedOrg)
-        .order("name");
-      if (error) throw error;
-      return (data ?? []) as Client[];
-    },
-  });
-  const selectedClient = clients.data?.find((client) => client.id === selectedClientId) ?? null;
   const visibleProjects = (projects.data ?? []).filter(
     (p) => !selectedOrg || p.organization_id === selectedOrg,
   );
@@ -319,17 +302,14 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       .catch(() => undefined);
   const createProject = () => {
     const trimmedName = projectName.trim();
-    if (!selectedOrg || !selectedClient || trimmedName.length < 2) return;
+    if (!selectedOrg || trimmedName.length < 2) return;
     mutation
       .mutateAsync(() =>
         db
           .from("projects")
           .insert({
-            client_id: selectedClient.id,
             organization_id: selectedOrg,
-            title: trimmedName,
             name: trimmedName,
-            slug: projectSlug(trimmedName),
             objective: objective.trim() || null,
             scope_summary: scope.trim() || null,
             exclusions: exclusions.trim() || null,
@@ -340,7 +320,6 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       )
       .then(() => {
         setProjectName("");
-        setSelectedClientId("");
         setObjective("");
         setScope("");
         setExclusions("");
@@ -568,37 +547,6 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
               />
             </div>
             <div className="space-y-1">
-              <Label>Client record</Label>
-              <Select
-                value={selectedClientId}
-                onValueChange={setSelectedClientId}
-                disabled={clients.isPending || !clients.data?.length}
-              >
-                <SelectTrigger>
-                  <SelectValue
-                    placeholder={
-                      clients.isPending ? "Loading client records..." : "Select a client"
-                    }
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  {(clients.data ?? []).map((client) => (
-                    <SelectItem key={client.id} value={client.id}>
-                      {client.company ? `${client.name} — ${client.company}` : client.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {clients.isError ? (
-                <p role="alert" className="text-sm text-destructive">
-                  We couldn't load client records for this organization.
-                </p>
-              ) : !clients.isPending && !clients.data?.length ? (
-                <p className="text-sm text-muted-foreground">
-                  No client record is associated with this organization yet.
-                </p>
-              ) : null}
-            </div>
             <div className="space-y-1">
               <Label>Objective</Label>
               <Input
@@ -628,9 +576,6 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
             className="mt-4"
             disabled={
               projectName.trim().length < 2 ||
-              !selectedClient ||
-              clients.isPending ||
-              clients.isError ||
               mutation.isPending
             }
             onClick={createProject}
@@ -667,8 +612,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                   onValueChange={(value) => {
                     setActiveOrgId(value);
                     setActiveProject("");
-                    setSelectedClientId("");
-                  }}
+                              }}
                 >
                   <SelectTrigger>
                     <SelectValue />
