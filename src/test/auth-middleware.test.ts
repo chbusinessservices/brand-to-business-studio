@@ -91,18 +91,14 @@ beforeEach(() => {
     },
     error: null,
   });
-  mocks.getUser
-    .mockReset()
-    .mockResolvedValue({
-      data: { user: { id: "verified-user", is_anonymous: false } },
-      error: null,
-    });
-  mocks.getSession
-    .mockReset()
-    .mockResolvedValue({
-      data: { session: { access_token: "test.payload.signature" } },
-      error: null,
-    });
+  mocks.getUser.mockReset().mockResolvedValue({
+    data: { user: { id: "verified-user", is_anonymous: false } },
+    error: null,
+  });
+  mocks.getSession.mockReset().mockResolvedValue({
+    data: { session: { access_token: "test.payload.signature" } },
+    error: null,
+  });
 });
 
 describe("Protected server middleware", () => {
