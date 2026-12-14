@@ -97,7 +97,6 @@ jobs:
             src/routes/invite.accept.tsx \
             src/routes/reset-password.tsx \
             src/test/auth-access.test.ts \
-            src/test/auth-middleware.test.ts
       - name: Lint remediation files
         run: |
           bunx eslint --rule '@typescript-eslint/no-explicit-any: off' \
@@ -117,6 +116,5 @@ jobs:
             src/routes/invite.accept.tsx \
             src/routes/reset-password.tsx \
             src/test/auth-access.test.ts \
-            src/test/auth-middleware.test.ts
       - run: bun run test
       - run: bun run build
