@@ -128,6 +128,48 @@ export type Database = {
           },
         ]
       }
+      clients: {
+        Row: {
+          company: string | null
+          created_at: string
+          created_by: string | null
+          email: string
+          id: string
+          name: string
+          organization_id: string
+          phone: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company?: string | null
+          created_at?: string
+          created_by?: string | null
+          email: string
+          id?: string
+          name: string
+          organization_id: string
+          phone?: string | null
+        }
+        Update: {
+          company?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string
+          id?: string
+          name?: string
+          organization_id?: string
+          phone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clients_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       delivery_audit_events: {
         Row: {
           action: string
@@ -549,6 +591,31 @@ export type Database = {
         Update: {
           created_at?: string
           email?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          email: string | null
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -1280,6 +1347,77 @@ export type Database = {
         }[]
       }
       current_org_role: { Args: { p_organization_id: string }; Returns: string }
+      delivery_complete_client_task: {
+        Args: { p_task_id: string }
+        Returns: string
+      }
+      delivery_create_client_record: {
+        Args: {
+          p_company?: string
+          p_email: string
+          p_name: string
+          p_organization_id: string
+          p_phone?: string
+        }
+        Returns: string
+      }
+      delivery_create_review_request: {
+        Args: {
+          p_file_version_id: string
+          p_project_id: string
+          p_request_message?: string
+        }
+        Returns: string
+      }
+      delivery_finalize_file_version_upload: {
+        Args: { p_project_file_version_id: string }
+        Returns: boolean
+      }
+      delivery_get_client_billing_links: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          label: string
+          status: string
+          url: string
+        }[]
+      }
+      delivery_list_organization_clients: {
+        Args: { p_organization_id: string }
+        Returns: {
+          company: string
+          email: string
+          id: string
+          name: string
+          phone: string
+        }[]
+      }
+      delivery_record_client_approval: {
+        Args: {
+          p_comments?: string
+          p_decision: Database["public"]["Enums"]["delivery_approval_status"]
+          p_disclaimer_acknowledged?: boolean
+          p_review_request_id: string
+        }
+        Returns: string
+      }
+      delivery_register_file_version: {
+        Args: {
+          p_mime_type: string
+          p_original_filename: string
+          p_project_file_id: string
+          p_size_bytes: number
+        }
+        Returns: {
+          id: string
+          storage_path: string
+          version_number: number
+        }[]
+      }
+      delivery_submit_client_input: {
+        Args: { p_request_id: string; p_response_text: string }
+        Returns: string
+      }
       finalize_delivery_file_version: {
         Args: { p_project_file_id: string; p_version_number: number }
         Returns: boolean
@@ -1292,6 +1430,10 @@ export type Database = {
           status: string
           url: string
         }[]
+      }
+      grant_platform_admin: {
+        Args: { p_reason: string; p_user_id: string }
+        Returns: undefined
       }
       has_role: {
         Args: {
@@ -1319,6 +1461,10 @@ export type Database = {
           p_review_request_id: string
         }
         Returns: string
+      }
+      revoke_platform_admin: {
+        Args: { p_reason: string; p_user_id: string }
+        Returns: undefined
       }
       set_organization_internal_status: {
         Args: {
