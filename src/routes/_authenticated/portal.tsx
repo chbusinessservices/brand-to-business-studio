@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/portal")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: () => {
+  component: function PortalRouteComponent() {
     const { eligibility } = Route.useRouteContext();
     return eligibility.portal ? <ClientPortal /> : <AccessDenied />;
   },
