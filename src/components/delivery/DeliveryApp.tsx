@@ -142,6 +142,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
         (m) => m.role === "owner" || m.role === "team_member" || m.role === "contractor",
       )!.role
     : memberships.data?.[0]?.role;
+  const ownerOrganizationId = memberships.data?.find((m) => m.role === "owner")?.organization_id;
   const isInternal = isChStaff;
   const canManage = isChStaff;
   const orgIds = useMemo(
@@ -1784,6 +1785,76 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
           )}
         </main>
       </div>
+
+      {!isChStaff && role === "owner" && ownerOrganizationId && (
+        <section className="rounded-xl border p-4">
+          <div className="mb-3">
+            <h2 className="font-semibold">Manage organization access</h2>
+            <p className="text-sm text-muted-foreground">
+              Invite people to this organization. Owners can invite client administrators, contributors, and billing users; platform privileges remain restricted.
+            </p>
+          </div>
+          <form
+            className="grid gap-2 sm:grid-cols-[1fr_190px_auto]"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!memberEmail.trim()) return;
+              try {
+                const issued = await mutation.mutateAsync(() =>
+                  db.rpc("create_organization_invitation", {
+                    p_organization_id: ownerOrganizationId,
+                    p_email: memberEmail.trim(),
+                    p_role: memberRole,
+                  }),
+                );
+                const invitation = Array.isArray(issued) ? issued[0] : issued;
+                if (!invitation?.invitation_token) throw new Error("Invitation link could not be created.");
+                setInvitationLink(`${window.location.origin}/invite/accept#token=${invitation.invitation_token}`);
+                setMemberEmail("");
+                toast.success("Invitation link created. Copy it and send it to the invited person.");
+              } catch {
+                // The shared mutation handler displays the server error.
+              }
+            }}
+          >
+            <Input
+              type="email"
+              value={memberEmail}
+              onChange={(e) => setMemberEmail(e.target.value)}
+              placeholder="Email address to invite"
+              required
+            />
+            <Select value={memberRole} onValueChange={(v) => setMemberRole(v as Role)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {["client_admin", "client_contributor", "client_billing"].map((r) => (
+                  <SelectItem key={r} value={r}>{r.replaceAll("_", " ")}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button type="submit">Create invitation</Button>
+          </form>
+          {invitationLink && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Input readOnly value={invitationLink} aria-label="Invitation link" />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(invitationLink);
+                    toast.success("Invitation link copied.");
+                  } catch {
+                    toast.error("Copy failed. Select and copy the invitation link manually.");
+                  }
+                }}
+              >
+                Copy link
+              </Button>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }
