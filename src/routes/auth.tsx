@@ -24,7 +24,11 @@ export const Route = createFileRoute("/auth")({
     const { data, error } = await supabase.auth.getUser();
     if (!error && data.user) {
       let home: Awaited<ReturnType<typeof deliveryHome>> = null;
-      try { home = await deliveryHome(); } catch { return { accessUnavailable: true }; }
+      try {
+        home = await deliveryHome();
+      } catch {
+        return { accessUnavailable: true };
+      }
       if (home) throw redirect({ to: home });
       return { accessUnavailable: true };
     }
@@ -88,9 +92,14 @@ function AuthPage() {
         await supabase.auth.resetPasswordForEmail(parsed.data, {
           redirectTo: `${window.location.origin}/reset-password`,
         });
-      } catch { /* Same feedback; do not disclose account existence. */ }
-      finally { setBusy(false); }
-      return setNotice("If an account exists and a reset is available, check your inbox for a reset link.");
+      } catch {
+        /* Same feedback; do not disclose account existence. */
+      } finally {
+        setBusy(false);
+      }
+      return setNotice(
+        "If an account exists and a reset is available, check your inbox for a reset link.",
+      );
     }
 
     const parsed = credsSchema.safeParse({ email, password });
@@ -102,7 +111,8 @@ function AuthPage() {
         const { error } = await supabase.auth.signInWithPassword(parsed.data);
         if (error) return setError("Unable to sign in. Check your details and try again.");
         const { data, error: identityError } = await supabase.auth.getUser();
-        if (identityError || !data.user) return setError("Sign-in could not be verified. Please try again.");
+        if (identityError || !data.user)
+          return setError("Sign-in could not be verified. Please try again.");
         const home = await deliveryHome();
         if (home) await navigate({ to: home, replace: true });
         else await navigate({ to: "/portal", replace: true });
@@ -112,12 +122,19 @@ function AuthPage() {
           ...parsed.data,
           options: { emailRedirectTo: `${window.location.origin}/auth` },
         });
-        setNotice("If registration is available for this email, check your inbox for the next step. You can then sign in.");
+        setNotice(
+          "If registration is available for this email, check your inbox for the next step. You can then sign in.",
+        );
       }
     } catch {
-      if (mode === "signup") setNotice("If registration is available for this email, check your inbox for the next step. You can then sign in.");
+      if (mode === "signup")
+        setNotice(
+          "If registration is available for this email, check your inbox for the next step. You can then sign in.",
+        );
       else setError("Sign-in could not be completed. Please try again.");
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function oauth(provider: "google" | "lovable") {
@@ -133,8 +150,11 @@ function AuthPage() {
       if (error || !data.user) return setError("Sign-in could not be verified. Please try again.");
       const home = await deliveryHome();
       await navigate({ to: home ?? "/portal", replace: true });
-    } catch { setError("Sign-in could not be completed. Please try again."); }
-    finally { setBusy(false); }
+    } catch {
+      setError("Sign-in could not be completed. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   const title =

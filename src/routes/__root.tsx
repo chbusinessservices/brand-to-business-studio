@@ -141,11 +141,19 @@ function RootComponent() {
       const oldId = previousId;
       previousId = nextId;
       // Keep the Auth callback synchronous; no Supabase calls under its lock.
-      transitions = transitions.then(async () => {
-        if (active) await syncAuthTransition(queryClient, () => router.invalidate(), event, oldId, nextId);
-      }).catch(() => { queryClient.clear(); });
+      transitions = transitions
+        .then(async () => {
+          if (active)
+            await syncAuthTransition(queryClient, () => router.invalidate(), event, oldId, nextId);
+        })
+        .catch(() => {
+          queryClient.clear();
+        });
     });
-    return () => { active = false; data.subscription.unsubscribe(); };
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
   }, [router, queryClient]);
 
   return (

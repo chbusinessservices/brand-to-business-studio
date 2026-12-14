@@ -49,7 +49,9 @@ function InternalWorkspace() {
           </div>
           <div className="flex items-center gap-3">
             {eligibility.dashboard && (
-              <a href="/dashboard" className="hidden text-sm underline sm:inline">Inquiry pipeline</a>
+              <a href="/dashboard" className="hidden text-sm underline sm:inline">
+                Inquiry pipeline
+              </a>
             )}
             <span className="hidden max-w-[14rem] truncate text-sm text-muted-foreground md:block">
               {user.email}

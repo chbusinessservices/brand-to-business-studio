@@ -33,7 +33,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-type Client = { id: string; name: string; email: string; company: string | null; phone: string | null };
+type Client = {
+  id: string;
+  name: string;
+  email: string;
+  company: string | null;
+  phone: string | null;
+};
 type DeliveryUser = { id: string; email?: string };
 type Role =
   "owner" | "team_member" | "contractor" | "client_admin" | "client_contributor" | "client_billing";
@@ -575,10 +581,9 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       }
     }
 
-    const { error: finalizeError } = await db.rpc(
-      "delivery_finalize_file_version_upload",
-      { p_project_file_version_id: version.id },
-    );
+    const { error: finalizeError } = await db.rpc("delivery_finalize_file_version_upload", {
+      p_project_file_version_id: version.id,
+    });
     if (finalizeError) throw finalizeError;
     return version;
   };
@@ -697,24 +702,49 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                 <div className="mt-3 space-y-3 rounded-md border p-3">
                   <div className="space-y-1">
                     <Label>Client name</Label>
-                    <Input value={clientRecordName} onChange={(e) => setClientRecordName(e.target.value)} placeholder="Full name or contact name" />
+                    <Input
+                      value={clientRecordName}
+                      onChange={(e) => setClientRecordName(e.target.value)}
+                      placeholder="Full name or contact name"
+                    />
                   </div>
                   <div className="space-y-1">
                     <Label>Email</Label>
-                    <Input inputMode="email" value={clientRecordEmail} onChange={(e) => setClientRecordEmail(e.target.value)} placeholder="client@example.com" />
+                    <Input
+                      inputMode="email"
+                      value={clientRecordEmail}
+                      onChange={(e) => setClientRecordEmail(e.target.value)}
+                      placeholder="client@example.com"
+                    />
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="space-y-1">
                       <Label>Company (optional)</Label>
-                      <Input value={clientRecordCompany} onChange={(e) => setClientRecordCompany(e.target.value)} placeholder="Company name" />
+                      <Input
+                        value={clientRecordCompany}
+                        onChange={(e) => setClientRecordCompany(e.target.value)}
+                        placeholder="Company name"
+                      />
                     </div>
                     <div className="space-y-1">
                       <Label>Phone (optional)</Label>
-                      <Input value={clientRecordPhone} onChange={(e) => setClientRecordPhone(e.target.value)} placeholder="Phone number" />
+                      <Input
+                        value={clientRecordPhone}
+                        onChange={(e) => setClientRecordPhone(e.target.value)}
+                        placeholder="Phone number"
+                      />
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" disabled={clientRecordName.trim().length < 2 || !clientRecordEmail.trim() || mutation.isPending} onClick={createClientRecord}>
+                    <Button
+                      size="sm"
+                      disabled={
+                        clientRecordName.trim().length < 2 ||
+                        !clientRecordEmail.trim() ||
+                        mutation.isPending
+                      }
+                      onClick={createClientRecord}
+                    >
                       Create client record
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => setShowNewClientRecord(false)}>
@@ -751,10 +781,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
           </div>
           <Button
             className="mt-4"
-            disabled={
-              projectName.trim().length < 2 ||
-              mutation.isPending
-            }
+            disabled={projectName.trim().length < 2 || mutation.isPending}
             onClick={createProject}
           >
             Create project
@@ -789,7 +816,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                   onValueChange={(value) => {
                     setActiveOrgId(value);
                     setActiveProject("");
-                              }}
+                  }}
                 >
                   <SelectTrigger>
                     <SelectValue />
@@ -1274,10 +1301,15 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                             }),
                           );
                           const invitation = Array.isArray(issued) ? issued[0] : issued;
-                          if (!invitation?.invitation_token) throw new Error("Invitation link could not be created.");
-                          setInvitationLink(`${window.location.origin}/invite/accept#token=${invitation.invitation_token}`);
+                          if (!invitation?.invitation_token)
+                            throw new Error("Invitation link could not be created.");
+                          setInvitationLink(
+                            `${window.location.origin}/invite/accept#token=${invitation.invitation_token}`,
+                          );
                           setMemberEmail("");
-                          toast.success("Invitation link created. Copy it and send it to the invited person.");
+                          toast.success(
+                            "Invitation link created. Copy it and send it to the invited person.",
+                          );
                         } catch {
                           // The shared mutation handler displays the server error.
                         }
@@ -1296,9 +1328,22 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                         </SelectTrigger>
                         <SelectContent>
                           {(isPlatformAdmin
-                            ? ["owner", "team_member", "contractor", "client_admin", "client_contributor", "client_billing"]
+                            ? [
+                                "owner",
+                                "team_member",
+                                "contractor",
+                                "client_admin",
+                                "client_contributor",
+                                "client_billing",
+                              ]
                             : isChStaff
-                              ? ["team_member", "contractor", "client_admin", "client_contributor", "client_billing"]
+                              ? [
+                                  "team_member",
+                                  "contractor",
+                                  "client_admin",
+                                  "client_contributor",
+                                  "client_billing",
+                                ]
                               : ["client_admin", "client_contributor", "client_billing"]
                           ).map((r) => (
                             <SelectItem key={r} value={r}>
@@ -1321,7 +1366,9 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                             await navigator.clipboard.writeText(invitationLink);
                             toast.success("Invitation link copied.");
                           } catch {
-                            toast.error("Copy failed. Select and copy the invitation link manually.");
+                            toast.error(
+                              "Copy failed. Select and copy the invitation link manually.",
+                            );
                           }
                         }}
                       >
@@ -1793,7 +1840,8 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
           <div className="mb-3">
             <h2 className="font-semibold">Manage organization access</h2>
             <p className="text-sm text-muted-foreground">
-              Invite people to this organization. Owners can invite client administrators, contributors, and billing users; platform privileges remain restricted.
+              Invite people to this organization. Owners can invite client administrators,
+              contributors, and billing users; platform privileges remain restricted.
             </p>
           </div>
           <form
@@ -1810,10 +1858,15 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                   }),
                 );
                 const invitation = Array.isArray(issued) ? issued[0] : issued;
-                if (!invitation?.invitation_token) throw new Error("Invitation link could not be created.");
-                setInvitationLink(`${window.location.origin}/invite/accept#token=${invitation.invitation_token}`);
+                if (!invitation?.invitation_token)
+                  throw new Error("Invitation link could not be created.");
+                setInvitationLink(
+                  `${window.location.origin}/invite/accept#token=${invitation.invitation_token}`,
+                );
                 setMemberEmail("");
-                toast.success("Invitation link created. Copy it and send it to the invited person.");
+                toast.success(
+                  "Invitation link created. Copy it and send it to the invited person.",
+                );
               } catch {
                 // The shared mutation handler displays the server error.
               }
@@ -1827,10 +1880,14 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
               required
             />
             <Select value={memberRole} onValueChange={(v) => setMemberRole(v as Role)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 {["client_admin", "client_contributor", "client_billing"].map((r) => (
-                  <SelectItem key={r} value={r}>{r.replaceAll("_", " ")}</SelectItem>
+                  <SelectItem key={r} value={r}>
+                    {r.replaceAll("_", " ")}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>

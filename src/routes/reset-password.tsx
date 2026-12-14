@@ -36,9 +36,12 @@ function ResetPassword() {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") setReady(true);
     });
-    supabase.auth.getUser().then(({ data: s, error }) => {
-      if (!error && s.user && isRecovery) setReady(true);
-    }).catch(() => setReady(false));
+    supabase.auth
+      .getUser()
+      .then(({ data: s, error }) => {
+        if (!error && s.user && isRecovery) setReady(true);
+      })
+      .catch(() => setReady(false));
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -52,12 +55,19 @@ function ResetPassword() {
     setBusy(true);
     try {
       const { data, error: identityError } = await supabase.auth.getUser();
-      if (identityError || !data.user) { setReady(false); return setError("This reset link is no longer available. Request another link."); }
+      if (identityError || !data.user) {
+        setReady(false);
+        return setError("This reset link is no longer available. Request another link.");
+      }
       const { error } = await supabase.auth.updateUser({ password });
-      if (error) return setError("Password could not be updated. Request a new reset link and try again.");
+      if (error)
+        return setError("Password could not be updated. Request a new reset link and try again.");
       await navigate({ to: "/auth", replace: true });
-    } catch { setError("Password could not be updated. Please try again."); }
-    finally { setBusy(false); }
+    } catch {
+      setError("Password could not be updated. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
