@@ -2,29 +2,37 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { loadRouteAccess } from "@/lib/auth/route-access";
+import { signOutAndClear } from "@/lib/auth/session";
+import { AccessDenied } from "@/components/site/AccessDenied";
 import { Logo } from "@/components/site/Logo";
 import { Button } from "@/components/ui/button";
 import { DeliveryApp } from "@/components/delivery/DeliveryApp";
 
 export const Route = createFileRoute("/_authenticated/workspace")({
+  beforeLoad: async ({ context }) => ({ eligibility: await loadRouteAccess(context.queryClient) }),
   head: () => ({
     meta: [
       { title: "CH Internal Workspace — CH Business Services" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: InternalWorkspace,
+  component: () => {
+    const { eligibility } = Route.useRouteContext();
+    return eligibility.workspace ? <InternalWorkspace /> : <AccessDenied />;
+  },
 });
 
 function InternalWorkspace() {
-  const { user } = Route.useRouteContext();
+  const { user, eligibility } = Route.useRouteContext();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   async function signOut() {
-    await queryClient.cancelQueries();
-    queryClient.clear();
-    await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
+    if (await signOutAndClear(queryClient, supabase.auth)) {
+      await navigate({ to: "/auth", replace: true });
+    } else {
+      window.alert("Sign-out could not be completed. Please try again.");
+    }
   }
   return (
     <div className="min-h-screen bg-muted">
@@ -40,9 +48,9 @@ function InternalWorkspace() {
             </span>
           </div>
           <div className="flex items-center gap-3">
-            <a href="/dashboard" className="hidden text-sm underline sm:inline">
-              Inquiry pipeline
-            </a>
+            {eligibility.dashboard && (
+              <a href="/dashboard" className="hidden text-sm underline sm:inline">Inquiry pipeline</a>
+            )}
             <span className="hidden max-w-[14rem] truncate text-sm text-muted-foreground md:block">
               {user.email}
             </span>
