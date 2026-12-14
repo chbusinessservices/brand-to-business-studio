@@ -36,23 +36,38 @@ function ResetPassword() {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") setReady(true);
     });
-    supabase.auth.getSession().then(({ data: s }) => {
-      if (s.session && isRecovery) setReady(true);
-      else if (s.session) setReady(true);
-    });
+    supabase.auth
+      .getUser()
+      .then(({ data: s, error }) => {
+        if (!error && s.user && isRecovery) setReady(true);
+      })
+      .catch(() => setReady(false));
     return () => data.subscription.unsubscribe();
   }, []);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!ready) return setError("Open a valid password reset link first.");
+    if (password.length > 72) return setError("Use at most 72 characters.");
     if (password.length < 8) return setError("Use at least 8 characters.");
     if (password !== confirm) return setError("Passwords don't match.");
     setBusy(true);
-    const { error } = await supabase.auth.updateUser({ password });
-    setBusy(false);
-    if (error) return setError(error.message);
-    navigate({ to: "/dashboard", replace: true });
+    try {
+      const { data, error: identityError } = await supabase.auth.getUser();
+      if (identityError || !data.user) {
+        setReady(false);
+        return setError("This reset link is no longer available. Request another link.");
+      }
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error)
+        return setError("Password could not be updated. Request a new reset link and try again.");
+      await navigate({ to: "/auth", replace: true });
+    } catch {
+      setError("Password could not be updated. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (

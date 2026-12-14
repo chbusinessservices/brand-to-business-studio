@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
+import { syncAuthTransition } from "@/lib/auth/session";
 
 function NotFoundComponent() {
   return (
@@ -132,12 +133,27 @@ function RootComponent() {
   const router = useRouter();
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      router.invalidate();
-      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+    let previousId: string | null = null;
+    let active = true;
+    let transitions = Promise.resolve();
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      const nextId = session?.user.id ?? null;
+      const oldId = previousId;
+      previousId = nextId;
+      // Keep the Auth callback synchronous; no Supabase calls under its lock.
+      transitions = transitions
+        .then(async () => {
+          if (active)
+            await syncAuthTransition(queryClient, () => router.invalidate(), event, oldId, nextId);
+        })
+        .catch(() => {
+          queryClient.clear();
+        });
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
   }, [router, queryClient]);
 
   return (

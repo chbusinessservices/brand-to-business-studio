@@ -5,6 +5,9 @@ import { format } from "date-fns";
 import { ExternalLink, Inbox, Loader2, LogOut, Mail, Search, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { loadRouteAccess } from "@/lib/auth/route-access";
+import { signOutAndClear } from "@/lib/auth/session";
+import { AccessDenied } from "@/components/site/AccessDenied";
 import type { Database } from "@/integrations/supabase/types";
 import { Logo } from "@/components/site/Logo";
 import { Button } from "@/components/ui/button";
@@ -33,6 +36,7 @@ import { cn } from "@/lib/utils";
 type Inquiry = Database["public"]["Tables"]["inquiries"]["Row"];
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  beforeLoad: async ({ context }) => ({ eligibility: await loadRouteAccess(context.queryClient) }),
   head: () => ({
     meta: [
       { title: "Inquiries — CH Business Services" },
@@ -47,7 +51,10 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: Dashboard,
+  component: function DashboardRouteComponent() {
+    const { eligibility } = Route.useRouteContext();
+    return eligibility.dashboard ? <Dashboard /> : <AccessDenied />;
+  },
 });
 
 const accessQuery = (userId: string) => ({
@@ -105,10 +112,11 @@ function Dashboard() {
   const access = useQuery(accessQuery(user.id));
 
   async function signOut() {
-    await queryClient.cancelQueries();
-    queryClient.clear();
-    await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
+    if (await signOutAndClear(queryClient, supabase.auth)) {
+      await navigate({ to: "/auth", replace: true });
+    } else {
+      window.alert("Sign-out could not be completed. Please try again.");
+    }
   }
 
   return (

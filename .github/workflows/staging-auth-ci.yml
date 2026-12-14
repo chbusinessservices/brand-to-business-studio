@@ -1,0 +1,122 @@
+name: Staging Auth Remediation CI
+
+on:
+  push:
+    branches:
+      - fix/staging-auth-remediation
+  pull_request:
+    branches:
+      - fix/asset-6-migration-chain
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: https://ogetxcaxkkmpydoelrkw.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+      VITE_SUPABASE_PROJECT_ID: staging-ci-placeholder
+      SUPABASE_URL: https://ogetxcaxkkmpydoelrkw.supabase.co
+      SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+      SUPABASE_PROJECT_ID: staging-ci-placeholder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+      - run: bun install --frozen-lockfile
+      - name: Format only the remediation files
+        if: github.event_name == 'push'
+        run: |
+          bunx prettier --write \
+            src/components/delivery/DeliveryApp.tsx \
+            src/components/site/AccessDenied.tsx \
+            src/lib/auth/access.functions.ts \
+            src/lib/auth/access.middleware.ts \
+            src/lib/auth/access.server.ts \
+            src/lib/auth/access.ts \
+            src/lib/auth/route-access.ts \
+            src/lib/auth/session.ts \
+            src/routes/__root.tsx \
+            src/routes/_authenticated/dashboard.tsx \
+            src/routes/_authenticated/portal.tsx \
+            src/routes/_authenticated/workspace.tsx \
+            src/routes/auth.tsx \
+            src/routes/invite.accept.tsx \
+            src/routes/reset-password.tsx \
+            src/test/auth-access.test.ts \
+            src/test/auth-middleware.test.ts
+      - name: Commit remediation formatting
+        if: github.event_name == 'push'
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add \
+              src/components/delivery/DeliveryApp.tsx \
+              src/components/site/AccessDenied.tsx \
+              src/lib/auth/access.functions.ts \
+              src/lib/auth/access.middleware.ts \
+              src/lib/auth/access.server.ts \
+              src/lib/auth/access.ts \
+              src/lib/auth/route-access.ts \
+              src/lib/auth/session.ts \
+              src/routes/__root.tsx \
+              src/routes/_authenticated/dashboard.tsx \
+              src/routes/_authenticated/portal.tsx \
+              src/routes/_authenticated/workspace.tsx \
+              src/routes/auth.tsx \
+              src/routes/invite.accept.tsx \
+              src/routes/reset-password.tsx \
+              src/test/auth-access.test.ts \
+              src/test/auth-middleware.test.ts
+            git commit -m "chore: format staging auth remediation"
+            git push
+          fi
+      - name: Check remediation formatting
+        run: |
+          bunx prettier --check \
+            src/components/delivery/DeliveryApp.tsx \
+            src/components/site/AccessDenied.tsx \
+            src/lib/auth/access.functions.ts \
+            src/lib/auth/access.middleware.ts \
+            src/lib/auth/access.server.ts \
+            src/lib/auth/access.ts \
+            src/lib/auth/route-access.ts \
+            src/lib/auth/session.ts \
+            src/routes/__root.tsx \
+            src/routes/_authenticated/dashboard.tsx \
+            src/routes/_authenticated/portal.tsx \
+            src/routes/_authenticated/workspace.tsx \
+            src/routes/auth.tsx \
+            src/routes/invite.accept.tsx \
+            src/routes/reset-password.tsx \
+            src/test/auth-access.test.ts \
+            src/test/auth-middleware.test.ts
+      - name: Lint remediation files
+        run: |
+          bunx eslint --rule '@typescript-eslint/no-explicit-any: off' \
+            src/components/delivery/DeliveryApp.tsx \
+            src/components/site/AccessDenied.tsx \
+            src/lib/auth/access.functions.ts \
+            src/lib/auth/access.middleware.ts \
+            src/lib/auth/access.server.ts \
+            src/lib/auth/access.ts \
+            src/lib/auth/route-access.ts \
+            src/lib/auth/session.ts \
+            src/routes/__root.tsx \
+            src/routes/_authenticated/dashboard.tsx \
+            src/routes/_authenticated/portal.tsx \
+            src/routes/_authenticated/workspace.tsx \
+            src/routes/auth.tsx \
+            src/routes/invite.accept.tsx \
+            src/routes/reset-password.tsx \
+            src/test/auth-access.test.ts \
+            src/test/auth-middleware.test.ts
+      - run: bun run test
+      - run: bun run build

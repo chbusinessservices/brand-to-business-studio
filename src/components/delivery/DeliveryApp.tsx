@@ -33,6 +33,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+type Client = {
+  id: string;
+  name: string;
+  email: string;
+  company: string | null;
+  phone: string | null;
+};
 type DeliveryUser = { id: string; email?: string };
 type Role =
   "owner" | "team_member" | "contractor" | "client_admin" | "client_contributor" | "client_billing";
@@ -45,7 +52,7 @@ type Project = {
   exclusions: string | null;
   status: string;
   start_date: string | null;
-  target_completion_date: string | null;
+  target_date: string | null;
   handoff_notes: string | null;
 };
 const db = supabase as any;
@@ -107,7 +114,8 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   const [uploadVisibility, setUploadVisibility] = useState<"client_review" | "owner_prep">(
     "client_review",
   );
-  const [memberUserId, setMemberUserId] = useState("");
+  const [memberEmail, setMemberEmail] = useState("");
+  const [invitationLink, setInvitationLink] = useState("");
   const [memberRole, setMemberRole] = useState<Role>("client_admin");
   const [assignmentUserId, setAssignmentUserId] = useState("");
   const [activeOrgId, setActiveOrgId] = useState("");
@@ -140,9 +148,9 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
         (m) => m.role === "owner" || m.role === "team_member" || m.role === "contractor",
       )!.role
     : memberships.data?.[0]?.role;
-  const isInternal =
-    isChStaff || role === "owner" || role === "team_member" || role === "contractor";
-  const canManage = isChStaff || role === "owner" || role === "team_member";
+  const ownerOrganizationId = memberships.data?.find((m) => m.role === "owner")?.organization_id;
+  const isInternal = isChStaff;
+  const canManage = isChStaff;
   const orgIds = useMemo(
     () => (memberships.data ?? []).map((m) => m.organization_id),
     [memberships.data],
@@ -155,6 +163,20 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       return data === true;
     },
   });
+  const platformAdminAccess = useQuery({
+    queryKey: ["delivery-platform-admin", user.id],
+    queryFn: async () => {
+      const { data, error } = await db
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      if (error) throw error;
+      return data?.role === "admin";
+    },
+  });
+  const isPlatformAdmin = platformAdminAccess.data === true;
   const billingOnly = useQuery({
     queryKey: ["delivery-billing-only", user.id],
     enabled: role === "client_billing",
@@ -166,26 +188,28 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   });
 
   const organizations = useQuery({
-    queryKey: ["delivery-organizations", orgIds],
-    enabled: orgIds.length > 0,
+    queryKey: ["delivery-organizations", orgIds, isChStaff],
+    enabled: isChStaff || orgIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await db
-        .from("organizations")
-        .select("id, name")
-        .in("id", orgIds)
-        .order("name");
+      let query = db.from("organizations").select("id, name").order("name");
+      if (!isChStaff) query = query.in("id", orgIds);
+      const { data, error } = await query;
       if (error) throw error;
       return (data ?? []) as { id: string; name: string }[];
     },
   });
+  const accessibleOrgIds = useMemo(
+    () => (isChStaff ? (organizations.data ?? []).map((org) => org.id) : orgIds),
+    [isChStaff, organizations.data, orgIds],
+  );
   const projects = useQuery({
-    queryKey: ["delivery-projects", orgIds],
-    enabled: orgIds.length > 0,
+    queryKey: ["delivery-projects", accessibleOrgIds],
+    enabled: accessibleOrgIds.length > 0,
     queryFn: async () => {
       const { data, error } = await db
         .from("projects")
         .select("*")
-        .in("organization_id", orgIds)
+        .in("organization_id", accessibleOrgIds)
         .order("updated_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as Project[];
@@ -203,7 +227,6 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       return (data ?? []) as Client[];
     },
   });
-  const selectedClient = clients.data?.find((client) => client.id === selectedClientId) ?? null;
   const visibleProjects = (projects.data ?? []).filter(
     (p) => !selectedOrg || p.organization_id === selectedOrg,
   );
@@ -558,10 +581,9 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       }
     }
 
-    const { error: finalizeError } = await db.rpc(
-      "delivery_finalize_file_version_upload",
-      { p_project_file_version_id: version.id },
-    );
+    const { error: finalizeError } = await db.rpc("delivery_finalize_file_version_upload", {
+      p_project_file_version_id: version.id,
+    });
     if (finalizeError) throw finalizeError;
     return version;
   };
@@ -680,24 +702,49 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                 <div className="mt-3 space-y-3 rounded-md border p-3">
                   <div className="space-y-1">
                     <Label>Client name</Label>
-                    <Input value={clientRecordName} onChange={(e) => setClientRecordName(e.target.value)} placeholder="Full name or contact name" />
+                    <Input
+                      value={clientRecordName}
+                      onChange={(e) => setClientRecordName(e.target.value)}
+                      placeholder="Full name or contact name"
+                    />
                   </div>
                   <div className="space-y-1">
                     <Label>Email</Label>
-                    <Input inputMode="email" value={clientRecordEmail} onChange={(e) => setClientRecordEmail(e.target.value)} placeholder="client@example.com" />
+                    <Input
+                      inputMode="email"
+                      value={clientRecordEmail}
+                      onChange={(e) => setClientRecordEmail(e.target.value)}
+                      placeholder="client@example.com"
+                    />
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="space-y-1">
                       <Label>Company (optional)</Label>
-                      <Input value={clientRecordCompany} onChange={(e) => setClientRecordCompany(e.target.value)} placeholder="Company name" />
+                      <Input
+                        value={clientRecordCompany}
+                        onChange={(e) => setClientRecordCompany(e.target.value)}
+                        placeholder="Company name"
+                      />
                     </div>
                     <div className="space-y-1">
                       <Label>Phone (optional)</Label>
-                      <Input value={clientRecordPhone} onChange={(e) => setClientRecordPhone(e.target.value)} placeholder="Phone number" />
+                      <Input
+                        value={clientRecordPhone}
+                        onChange={(e) => setClientRecordPhone(e.target.value)}
+                        placeholder="Phone number"
+                      />
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" disabled={clientRecordName.trim().length < 2 || !clientRecordEmail.trim() || mutation.isPending} onClick={createClientRecord}>
+                    <Button
+                      size="sm"
+                      disabled={
+                        clientRecordName.trim().length < 2 ||
+                        !clientRecordEmail.trim() ||
+                        mutation.isPending
+                      }
+                      onClick={createClientRecord}
+                    >
                       Create client record
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => setShowNewClientRecord(false)}>
@@ -734,10 +781,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
           </div>
           <Button
             className="mt-4"
-            disabled={
-              projectName.trim().length < 2 ||
-              mutation.isPending
-            }
+            disabled={projectName.trim().length < 2 || mutation.isPending}
             onClick={createProject}
           >
             Create project
@@ -772,7 +816,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                   onValueChange={(value) => {
                     setActiveOrgId(value);
                     setActiveProject("");
-                              }}
+                  }}
                 >
                   <SelectTrigger>
                     <SelectValue />
@@ -1242,40 +1286,65 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                     Add accounts that have already signed in to this app. Use the account's Supabase
                     user ID; database policies enforce their permissions.
                   </p>
-                  {role === "owner" && (
+                  {(role === "owner" || isChStaff || isPlatformAdmin) && (
                     <form
                       className="mt-4 grid gap-2 sm:grid-cols-[1fr_190px_auto]"
-                      onSubmit={(e) => {
+                      onSubmit={async (e) => {
                         e.preventDefault();
-                        if (!memberUserId.trim()) return;
-                        mutation.mutate(() =>
-                          db.rpc("add_organization_member", {
-                            p_organization_id: selected.organization_id,
-                            p_user_id: memberUserId.trim(),
-                            p_role: memberRole,
-                          }),
-                        );
-                        setMemberUserId("");
+                        if (!memberEmail.trim()) return;
+                        try {
+                          const issued = await mutation.mutateAsync(() =>
+                            db.rpc("create_organization_invitation", {
+                              p_organization_id: selected.organization_id,
+                              p_email: memberEmail.trim(),
+                              p_role: memberRole,
+                            }),
+                          );
+                          const invitation = Array.isArray(issued) ? issued[0] : issued;
+                          if (!invitation?.invitation_token)
+                            throw new Error("Invitation link could not be created.");
+                          setInvitationLink(
+                            `${window.location.origin}/invite/accept#token=${invitation.invitation_token}`,
+                          );
+                          setMemberEmail("");
+                          toast.success(
+                            "Invitation link created. Copy it and send it to the invited person.",
+                          );
+                        } catch {
+                          // The shared mutation handler displays the server error.
+                        }
                       }}
                     >
                       <Input
-                        value={memberUserId}
-                        onChange={(e) => setMemberUserId(e.target.value)}
-                        placeholder="Supabase user UUID"
+                        type="email"
+                        value={memberEmail}
+                        onChange={(e) => setMemberEmail(e.target.value)}
+                        placeholder="Email address to invite"
+                        required
                       />
                       <Select value={memberRole} onValueChange={(v) => setMemberRole(v as Role)}>
                         <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {(
-                            [
-                              "team_member",
-                              "contractor",
-                              "client_admin",
-                              "client_contributor",
-                              "client_billing",
-                            ] as Role[]
+                          {(isPlatformAdmin
+                            ? [
+                                "owner",
+                                "team_member",
+                                "contractor",
+                                "client_admin",
+                                "client_contributor",
+                                "client_billing",
+                              ]
+                            : isChStaff
+                              ? [
+                                  "team_member",
+                                  "contractor",
+                                  "client_admin",
+                                  "client_contributor",
+                                  "client_billing",
+                                ]
+                              : ["client_admin", "client_contributor", "client_billing"]
                           ).map((r) => (
                             <SelectItem key={r} value={r}>
                               {r.replaceAll("_", " ")}
@@ -1283,8 +1352,29 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                           ))}
                         </SelectContent>
                       </Select>
-                      <Button type="submit">Add member</Button>
+                      <Button type="submit">Create invitation</Button>
                     </form>
+                  )}
+                  {invitationLink && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Input readOnly value={invitationLink} aria-label="Invitation link" />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(invitationLink);
+                            toast.success("Invitation link copied.");
+                          } catch {
+                            toast.error(
+                              "Copy failed. Select and copy the invitation link manually.",
+                            );
+                          }
+                        }}
+                      >
+                        Copy link
+                      </Button>
+                    </div>
                   )}
                   <div className="mt-4 space-y-2 border-t pt-4">
                     {(data?.assignments ?? []).map((assignment: any) => (
@@ -1744,6 +1834,86 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
           )}
         </main>
       </div>
+
+      {!isChStaff && role === "owner" && ownerOrganizationId && (
+        <section className="rounded-xl border p-4">
+          <div className="mb-3">
+            <h2 className="font-semibold">Manage organization access</h2>
+            <p className="text-sm text-muted-foreground">
+              Invite people to this organization. Owners can invite client administrators,
+              contributors, and billing users; platform privileges remain restricted.
+            </p>
+          </div>
+          <form
+            className="grid gap-2 sm:grid-cols-[1fr_190px_auto]"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!memberEmail.trim()) return;
+              try {
+                const issued = await mutation.mutateAsync(() =>
+                  db.rpc("create_organization_invitation", {
+                    p_organization_id: ownerOrganizationId,
+                    p_email: memberEmail.trim(),
+                    p_role: memberRole,
+                  }),
+                );
+                const invitation = Array.isArray(issued) ? issued[0] : issued;
+                if (!invitation?.invitation_token)
+                  throw new Error("Invitation link could not be created.");
+                setInvitationLink(
+                  `${window.location.origin}/invite/accept#token=${invitation.invitation_token}`,
+                );
+                setMemberEmail("");
+                toast.success(
+                  "Invitation link created. Copy it and send it to the invited person.",
+                );
+              } catch {
+                // The shared mutation handler displays the server error.
+              }
+            }}
+          >
+            <Input
+              type="email"
+              value={memberEmail}
+              onChange={(e) => setMemberEmail(e.target.value)}
+              placeholder="Email address to invite"
+              required
+            />
+            <Select value={memberRole} onValueChange={(v) => setMemberRole(v as Role)}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {["client_admin", "client_contributor", "client_billing"].map((r) => (
+                  <SelectItem key={r} value={r}>
+                    {r.replaceAll("_", " ")}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button type="submit">Create invitation</Button>
+          </form>
+          {invitationLink && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Input readOnly value={invitationLink} aria-label="Invitation link" />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(invitationLink);
+                    toast.success("Invitation link copied.");
+                  } catch {
+                    toast.error("Copy failed. Select and copy the invitation link manually.");
+                  }
+                }}
+              >
+                Copy link
+              </Button>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

@@ -2,18 +2,25 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { loadRouteAccess } from "@/lib/auth/route-access";
+import { signOutAndClear } from "@/lib/auth/session";
+import { AccessDenied } from "@/components/site/AccessDenied";
 import { Logo } from "@/components/site/Logo";
 import { Button } from "@/components/ui/button";
 import { DeliveryApp } from "@/components/delivery/DeliveryApp";
 
 export const Route = createFileRoute("/_authenticated/portal")({
+  beforeLoad: async ({ context }) => ({ eligibility: await loadRouteAccess(context.queryClient) }),
   head: () => ({
     meta: [
       { title: "Client Portal — CH Business Services" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: ClientPortal,
+  component: function PortalRouteComponent() {
+    const { eligibility } = Route.useRouteContext();
+    return eligibility.portal ? <ClientPortal /> : <AccessDenied />;
+  },
 });
 
 function ClientPortal() {
@@ -21,10 +28,11 @@ function ClientPortal() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   async function signOut() {
-    await queryClient.cancelQueries();
-    queryClient.clear();
-    await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
+    if (await signOutAndClear(queryClient, supabase.auth)) {
+      await navigate({ to: "/auth", replace: true });
+    } else {
+      window.alert("Sign-out could not be completed. Please try again.");
+    }
   }
   return (
     <div className="min-h-screen bg-muted">
