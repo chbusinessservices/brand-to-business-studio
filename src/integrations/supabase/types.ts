@@ -1462,6 +1462,10 @@ export type Database = {
         }
         Returns: string
       }
+      revoke_organization_invitation: {
+        Args: { p_invitation_id: string; p_reason: string }
+        Returns: undefined
+      }
       revoke_platform_admin: {
         Args: { p_reason: string; p_user_id: string }
         Returns: undefined
