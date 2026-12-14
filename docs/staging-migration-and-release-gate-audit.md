@@ -73,3 +73,34 @@ The planned unauthorized/no-membership browser identity is not among those six. 
 6. Only after those gates pass, publish the staging build.
 
 **Production:** not queried or modified as part of this audit.
+
+
+## Accepted staging security exception: leaked-password screening
+
+**Decision date:** 2026-12-14  
+**Environment:** staging project `ogetxcaxkkmpydoelrkw` only  
+**Decision:** retain the current Supabase plan and document the limitation as an accepted security exception; do not upgrade the project solely to enable this feature at this time.
+
+### Finding
+
+The staging project's Supabase Auth configuration rejected the attempt to enable **Prevent the use of leaked passwords** with the following plan restriction:
+
+> Configuring leaked password protection via HaveIBeenPwned.org is available on Pro Plans and up.
+
+Accordingly, HaveIBeenPwned.org leaked-password screening is **not enabled** and must not be represented as active. This is a plan entitlement limitation, not evidence that the setting was successfully saved.
+
+### Risk and compensating controls
+
+Without breached-password screening, users may choose passwords previously exposed in known data breaches. Password strength requirements, email verification, MFA where supported and enabled, login rate limiting, and suspicious-authentication monitoring can reduce related risk, but they are not equivalent to checking passwords against HaveIBeenPwned.org.
+
+The existence and effective configuration of those compensating controls have not been established by this exception record. They must be independently verified before being described as implemented.
+
+### Scope, acceptance, and review
+
+- The project owner elected to keep the current plan and accept/document this specific staging limitation rather than upgrade.
+- This acceptance applies only to the staging project's leaked-password screening setting. It does not waive other identity, authorization, tenant-isolation, migration, or release requirements.
+- Reassess if the project plan changes, the feature becomes available under the current plan, authentication risk changes materially, or before production launch.
+- Before any production use, obtain a separate risk decision for production; this staging exception does not authorize or imply a production exception.
+- No Supabase Auth configuration was changed by this documentation update. No migration, build, or deployment was run.
+
+**Release-gate treatment:** record leaked-password screening as an accepted staging exception, not a passed technical control. All other release gates remain independently applicable.
