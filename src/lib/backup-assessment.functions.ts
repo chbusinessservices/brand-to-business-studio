@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
+import { getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 const submissionSchema = z
@@ -50,14 +50,17 @@ export const submitBackupAssessment = createServerFn({ method: "POST" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const request = getRequest();
-    const headers = request?.headers;
-    const ip =
-      headers?.get("cf-connecting-ip") ??
-      headers?.get("x-real-ip") ??
-      headers?.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-      "unknown";
-    const ipHash = await hash(`ch-backup-check:${ip}`);
+    // Use the same trusted source and hash namespace as general inquiries. Never
+    // derive the rate-limit identity from caller-controlled forwarding headers.
+    const trustedIp = getRequestIP() ?? "unknown";
+    const ipHash = await hash(`ch-public-intake:${trustedIp}`);
+    // Include legacy prefixes during the transition so correctly keyed recent records
+    // remain part of the rolling limit. New rows always use the shared namespace.
+    const legacyIpHashes = await Promise.all([
+      hash(`ch-inquiry:${trustedIp}`),
+      hash(`ch-backup-check:${trustedIp}`),
+    ]);
+    const rateLimitIpHashes = [ipHash, ...legacyIpHashes];
     const email = data.email.toLowerCase();
     const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -66,7 +69,7 @@ export const submitBackupAssessment = createServerFn({ method: "POST" })
       supabaseAdmin
         .from("inquiries")
         .select("id", { count: "exact", head: true })
-        .eq("ip_hash", ipHash)
+        .in("ip_hash", rateLimitIpHashes)
         .gte("created_at", hourAgo),
       supabaseAdmin
         .from("inquiries")
