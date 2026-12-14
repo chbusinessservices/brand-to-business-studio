@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/workspace")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: () => {
+  component: function WorkspaceRouteComponent() {
     const { eligibility } = Route.useRouteContext();
     return eligibility.workspace ? <InternalWorkspace /> : <AccessDenied />;
   },
