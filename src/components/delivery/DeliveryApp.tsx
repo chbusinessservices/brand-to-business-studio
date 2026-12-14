@@ -107,7 +107,8 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   const [uploadVisibility, setUploadVisibility] = useState<"client_review" | "owner_prep">(
     "client_review",
   );
-  const [memberUserId, setMemberUserId] = useState("");
+  const [memberEmail, setMemberEmail] = useState("");
+  const [invitationLink, setInvitationLink] = useState("");
   const [memberRole, setMemberRole] = useState<Role>("client_admin");
   const [assignmentUserId, setAssignmentUserId] = useState("");
   const [activeOrgId, setActiveOrgId] = useState("");
@@ -1242,40 +1243,45 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                     Add accounts that have already signed in to this app. Use the account's Supabase
                     user ID; database policies enforce their permissions.
                   </p>
-                  {role === "owner" && (
+                  {(role === "owner" || isChStaff) && (
                     <form
                       className="mt-4 grid gap-2 sm:grid-cols-[1fr_190px_auto]"
-                      onSubmit={(e) => {
+                      onSubmit={async (e) => {
                         e.preventDefault();
-                        if (!memberUserId.trim()) return;
-                        mutation.mutate(() =>
-                          db.rpc("add_organization_member", {
-                            p_organization_id: selected.organization_id,
-                            p_user_id: memberUserId.trim(),
-                            p_role: memberRole,
-                          }),
-                        );
-                        setMemberUserId("");
+                        if (!memberEmail.trim()) return;
+                        try {
+                          const issued = await mutation.mutateAsync(() =>
+                            db.rpc("create_organization_invitation", {
+                              p_organization_id: selected.organization_id,
+                              p_email: memberEmail.trim(),
+                              p_role: memberRole,
+                            }),
+                          );
+                          const invitation = Array.isArray(issued) ? issued[0] : issued;
+                          if (!invitation?.invitation_token) throw new Error("Invitation link could not be created.");
+                          setInvitationLink(`${window.location.origin}/invite/accept#token=${invitation.invitation_token}`);
+                          setMemberEmail("");
+                          toast.success("Invitation link created. Copy it and send it to the invited person.");
+                        } catch {
+                          // The shared mutation handler displays the server error.
+                        }
                       }}
                     >
                       <Input
-                        value={memberUserId}
-                        onChange={(e) => setMemberUserId(e.target.value)}
-                        placeholder="Supabase user UUID"
+                        type="email"
+                        value={memberEmail}
+                        onChange={(e) => setMemberEmail(e.target.value)}
+                        placeholder="Email address to invite"
+                        required
                       />
                       <Select value={memberRole} onValueChange={(v) => setMemberRole(v as Role)}>
                         <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {(
-                            [
-                              "team_member",
-                              "contractor",
-                              "client_admin",
-                              "client_contributor",
-                              "client_billing",
-                            ] as Role[]
+                          {(isChStaff
+                            ? ["team_member", "contractor", "client_admin", "client_contributor", "client_billing"]
+                            : ["client_admin", "client_contributor", "client_billing"]
                           ).map((r) => (
                             <SelectItem key={r} value={r}>
                               {r.replaceAll("_", " ")}
@@ -1283,8 +1289,27 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                           ))}
                         </SelectContent>
                       </Select>
-                      <Button type="submit">Add member</Button>
+                      <Button type="submit">Create invitation</Button>
                     </form>
+                  )}
+                  {invitationLink && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Input readOnly value={invitationLink} aria-label="Invitation link" />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(invitationLink);
+                            toast.success("Invitation link copied.");
+                          } catch {
+                            toast.error("Copy failed. Select and copy the invitation link manually.");
+                          }
+                        }}
+                      >
+                        Copy link
+                      </Button>
+                    </div>
                   )}
                   <div className="mt-4 space-y-2 border-t pt-4">
                     {(data?.assignments ?? []).map((assignment: any) => (
