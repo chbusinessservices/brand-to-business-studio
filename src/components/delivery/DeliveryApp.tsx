@@ -33,6 +33,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+type Client = { id: string; name: string; email: string; company: string | null; phone: string | null };
 type DeliveryUser = { id: string; email?: string };
 type Role =
   "owner" | "team_member" | "contractor" | "client_admin" | "client_contributor" | "client_billing";
@@ -45,7 +46,7 @@ type Project = {
   exclusions: string | null;
   status: string;
   start_date: string | null;
-  target_completion_date: string | null;
+  target_date: string | null;
   handoff_notes: string | null;
 };
 const db = supabase as any;
@@ -217,7 +218,6 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       return (data ?? []) as Client[];
     },
   });
-  const selectedClient = clients.data?.find((client) => client.id === selectedClientId) ?? null;
   const visibleProjects = (projects.data ?? []).filter(
     (p) => !selectedOrg || p.organization_id === selectedOrg,
   );
