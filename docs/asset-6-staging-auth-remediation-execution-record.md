@@ -13,6 +13,7 @@
 
 - Staging database remediation migrations have been applied.
 - Application and regression-test changes are committed on the working branch.
+- GitHub Actions run `49292545086` completed successfully: remediation-file formatting, targeted ESLint, `bun run test`, and `bun run build` all passed. The build used non-secret placeholder Supabase variables and does not prove staging runtime connectivity.
 - No pull request has been opened, no merge has occurred, and no deployment has occurred.
 - Production Supabase, production Netlify, and `main` have not been modified.
 - The final build, browser matrix, Netlify staging preview, and Auth password-protection setting remain unverified or blocked as described below.
@@ -67,7 +68,7 @@
 - Replaced arbitrary user-ID membership assignment with invitation creation and acceptance.
 - Added tenant-owner invitation UI for client roles and platform-admin owner-role selection.
 - Updated DeliveryApp organization/project loading so CH internal staff can access all client organizations while tenant users remain scoped to their own organization.
-- Added authorization regression tests and a branch-only GitHub Actions workflow. No GitHub Actions run or build result is currently available.
+- Added authorization regression tests and a branch-only GitHub Actions workflow. Targeted lint, tests, and build passed in workflow run `49292545086`.
 
 ## Verification performed against staging
 
@@ -100,8 +101,8 @@ All write tests below ran inside transactions and were rolled back unless explic
 2. **Browser matrix is not complete.** The six existing staging identities are CH owner, Client A admin, Client A billing, Client A contributor, Client B admin, and Contractor. They do not match the planned six browser roles exactly (the planned Client A user, Client B user, and unauthorized Auth account are not present under those names). The unassigned JWT test is database-level only, not a browser session.
 3. **Netlify staging context is unverified.** No Netlify connector/action is available in this session, and the Deploy Preview/Branch Deploy Supabase variables have not been proven to point exclusively at staging. No PR or deploy was created to avoid a preview accidentally using production credentials.
 4. **Migration-history reconciliation is required before CLI deployment.** Staging contains four manually applied `staging_only_*` migrations that are not represented as matching migration files in this branch. Several earlier remote migration versions also differ from their repository filename versions. Do not run `supabase db push` until the remote/local history is reconciled.
-5. **Build and CI evidence are pending.** The branch-only workflow was added, but no workflow run, typecheck, lint, or production build result is available. No browser automation was run.
-6. **Linter findings remain.** Supabase reports the leaked-password warning, 28 RLS init-plan performance warnings, and 28 authenticated SECURITY DEFINER warnings. The SECURITY DEFINER functions retained for authenticated execution are intended policy helpers or scoped application operations with caller/tenant checks; no anonymous execution was found. The RLS performance warnings are not authorization bypasses and were left for a separate optimization pass.
+5. **Browser verification remains pending.** No browser automation was run. The successful CI build used placeholder values and is not a staging runtime or Auth-session test.
+6. **Linter findings remain.** Supabase reports the leaked-password warning, 28 RLS init-plan performance warnings, and 28 authenticated SECURITY DEFINER warnings. The SECURITY DEFINER functions retained for authenticated execution are intended policy helpers or scoped application operations with caller/tenant checks; no anonymous execution was found. The RLS performance warnings are not authorization bypasses and were left for a separate optimization pass. The repository-wide `bun run lint` was also attempted and failed on broad repo lint debt, including generated Supabase types and archived files; the scoped lint of remediation files passed in the successful CI run.
 
 ## Migration-history note
 
