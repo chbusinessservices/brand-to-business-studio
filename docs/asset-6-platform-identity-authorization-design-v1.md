@@ -38,7 +38,7 @@ These are local repository facts. Current production, staging, and local databas
 
 **Canonical predicate:** the authenticated user has an effective `admin` grant in `public.user_roles`. The authorization check must be performed against `auth.uid()` and the live database grant. Client state or a caller-provided UUID cannot establish this capability.
 
-Platform administration is a small, privileged control-plane role. In addition to control-plane duties, platform administrators have full access to client deliverables, internal preparation files, and internal notes across delivery projects. Access to these sensitive materials must be audited. Platform administration does not permit impersonating a client or recording a client approval on the client's behalf.
+Platform administration is a small, privileged control-plane role. In addition to control-plane duties, platform administrators have full access to client deliverables, internal preparation files, and internal notes across delivery projects. Access events are audited according to the event-specific contract in Section 7.1; the system must not claim coverage it cannot observe. Platform administration does not permit impersonating a client or recording a client approval on the client's behalf.
 
 Platform-admin-only operations include:
 
@@ -172,6 +172,18 @@ Any owner transfer, client-admin delegation, or contractor onboarding requires a
 - Revoking database authorization prevents subsequent authorized database and signed-URL issuance operations. Previously issued signed URLs may remain usable until their expiration unless the underlying object or access mechanism is separately revoked.
 - Review table grants, default privileges, RLS policies, function grants, function ownership, `SECURITY DEFINER` behavior, and all overloads as one effective authorization surface.
 
+### 7.1 Internal-content access audit contract
+
+Treat these as distinct events. A single event must not be used as evidence for another.
+
+| Event | Audit requirement | Minimum evidence |
+|---|---|---|
+| Database read of internal notes | Record authorized access where the access path can durably observe it. PostgreSQL RLS alone does not create an audit record for every successful `SELECT`. | Actor, resource, organization/project, timestamp, operation |
+| Signed-URL issuance | Record every issuance request and its authorization outcome. | Actor, object/version, purpose, expiry, authorization outcome |
+| Confirmed download | Record only when reliably observable through a storage event or controlled download-service confirmation. | Trusted storage/service event reference, actor where known, object/version, timestamp, outcome |
+
+Issuing a signed URL is not proof that its recipient downloaded the object. Do not claim every database read is audited unless the access path captures it. If comprehensive read auditing is required, mediate access through a controlled service or another mechanism that durably records the event. Preserve audit records independently of the content lifecycle. Never store signed URLs, credentials, or unnecessary customer content in audit records.
+
 ## 8. Acceptance and negative-test specification
 
 These are planned tests, not executed tests. Use synthetic identities and isolated local/staging databases only after separate test authorization.
@@ -218,6 +230,18 @@ These are planned tests, not executed tests. Use synthetic identities and isolat
 | Platform admin reads client deliverables, internal preparation files, or internal notes | Allowed and audited |
 | Platform admin attempts to record a client approval as that client | Denied |
 
+### Internal-content audit acceptance
+
+| Scenario | Expected result |
+|---|---|
+| Authorized database read of an internal note uses a path with durable read-audit support | Record actor, resource, organization/project, timestamp, and operation |
+| A database read path does not durably observe individual successful reads | Document the limitation; do not claim per-read audit coverage |
+| Comprehensive read auditing is required | Internal-content reads use an approved controlled access mechanism that records them |
+| Signed-URL issuance is authorized or denied | Record the request outcome with actor, object/version, purpose, expiry when issued, and authorization outcome; never record the URL itself |
+| A signed URL is issued but no reliable download event exists | Do not record or report a confirmed download |
+| A storage event or controlled service reliably confirms download | Record that confirmation and its trusted event reference |
+| Content is deleted or archived | Required access audit records remain available independently |
+
 Tests must also inspect `PUBLIC`, `anon`, and `authenticated` privileges; all function overloads; policy interactions on shared tables; and behavior after revocation. Passing source review alone is not a passing runtime test.
 
 ## 9. Environment reconciliation gate
@@ -239,7 +263,8 @@ Record each item as **matching**, **missing**, **divergent**, or **unknown**, wi
 2. Decide whether contributors can approve deliverables (recommended default: no until explicitly granted).
 3. Approve the bootstrap and out-of-band recovery operators and evidence requirements.
 4. Approve any owner-transfer or client-admin delegation process beyond the restricted recovery flow.
-5. Reconcile the `app_role`/generated-type mismatch against all three actual environments.
+5. Decide whether comprehensive database-read auditing is required; approve the mechanism and evidence boundary for internal-note reads, signed-URL issuance, and confirmed downloads.
+6. Reconcile the `app_role`/generated-type mismatch against all three actual environments.
 
 ## 11. Exit criteria and current status
 
