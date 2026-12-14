@@ -51,7 +51,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: () => {
+  component: function DashboardRouteComponent() {
     const { eligibility } = Route.useRouteContext();
     return eligibility.dashboard ? <Dashboard /> : <AccessDenied />;
   },
