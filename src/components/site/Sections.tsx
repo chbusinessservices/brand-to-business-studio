@@ -59,8 +59,8 @@ export function Hero() {
 
         <div className="mt-10 grid gap-10 pb-16 md:mt-14 md:grid-cols-12 md:pb-24 animate-rise [animation-delay:160ms]">
           <p className="text-lg leading-relaxed text-foreground/80 md:col-span-6 md:col-start-7 md:text-xl">
-            A clear promise needs a clear way to deliver. CH connects brand strategy with the
-            structure behind the client experience.
+            CH helps service-based founders and established businesses clarify their strategy,
+            build their digital presence, and organize the systems behind sustainable growth.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap md:col-span-6 md:col-start-7 md:-mt-4">
             <Button asChild size="xl" className="w-full sm:w-auto">
@@ -70,28 +70,23 @@ export function Hero() {
               </a>
             </Button>
             <Button asChild size="xl" variant="outline" className="w-full sm:w-auto">
-              <a href="#services">Explore Our Services</a>
+              <a href="/services">Explore Our Services</a>
             </Button>
           </div>
         </div>
       </div>
 
       <div className="border-t">
-        <ol className={cn(wrap, "grid grid-cols-2 md:grid-cols-4")}>
-          {PILLARS.map((p, i) => (
-            <li
-              key={p.key}
-              className={cn(
-                "border-border py-5 md:py-6",
-                i % 2 === 1 ? "pl-5 md:pl-6" : "pr-5 md:pr-6",
-                i % 2 === 0 && "border-r",
-                i < 2 && "border-b md:border-b-0",
-                "md:border-r md:px-6 md:first:pl-0 md:last:border-r-0",
-              )}
-            >
+        <ol className={cn(wrap, "grid md:grid-cols-3")}>
+          {[
+            { key: "BUILD", title: "Establish the foundation" },
+            { key: "CONNECT", title: "Reach and convert customers" },
+            { key: "GROW", title: "Develop the business" },
+          ].map((division, i) => (
+            <li key={division.key} className="border-b py-5 last:border-b-0 md:border-b-0 md:border-r md:px-6 md:first:pl-0 md:last:border-r-0">
               <p className="eyebrow text-muted-foreground">0{i + 1}</p>
-              <p className="mt-2 font-medium tracking-[0.08em]">{p.key}</p>
-              <p className="text-sm text-muted-foreground">{p.title.split(" and ")[0]}</p>
+              <p className="mt-2 font-medium tracking-[0.08em]">{division.key}</p>
+              <p className="text-sm text-muted-foreground">{division.title}</p>
             </li>
           ))}
         </ol>
@@ -165,8 +160,8 @@ export function Services() {
             </h2>
           </div>
           <p className="text-lg leading-relaxed text-ink-muted md:col-span-4 md:col-start-9 md:self-end">
-            Four areas of work, each with a clear output you can review—so progress is something you
-            can see, not just something you are told.
+            Our BUILD, CONNECT, and GROW services use four connected areas of work, each with
+            a clear output you can review.
           </p>
         </div>
 
@@ -194,7 +189,7 @@ export function Services() {
 
         <div className="mt-12 flex flex-col gap-6 border border-ink-border p-7 md:flex-row md:items-center md:justify-between md:p-10">
           <p className="max-w-2xl text-xl leading-relaxed md:text-2xl">
-            Not every engagement needs every phase.{" "}
+            Not every engagement needs every area of work.{" "}
             <span className="text-ink-muted">
               We identify the starting point before recommending scope.
             </span>
