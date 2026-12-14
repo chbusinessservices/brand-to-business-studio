@@ -38,7 +38,7 @@ These are local repository facts. Current production, staging, and local databas
 
 **Canonical predicate:** the authenticated user has an effective `admin` grant in `public.user_roles`. The authorization check must be performed against `auth.uid()` and the live database grant. Client state or a caller-provided UUID cannot establish this capability.
 
-Platform administration is a small, privileged control-plane role. Its powers are limited to platform identity and explicitly approved platform operations. It does not automatically grant broad access to all customer content. Any exceptional support access to customer content must be separately authorized, time-bounded where feasible, reason-coded, and audited.
+Platform administration is a small, privileged control-plane role. In addition to control-plane duties, platform administrators have full access to client deliverables, internal preparation files, and internal notes across delivery projects. Access to these sensitive materials must be audited. Platform administration does not permit impersonating a client or recording a client approval on the client's behalf.
 
 Platform-admin-only operations include:
 
@@ -47,7 +47,7 @@ Platform-admin-only operations include:
 - Creating or changing protected platform identity metadata, including the internal-organization designation if that designation remains necessary.
 - Performing explicitly approved organization recovery or administrative actions.
 
-The exact organization-management and customer-data support powers require owner approval before implementation. Platform authority must not be silently inferred from an `owner`, `team_member`, or other tenant role.
+Tenant membership exceptions remain limited to the recovery/support process in Section 6. Platform authority must not be silently inferred from an `owner`, `team_member`, or other tenant role.
 
 ### 3.2 Operational CH staff
 
@@ -61,21 +61,22 @@ Tenant roles are scoped to their organization and its delivery projects. They do
 
 ## 4. Capability matrix proposal
 
-This is the recommended default matrix for owner review. “Assigned scope” means the specific delivery projects and records to which the user has an active, authorized relationship. No row permits access outside its stated scope.
+This records the A6-WP01 design defaults. “Own organization” is limited to client-visible delivery material owned by that tenant. “Assigned scope” means the specific delivery projects and records to which the user has an active, authorized relationship. “Full” is full platform content access; it does not authorize client impersonation or client approval. No row permits tenant users access outside their organization.
 
 | Capability | Platform admin | Operational CH staff | Tenant owner | Client admin | Client contributor | Contractor | Billing user |
 |---|---|---|---|---|---|---|---|
 | Manage platform admins | Yes, restricted and audited | No | No | No | No | No | No |
 | Manage operational staff | Yes, restricted and audited | No | No | No | No | No | No |
 | Change `is_ch_internal` metadata | Yes, restricted and audited if retained | No | No | No | No | No | No |
-| Manage own organization profile | Platform support path only | No by default | Yes, own organization fields only | Limited, if approved | No | No | No |
-| View delivery projects | No implicit content access; audited support elevation only | Assigned/authorized operational scope | All client-visible projects in own organization | All client-visible projects in own organization | Assigned projects only | Assigned projects only | No |
-| Manage delivery plans/tasks | No implicit access | Assigned/authorized scope | Organization scope where approved | Organization scope where approved | Assigned client actions only | Assigned work only | No |
-| Read internal notes | No implicit access; support elevation only | Assigned scope only, if operational role requires it | No | No | No | No by default | No |
-| Upload/finalize files | No implicit access | Assigned scope according to role | No by default | No by default | No by default | Assigned upload scope only | No |
-| Review/approve client deliverables | No | No by default | Yes for own organization | Yes for own organization | No by default; decision pending explicit approval | No | No |
-| Invite tenant members | Platform recovery/support only | No by default | Contributor/billing roles only | Contributor/billing roles only | No | No | No |
-| Manage billing links | Platform support only, audited | No by default | Own organization if approved | Own organization if approved | No | No | View active billing links only |
+| Manage own organization profile | Recovery/support only, audited | No | Approved business-profile fields in own organization | No | No | No | No |
+| View delivery projects | Full | Assigned projects only | All client-visible projects in own organization | All client-visible projects in own organization | Assigned projects only | Assigned projects only | No |
+| Manage delivery plans/tasks | Full platform management, audited | Assigned-project capabilities only | Client-owned actions in own organization; cannot edit CH internal plan state | Client-owned actions in own organization; cannot edit CH internal plan state | Assigned client actions only | Assigned work only | No |
+| Read internal notes | Full | No unless explicitly assigned this capability for a project | No | No | No | No | No |
+| Read internal preparation files | Full | Assigned-project access only | No | No | No | No | No |
+| Upload/finalize files | Full administrative access, audited | Assigned-project upload capabilities only | No | No | No | Assigned upload scope only | No |
+| Review/approve client deliverables | No client impersonation or approval | No | Yes for own organization | Yes for own organization | No | No | No |
+| Invite tenant members | Restricted recovery/support only, audited, through Section 6 | No | Approved tenant roles only | `client_contributor` and `client_billing` only | No | No | No |
+| Manage billing links | Restricted recovery/support only, audited | No | Manage links for own organization | No | No | No | View active billing links only |
 
 ### Explicit role decisions
 
@@ -85,7 +86,8 @@ This is the recommended default matrix for owner review. “Assigned scope” me
 - **Contributors:** default is no approval authority until the business owner explicitly approves that capability.
 - **Contractors:** assigned-project work only; no platform administration, tenant membership management, billing access, or internal notes by default.
 - **Billing users:** billing-link access only; no project, task, milestone, file, note, or review access.
-- **Platform administrators and content:** administration does not imply routine customer-content access. Emergency support access is a separate audited operation.
+- **Platform administrators and content:** full access to client deliverables, internal preparation files, and internal notes is part of the platform-admin capability. Such access is audited; client approvals cannot be submitted by impersonating a client.
+- **Operational CH staff:** receive explicit project assignments and per-project capabilities. They do not inherit platform-admin or organization-wide content access.
 
 ## 5. Administrator lifecycle
 
@@ -97,7 +99,7 @@ The existing confirmed-email allowlist trigger is a bootstrap mechanism in the r
 2. Confirm email verification and account-recovery controls for that identity.
 3. Ensure the bootstrap route cannot be reached or modified by tenant owners, authenticated direct table writes, or client-side code.
 4. Record the bootstrap event and responsible operator in an auditable change record.
-5. Remove or disable bootstrap eligibility after the initial administrator set is established, according to the approved recovery policy.
+5. Treat initial bootstrap as a separately authorized, audited event. After bootstrap, an auth-user insert, email update, confirmation update, or allowlist match must not itself grant or restore `user_roles.admin`; subsequent grants require a new explicit platform-admin authorization event. Disable or constrain the existing trigger so it cannot act as an implicit regrant path.
 
 No tenant membership or `is_ch_internal` flag may be a bootstrap dependency.
 
@@ -107,7 +109,7 @@ After bootstrap, administrator grants and revocations use a restricted server-si
 
 - Require an already-authorized platform administrator for routine changes.
 - Bind the actor from the authenticated session, require recent/high-assurance authentication when the identity provider supports it, and never accept a caller-supplied actor UUID.
-- Require a confirmed identity and explicit grant/revocation intent; prohibit self-service elevation.
+- Require a confirmed identity and explicit grant/revocation intent; prohibit self-service elevation. A new grant after revocation is a distinct authorization event, not an effect of email or allowlist state.
 - Prevent delegation of administrator authority to tenant owners or client admins.
 - Record actor, target user ID, action, timestamp, reason/reference, and outcome in an audit trail that the actor cannot rewrite.
 - Use idempotent semantics and report whether a requested state change actually occurred.
@@ -116,15 +118,17 @@ If all platform administrators are unavailable, recovery uses an independently a
 
 ### 5.3 Allowlist and email changes
 
-The existing trigger grants a role when a confirmed email matches the allowlist but does not revoke an existing `user_roles.admin` row when the allowlist entry is removed or the user changes email. This behavior is not an approved lifecycle policy.
+The existing trigger grants a role when a confirmed email matches the allowlist but does not revoke an existing `user_roles.admin` row when the allowlist entry is removed or the user changes email. It can also grant again on a later auth-user update while the address remains allowlisted. This is not an approved lifecycle policy.
 
 Recommended contract:
 
-- Treat allowlisting as eligibility to bootstrap or request a grant, not as the enduring identity of an administrator.
+- Treat allowlisting as bootstrap eligibility only, not as an effective grant or the enduring identity of an administrator. The auth trigger must not grant or regrant the role from allowlist state.
 - Bind an effective grant to the immutable authenticated user ID after verified onboarding.
-- Removing eligibility must trigger an explicit revocation decision and immediate revocation when that is the approved policy; it must not silently leave stale privilege.
+- Revoking an administrator explicitly removes the effective `user_roles.admin` grant, even if the email remains allowlisted.
+- A later email change, confirmation update, or allowlist match must not restore a revoked grant. Regrant requires a new explicit platform-admin authorization event.
+- Removing an administrator's eligibility also invokes the explicit revocation process; it must not silently leave stale privilege.
 - An email change requires re-verification and an explicit policy decision. It must not transfer privileges to a different account merely because the new account uses a previously allowlisted email.
-- Revocation removes the effective `admin` capability immediately across RLS and RPC checks, and records who revoked it and why.
+- Revocation denies subsequent RLS/RPC authorization checks immediately and records actor, target user, reason, timestamp, and authorization outcome.
 
 The exact trigger/function/table design is deferred until the actual database and migration state are reconciled.
 
@@ -152,7 +156,7 @@ The existing `add_organization_member(organization_id, user_id, role)` function 
 | Client admin | `client_contributor` and `client_billing` only |
 | Contributor, contractor, billing user | None |
 
-Any owner transfer, client-admin delegation, or contractor onboarding requires a separately approved administrative path and must not be inferred from this table.
+Any owner transfer, client-admin delegation, or contractor onboarding requires a separately approved, identity-bound invitation path and must not be inferred from this table. Platform administrators do not receive a general-purpose tenant role-grant bypass. A narrowly defined recovery/support process may change tenant membership only when it verifies the target through the invitation flow, identifies the organization and permitted role, records the support/recovery reason and the platform-admin actor, and emits an auditable event. It rejects arbitrary user-ID insertion and unrestricted owner assignment.
 
 ## 7. RLS, grants, and function execution design requirements
 
@@ -163,7 +167,9 @@ Any owner transfer, client-admin delegation, or contractor onboarding requires a
 - Tenant table privileges are limited by column where fields include platform designation or other protected metadata; row policies alone are not treated as a sufficient protection against broad column writes.
 - `is_ch_internal` is excluded from authorization predicates. If retained, edits are limited to platform-admin operations and audited.
 - Existing inquiry dashboard semantics remain unchanged: the signed-in user with `user_roles.admin` may access the inquiry operations currently granted by RLS. Expanding that dashboard's scope requires a separate decision.
+- Platform-admin access to internal notes, internal preparation files, and client deliverables is full and audited as specified in Section 4; it does not permit client impersonation or client approval.
 - Asset 6 operational permissions use a separate capability predicate and project scope. Do not replace every `is_ch_internal_staff()` call with `has_role(..., 'admin')` without reviewing whether that call requires platform control, operational access, or project assignment.
+- Revoking database authorization prevents subsequent authorized database and signed-URL issuance operations. Previously issued signed URLs may remain usable until their expiration unless the underlying object or access mechanism is separately revoked.
 - Review table grants, default privileges, RLS policies, function grants, function ownership, `SECURITY DEFINER` behavior, and all overloads as one effective authorization surface.
 
 ## 8. Acceptance and negative-test specification
@@ -180,9 +186,11 @@ These are planned tests, not executed tests. Use synthetic identities and isolat
 | Platform admin provisions a new admin through the restricted workflow | Allowed only after identity verification and required step-up/reason; audited |
 | Admin attempts self-elevation or arbitrary caller-UUID substitution | Denied |
 | Admin is revoked | Subsequent RLS/RPC checks deny immediately; revocation is audited |
-| Allowlist entry is removed | The approved revoke/retain policy is applied deterministically and audited |
-| Admin email changes | Verification/reapproval policy is applied; privileges do not transfer to another account |
+| Admin is revoked while the email remains allowlisted, then the auth user receives email and confirmation updates | No role is restored; each attempted regrant requires a new explicit authorization event |
+| Allowlist eligibility is removed for an active admin | The existing role is explicitly revoked and the event is audited |
+| Admin email changes | Re-verification is required; privileges do not transfer to another account or return through the auth trigger |
 | All admins are unavailable | Documented out-of-band recovery works without tenant ownership and creates an audit record |
+| Admin is revoked after a signed URL was issued | New database access and URL issuance are denied; an already issued URL may work until expiry unless separately revoked |
 
 ### Tenant boundary and membership
 
@@ -207,7 +215,8 @@ These are planned tests, not executed tests. Use synthetic identities and isolat
 | Operational CH staff accesses an assigned project | Allowed only for the matrix-approved actions |
 | Operational CH staff grants platform role or edits internal designation | Rejected |
 | Platform admin performs an approved designation/staff operation | Allowed only through restricted, audited workflow |
-| Platform admin attempts routine customer-file access without support elevation | Denied |
+| Platform admin reads client deliverables, internal preparation files, or internal notes | Allowed and audited |
+| Platform admin attempts to record a client approval as that client | Denied |
 
 Tests must also inspect `PUBLIC`, `anon`, and `authenticated` privileges; all function overloads; policy interactions on shared tables; and behavior after revocation. Passing source review alone is not a passing runtime test.
 
@@ -226,14 +235,11 @@ Record each item as **matching**, **missing**, **divergent**, or **unknown**, wi
 
 ## 10. Decisions still requiring owner approval
 
-1. Confirm the proposed separation between platform administrators and operational staff.
-2. Confirm whether the existing `admin` role's inquiry-dashboard access remains unchanged (recommended: yes).
-3. Decide whether contributors can approve deliverables (recommended default: no until explicitly granted).
-4. Confirm whether platform admins may perform organization administration or customer-content support, and what elevation/audit conditions apply.
-5. Approve allowlist removal and admin-email-change revocation semantics.
-6. Approve the bootstrap and out-of-band recovery operators and evidence requirements.
-7. Approve tenant owner/client admin role-grant limits and any owner-transfer process.
-8. Reconcile the `app_role`/generated-type mismatch against all three actual environments.
+1. Confirm whether the existing `admin` role's inquiry-dashboard access remains unchanged (recommended: yes).
+2. Decide whether contributors can approve deliverables (recommended default: no until explicitly granted).
+3. Approve the bootstrap and out-of-band recovery operators and evidence requirements.
+4. Approve any owner-transfer or client-admin delegation process beyond the restricted recovery flow.
+5. Reconcile the `app_role`/generated-type mismatch against all three actual environments.
 
 ## 11. Exit criteria and current status
 
