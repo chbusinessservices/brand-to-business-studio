@@ -1,0 +1,35 @@
+name: Staging Auth Remediation CI
+
+on:
+  push:
+    branches:
+      - fix/staging-auth-remediation
+  pull_request:
+    branches:
+      - fix/asset-6-migration-chain
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: https://ogetxcaxkkmpydoelrkw.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+      VITE_SUPABASE_PROJECT_ID: staging-ci-placeholder
+      SUPABASE_URL: https://ogetxcaxkkmpydoelrkw.supabase.co
+      SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+      SUPABASE_PROJECT_ID: staging-ci-placeholder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+      - run: bun install --frozen-lockfile
+      - run: bun run test
+      - run: bun run lint
+      - run: bun run build
