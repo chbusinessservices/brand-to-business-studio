@@ -47,7 +47,7 @@ export const Route = createFileRoute("/auth")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: () => {
+  component: function AuthRouteComponent() {
     const { accessUnavailable } = Route.useRouteContext();
     return accessUnavailable ? <AccessDenied /> : <AuthPage />;
   },
