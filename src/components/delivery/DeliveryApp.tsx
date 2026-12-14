@@ -141,9 +141,8 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
         (m) => m.role === "owner" || m.role === "team_member" || m.role === "contractor",
       )!.role
     : memberships.data?.[0]?.role;
-  const isInternal =
-    isChStaff || role === "owner" || role === "team_member" || role === "contractor";
-  const canManage = isChStaff || role === "owner" || role === "team_member";
+  const isInternal = isChStaff;
+  const canManage = isChStaff;
   const orgIds = useMemo(
     () => (memberships.data ?? []).map((m) => m.organization_id),
     [memberships.data],
@@ -156,6 +155,20 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
       return data === true;
     },
   });
+  const platformAdminAccess = useQuery({
+    queryKey: ["delivery-platform-admin", user.id],
+    queryFn: async () => {
+      const { data, error } = await db
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      if (error) throw error;
+      return data?.role === "admin";
+    },
+  });
+  const isPlatformAdmin = platformAdminAccess.data === true;
   const billingOnly = useQuery({
     queryKey: ["delivery-billing-only", user.id],
     enabled: role === "client_billing",
@@ -1243,7 +1256,7 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                     Add accounts that have already signed in to this app. Use the account's Supabase
                     user ID; database policies enforce their permissions.
                   </p>
-                  {(role === "owner" || isChStaff) && (
+                  {(role === "owner" || isChStaff || isPlatformAdmin) && (
                     <form
                       className="mt-4 grid gap-2 sm:grid-cols-[1fr_190px_auto]"
                       onSubmit={async (e) => {
@@ -1279,9 +1292,11 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {(isChStaff
-                            ? ["team_member", "contractor", "client_admin", "client_contributor", "client_billing"]
-                            : ["client_admin", "client_contributor", "client_billing"]
+                          {(isPlatformAdmin
+                            ? ["owner", "team_member", "contractor", "client_admin", "client_contributor", "client_billing"]
+                            : isChStaff
+                              ? ["team_member", "contractor", "client_admin", "client_contributor", "client_billing"]
+                              : ["client_admin", "client_contributor", "client_billing"]
                           ).map((r) => (
                             <SelectItem key={r} value={r}>
                               {r.replaceAll("_", " ")}
