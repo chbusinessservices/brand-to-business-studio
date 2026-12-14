@@ -182,26 +182,28 @@ export function DeliveryApp({ user, mode }: { user: DeliveryUser; mode: "interna
   });
 
   const organizations = useQuery({
-    queryKey: ["delivery-organizations", orgIds],
-    enabled: orgIds.length > 0,
+    queryKey: ["delivery-organizations", orgIds, isChStaff],
+    enabled: isChStaff || orgIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await db
-        .from("organizations")
-        .select("id, name")
-        .in("id", orgIds)
-        .order("name");
+      let query = db.from("organizations").select("id, name").order("name");
+      if (!isChStaff) query = query.in("id", orgIds);
+      const { data, error } = await query;
       if (error) throw error;
       return (data ?? []) as { id: string; name: string }[];
     },
   });
+  const accessibleOrgIds = useMemo(
+    () => (isChStaff ? (organizations.data ?? []).map((org) => org.id) : orgIds),
+    [isChStaff, organizations.data, orgIds],
+  );
   const projects = useQuery({
-    queryKey: ["delivery-projects", orgIds],
-    enabled: orgIds.length > 0,
+    queryKey: ["delivery-projects", accessibleOrgIds],
+    enabled: accessibleOrgIds.length > 0,
     queryFn: async () => {
       const { data, error } = await db
         .from("projects")
         .select("*")
-        .in("organization_id", orgIds)
+        .in("organization_id", accessibleOrgIds)
         .order("updated_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as Project[];
