@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
@@ -13,19 +13,7 @@ function AcceptOrganizationInvitation() {
   const [status, setStatus] = useState<"loading" | "needs-signin" | "accepted" | "invalid" | "error">("loading");
   const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    const fragment = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-    const value = fragment.get("token");
-    if (!value) {
-      setStatus("invalid");
-      setMessage("This invitation link is missing its token.");
-      return;
-    }
-    setToken(value);
-    void accept(value);
-  }, []);
-
-  async function accept(value: string) {
+  const accept = useCallback(async (value: string) => {
     setStatus("loading");
     setMessage("");
     try {
@@ -46,7 +34,19 @@ function AcceptOrganizationInvitation() {
       setStatus("error");
       setMessage("The invitation could not be verified. Please try again.");
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    const fragment = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const value = fragment.get("token");
+    if (!value) {
+      setStatus("invalid");
+      setMessage("This invitation link is missing its token.");
+      return;
+    }
+    setToken(value);
+    void accept(value);
+  }, [accept]);
 
   return (
     <main className="mx-auto max-w-lg px-5 py-16">
@@ -63,7 +63,7 @@ function AcceptOrganizationInvitation() {
       {status === "accepted" && (
         <div className="mt-6 space-y-4">
           <p>Your invitation has been accepted. You can now access the organization portal.</p>
-          <Button asChild><Link to="/portal">Open portal</Link></Button>
+          <Link to="/portal" className="inline-flex underline">Open portal</Link>
         </div>
       )}
       {(status === "invalid" || status === "error") && (
