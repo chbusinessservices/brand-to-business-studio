@@ -26,6 +26,7 @@ import { Route as AuthenticatedPortalRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedWorkspaceRouteImport } from './routes/_authenticated/workspace'
 import { Route as ExamplesIndexRouteImport } from './routes/examples.index'
 import { Route as ExamplesSampleClientHandoffRouteImport } from './routes/examples.sample-client-handoff'
+import { Route as InviteAcceptRouteImport } from './routes/invite.accept'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesCleaningBusinessSetupRouteImport } from './routes/services.cleaning-business-setup'
 import { Route as ServicesClientJourneySystemsRouteImport } from './routes/services.client-journey-systems'
@@ -117,6 +118,11 @@ const ExamplesSampleClientHandoffRoute =
     path: '/examples/sample-client-handoff',
     getParentRoute: () => rootRouteImport,
   } as any)
+const InviteAcceptRoute = InviteAcceptRouteImport.update({
+  id: '/invite/accept',
+  path: '/invite/accept',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ServicesIndexRoute = ServicesIndexRouteImport.update({
   id: '/services/',
   path: '/services/',
@@ -162,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/portal': typeof AuthenticatedPortalRoute
   '/workspace': typeof AuthenticatedWorkspaceRoute
   '/examples/sample-client-handoff': typeof ExamplesSampleClientHandoffRoute
+  '/invite/accept': typeof InviteAcceptRoute
   '/services/cleaning-business-setup': typeof ServicesCleaningBusinessSetupRoute
   '/services/client-journey-systems': typeof ServicesClientJourneySystemsRoute
   '/services/websites-inquiry': typeof ServicesWebsitesInquiryRoute
@@ -185,6 +192,7 @@ export interface FileRoutesByTo {
   '/portal': typeof AuthenticatedPortalRoute
   '/workspace': typeof AuthenticatedWorkspaceRoute
   '/examples/sample-client-handoff': typeof ExamplesSampleClientHandoffRoute
+  '/invite/accept': typeof InviteAcceptRoute
   '/services/cleaning-business-setup': typeof ServicesCleaningBusinessSetupRoute
   '/services/client-journey-systems': typeof ServicesClientJourneySystemsRoute
   '/services/websites-inquiry': typeof ServicesWebsitesInquiryRoute
@@ -210,6 +218,7 @@ export interface FileRoutesById {
   '/_authenticated/portal': typeof AuthenticatedPortalRoute
   '/_authenticated/workspace': typeof AuthenticatedWorkspaceRoute
   '/examples/sample-client-handoff': typeof ExamplesSampleClientHandoffRoute
+  '/invite/accept': typeof InviteAcceptRoute
   '/services/cleaning-business-setup': typeof ServicesCleaningBusinessSetupRoute
   '/services/client-journey-systems': typeof ServicesClientJourneySystemsRoute
   '/services/websites-inquiry': typeof ServicesWebsitesInquiryRoute
@@ -235,6 +244,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/workspace'
     | '/examples/sample-client-handoff'
+    | '/invite/accept'
     | '/services/cleaning-business-setup'
     | '/services/client-journey-systems'
     | '/services/websites-inquiry'
@@ -258,6 +268,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/workspace'
     | '/examples/sample-client-handoff'
+    | '/invite/accept'
     | '/services/cleaning-business-setup'
     | '/services/client-journey-systems'
     | '/services/websites-inquiry'
@@ -282,6 +293,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal'
     | '/_authenticated/workspace'
     | '/examples/sample-client-handoff'
+    | '/invite/accept'
     | '/services/cleaning-business-setup'
     | '/services/client-journey-systems'
     | '/services/websites-inquiry'
@@ -304,6 +316,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   TermsRoute: typeof TermsRoute
   ExamplesSampleClientHandoffRoute: typeof ExamplesSampleClientHandoffRoute
+  InviteAcceptRoute: typeof InviteAcceptRoute
   ServicesCleaningBusinessSetupRoute: typeof ServicesCleaningBusinessSetupRoute
   ServicesClientJourneySystemsRoute: typeof ServicesClientJourneySystemsRoute
   ServicesWebsitesInquiryRoute: typeof ServicesWebsitesInquiryRoute
@@ -433,6 +446,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExamplesSampleClientHandoffRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/invite/accept': {
+      id: '/invite/accept'
+      path: '/invite/accept'
+      fullPath: '/invite/accept'
+      preLoaderRoute: typeof InviteAcceptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/services/': {
       id: '/services/'
       path: '/services'
@@ -500,6 +520,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   TermsRoute: TermsRoute,
   ExamplesSampleClientHandoffRoute: ExamplesSampleClientHandoffRoute,
+  InviteAcceptRoute: InviteAcceptRoute,
   ServicesCleaningBusinessSetupRoute: ServicesCleaningBusinessSetupRoute,
   ServicesClientJourneySystemsRoute: ServicesClientJourneySystemsRoute,
   ServicesWebsitesInquiryRoute: ServicesWebsitesInquiryRoute,
