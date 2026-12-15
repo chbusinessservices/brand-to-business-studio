@@ -54,15 +54,18 @@ export const submitInquiry = createServerFn({ method: "POST" })
     const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
+    // Request at most one row while retaining the exact total and any API error body.
     const [ipCount, emailCount] = await Promise.all([
       supabaseAdmin
         .from("inquiries")
-        .select("id", { count: "exact", head: true })
+        .select("id", { count: "exact" })
+        .limit(1)
         .in("ip_hash", rateLimitIpHashes)
         .gte("created_at", hourAgo),
       supabaseAdmin
         .from("inquiries")
-        .select("id", { count: "exact", head: true })
+        .select("id", { count: "exact" })
+        .limit(1)
         .ilike("email", email)
         .gte("created_at", dayAgo),
     ]);
