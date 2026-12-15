@@ -17,17 +17,9 @@ import {
 } from "@/components/ui/form";
 import { inquiryFieldsSchema } from "@/lib/inquiry-schema";
 import { submitInquiry } from "@/lib/inquiries.functions";
-import { SERVICE_OPTIONS, SITE } from "@/lib/site";
+import { SERVICE_INTEREST_LABELS, SERVICE_OPTIONS, SITE } from "@/lib/site";
 import { PREFILL_INQUIRY_EVENT, type PrefillInquiryDetail } from "@/lib/agent/roles";
 import { cn } from "@/lib/utils";
-
-const SERVICE_HINTS: Record<(typeof SERVICE_OPTIONS)[number], string> = {
-  CODE: "Brand clarity",
-  SHIELD: "Responsibilities",
-  SIGNAL: "Website & presence",
-  SYSTEM: "Client experience",
-  "General Inquiry": "Not sure yet",
-};
 
 type Phase = { kind: "idle" } | { kind: "error"; message: string } | { kind: "success" };
 
@@ -298,15 +290,7 @@ export function InquiryForm() {
                             : "border-input hover:border-foreground",
                         )}
                       >
-                        <span className="font-medium tracking-wide">{opt}</span>
-                        <span
-                          className={cn(
-                            "text-xs",
-                            active ? "text-background/70" : "text-muted-foreground",
-                          )}
-                        >
-                          {SERVICE_HINTS[opt]}
-                        </span>
+                        <span className="font-medium">{SERVICE_INTEREST_LABELS[opt]}</span>
                       </button>
                     );
                   })}

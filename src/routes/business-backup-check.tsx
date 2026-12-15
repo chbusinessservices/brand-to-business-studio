@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { PageIntro, PageShell, pageHead } from "@/components/site/PageShell";
 import { submitBackupAssessment } from "@/lib/backup-assessment.functions";
+import { DIRECT_CONTACT, SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/business-backup-check")({
@@ -170,7 +171,11 @@ function BusinessBackupCheck() {
       <PageIntro
         eyebrow="Free business self-assessment · 10 areas"
         title="How strong is the business behind your brand?"
-        lead="Rate ten areas honestly to receive a score, identify possible gaps, and optionally send your results to CH Business Services."
+        lead={
+          SITE.intakeFormsEnabled
+            ? "Rate ten areas honestly to receive a score, identify possible gaps, and optionally send your results to CH Business Services."
+            : DIRECT_CONTACT.assessmentIntro
+        }
       />
       <section className="border-b">
         <div className="mx-auto max-w-5xl px-5 py-8 md:px-10">
@@ -309,18 +314,32 @@ function BusinessBackupCheck() {
                 professional audit, independently verified assessment, or guarantee of business
                 performance.
               </p>
-              <button
-                type="button"
-                className="mt-7 border border-foreground px-5 py-3 text-sm font-medium hover:bg-background"
-                onClick={() => setShowResults(true)}
-              >
-                Send my results to CH
-              </button>
+              {SITE.intakeFormsEnabled ? (
+                <button
+                  type="button"
+                  className="mt-7 border border-foreground px-5 py-3 text-sm font-medium hover:bg-background"
+                  onClick={() => setShowResults(true)}
+                >
+                  Send my results to CH
+                </button>
+              ) : (
+                <div className="mt-7">
+                  <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
+                    {DIRECT_CONTACT.assessmentFollowUp}
+                  </p>
+                  <a
+                    href="/contact"
+                    className="mt-3 inline-flex border border-foreground px-5 py-3 text-sm font-medium hover:bg-background"
+                  >
+                    Contact CH about my results
+                  </a>
+                </div>
+              )}
             </>
           )}
         </div>
       </section>
-      {complete && showResults && (
+      {SITE.intakeFormsEnabled && complete && showResults && (
         <section className="border-b">
           <div className="mx-auto max-w-3xl px-5 py-12 md:px-10">
             {submitted ? (

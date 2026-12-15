@@ -8,7 +8,16 @@ import {
 } from "@/components/ui/accordion";
 import { Monogram } from "./Logo";
 import { InquiryForm } from "./InquiryForm";
-import { ABOUT, FAQS, PILLARS, PROBLEMS, PROFESSIONAL_DISCLAIMER, SITE, STEPS } from "@/lib/site";
+import {
+  ABOUT,
+  DIRECT_CONTACT,
+  FAQS,
+  PILLARS,
+  PROBLEMS,
+  PROFESSIONAL_DISCLAIMER,
+  SITE,
+  STEPS,
+} from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const wrap = "mx-auto max-w-7xl px-5 md:px-10";
@@ -57,13 +66,17 @@ export function Hero() {
           </span>
         </h1>
 
-        <div className="mt-10 grid gap-10 pb-16 md:mt-14 md:grid-cols-12 md:pb-24 animate-rise [animation-delay:160ms]">
+        <div className="mt-10 grid grid-cols-1 gap-10 pb-16 md:mt-14 md:grid-cols-12 md:pb-24 animate-rise [animation-delay:160ms]">
           <p className="text-lg leading-relaxed text-foreground/80 md:col-span-6 md:col-start-7 md:text-xl">
             A clear promise needs a clear way to deliver. CH connects brand strategy with the
             structure behind the client experience.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap md:col-span-6 md:col-start-7 md:-mt-4">
-            <Button asChild size="xl" className="w-full sm:w-auto">
+            <Button
+              asChild
+              size="xl"
+              className="h-auto min-h-12 w-full whitespace-normal px-4 py-2 text-center sm:w-auto sm:px-6"
+            >
               <a href="#contact">
                 Request a Free 15-Minute Clarity Call
                 <ArrowDown aria-hidden />
@@ -315,7 +328,7 @@ export function HowItWorks() {
   );
 }
 
-export function About() {
+export function About({ heading: Heading = "h2" }: { heading?: "h1" | "h2" }) {
   return (
     <section id="about" aria-labelledby="about-title" className="border-b">
       <div className={cn(wrap, "grid gap-12 py-20 md:grid-cols-12 md:py-28")}>
@@ -326,9 +339,9 @@ export function About() {
           </div>
         </div>
         <div className="md:col-span-7 md:col-start-6">
-          <h2 id="about-title" className="display text-[clamp(2.1rem,4.6vw,3.6rem)]">
+          <Heading id="about-title" className="display text-[clamp(2.1rem,4.6vw,3.6rem)]">
             A studio for the structure behind the work.
-          </h2>
+          </Heading>
           <p className="mt-8 text-lg leading-relaxed md:text-xl">{ABOUT.intro}</p>
           <p className="mt-5 leading-relaxed text-muted-foreground">{ABOUT.approach}</p>
           <div className="mt-10 grid gap-4 sm:grid-cols-3">
@@ -412,18 +425,19 @@ export function Faq() {
   );
 }
 
-export function Contact() {
+export function Contact({ heading: Heading = "h2" }: { heading?: "h1" | "h2" }) {
   return (
     <section id="contact" aria-labelledby="contact-title" className="bg-muted">
       <div className={cn(wrap, "grid gap-12 py-20 md:py-28 lg:grid-cols-12")}>
         <div className="lg:col-span-4">
           <SectionLabel index="07">Contact</SectionLabel>
-          <h2 id="contact-title" className="display mt-6 text-[clamp(2.1rem,4.6vw,3.6rem)]">
+          <Heading id="contact-title" className="display mt-6 text-[clamp(2.1rem,4.6vw,3.6rem)]">
             Request a free 15-minute clarity call.
-          </h2>
+          </Heading>
           <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
-            Tell us a little about your business and what prompted you to reach out. CH will reply
-            to arrange a time to talk.
+            {SITE.intakeFormsEnabled
+              ? "Tell us a little about your business and what prompted you to reach out. CH will reply to arrange a time to talk."
+              : DIRECT_CONTACT.intro}
           </p>
 
           <ul className="mt-10 border-t">
@@ -445,7 +459,7 @@ export function Contact() {
                 </span>
               </a>
             </li>
-            {SITE.bookingUrl && (
+            {SITE.intakeFormsEnabled && SITE.bookingUrl && (
               <li className="border-b">
                 <a
                   href={SITE.bookingUrl}
@@ -467,7 +481,23 @@ export function Contact() {
         </div>
 
         <div className="lg:col-span-7 lg:col-start-6">
-          <InquiryForm />
+          {SITE.intakeFormsEnabled ? (
+            <InquiryForm />
+          ) : (
+            SITE.bookingUrl && (
+              <div className="border bg-background p-6 md:p-10">
+                <h2 className="display text-3xl md:text-4xl">{DIRECT_CONTACT.bookingTitle}</h2>
+                <p className="mt-4 max-w-md leading-relaxed text-muted-foreground">
+                  {DIRECT_CONTACT.bookingDetail}
+                </p>
+                <Button asChild size="xl" className="mt-6 w-full sm:w-auto">
+                  <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer">
+                    Open booking calendar <ArrowUpRight aria-hidden />
+                  </a>
+                </Button>
+              </div>
+            )
+          )}
         </div>
       </div>
     </section>

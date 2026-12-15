@@ -14,9 +14,21 @@ export const SITE = {
   founder: "Elias Chouchani",
   /** External booking page (Zoho Bookings). Set to null to hide every booking link. */
   bookingUrl: "https://zbooking.us/cjlJ1" as string | null,
+  // Re-enable only after both published intake flows can save requests.
+  intakeFormsEnabled: false,
   headline: "We build the business behind the brand.",
   supporting:
     "We help entrepreneurs and established businesses clarify their direction, strengthen their digital presence, connect with customers, and build the systems that support sustainable growth.",
+} as const;
+
+export const DIRECT_CONTACT = {
+  intro: "Choose a time for a free 15-minute clarity call, or reach CH by email or phone.",
+  bookingTitle: "Book a free clarity call",
+  bookingDetail:
+    "Choose a time in our booking calendar. Bring one business goal or question you’d like to discuss.",
+  assessmentIntro: "Rate ten areas to see your score and identify where to focus next.",
+  assessmentFollowUp:
+    "Want to discuss your results? Book a free call or email CH with the areas you’d like to work on.",
 } as const;
 
 export const NAV_LINKS = [
@@ -36,6 +48,14 @@ export const FOOTER_LEGAL_LINKS = [
 
 export const SERVICE_OPTIONS = ["CODE", "SHIELD", "SIGNAL", "SYSTEM", "General Inquiry"] as const;
 export type ServiceOption = (typeof SERVICE_OPTIONS)[number];
+
+export const SERVICE_INTEREST_LABELS: Record<ServiceOption, string> = {
+  CODE: "Brand strategy",
+  SHIELD: "Business responsibilities",
+  SIGNAL: "Website and digital presence",
+  SYSTEM: "Client experience and operations",
+  "General Inquiry": "General inquiry",
+};
 
 export const PROBLEMS = [
   {

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { AssistantWidget } from "@/components/site/AssistantWidget";
+import { pageHead } from "@/components/site/PageShell";
 import {
   About,
   Contact,
@@ -15,24 +16,11 @@ import {
 } from "@/components/site/Sections";
 import { SITE } from "@/lib/site";
 
-const TITLE = "CH Business Services — We build the business behind the brand.";
 const DESCRIPTION =
   "Business strategy, digital implementation, and business development for entrepreneurs and established businesses. BUILD. CONNECT. GROW.";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { property: "og:site_name", content: SITE.name },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: TITLE },
-      { name: "twitter:description", content: DESCRIPTION },
-    ],
-  }),
+  head: () => pageHead("/", SITE.headline, DESCRIPTION),
   component: IndexComponent,
 });
 

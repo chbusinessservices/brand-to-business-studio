@@ -1,23 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { pageHead } from "@/components/site/PageShell";
 import { SITE } from "@/lib/site";
 
-const TITLE = "Privacy information — CH Business Services";
 const DESCRIPTION =
   "How CH Business Services handles information submitted through the inquiry form and Business Backup Check, along with project delivery, client portal, booking, and site analytics.";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => pageHead("/privacy", "Privacy information", DESCRIPTION, "article"),
   component: Privacy,
 });
 
@@ -153,10 +144,9 @@ function Privacy() {
               described in its privacy policy linked below.
             </p>
             <p>
-              {SITE.name} does not save these conversations, and they are not sent to us. Nothing
-              reaches {SITE.name} unless you choose to copy a summary into the inquiry form and
-              submit it. Please do not enter passwords, financial details, or other sensitive
-              information in the assistant.
+              {SITE.name} does not save these conversations. The assistant does not send them to CH.
+              You decide what to share if you contact us separately. Please do not enter passwords,
+              financial details, or other sensitive information in the assistant.
             </p>
           </Section>
 
