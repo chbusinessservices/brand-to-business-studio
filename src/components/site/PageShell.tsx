@@ -4,11 +4,10 @@ import { Footer } from "./Footer";
 import { AssistantWidget } from "./AssistantWidget";
 import { LEGAL_DRAFT_NOTE, SITE } from "@/lib/site";
 
-const ORIGIN = "https://brand-to-business-studio.lovable.app";
-
 /** Per-page head metadata: unique title/description, self-referencing canonical. */
 export function pageHead(path: string, title: string, description: string, type = "website") {
   const full = `${title} — ${SITE.name}`;
+  const canonical = new URL(path.replace(/\/$/, "") || "/", `https://${SITE.domain}`).href;
   return {
     meta: [
       { title: full },
@@ -16,12 +15,13 @@ export function pageHead(path: string, title: string, description: string, type 
       { property: "og:title", content: full },
       { property: "og:description", content: description },
       { property: "og:type", content: type },
-      { property: "og:url", content: `${ORIGIN}${path}` },
+      { property: "og:site_name", content: SITE.name },
+      { property: "og:url", content: canonical },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: full },
       { name: "twitter:description", content: description },
     ],
-    links: [{ rel: "canonical", href: `${ORIGIN}${path}` }],
+    links: [{ rel: "canonical", href: canonical }],
   };
 }
 

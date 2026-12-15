@@ -71,14 +71,10 @@ export function Header() {
               </div>
               <nav aria-label="Mobile" className="px-5 py-4">
                 <ul>
-                  {NAV_LINKS.map((l, i) => (
+                  {NAV_LINKS.map((l) => (
                     <li key={l.href} className="border-b">
                       <SheetClose asChild>
-                        <a
-                          href={l.href}
-                          className="flex items-baseline gap-4 py-4 text-xl font-medium"
-                        >
-                          <span className="eyebrow text-muted-foreground">0{i + 1}</span>
+                        <a href={l.href} className="block py-4 text-xl font-medium">
                           {l.label}
                         </a>
                       </SheetClose>

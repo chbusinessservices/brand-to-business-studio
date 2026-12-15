@@ -37,7 +37,7 @@ type StreamLine =
 
 const ENDPOINT = "/api/public/agency-agent-chat";
 const FALLBACK_ERROR =
-  "The assistant isn't available right now. You can still use the inquiry form, or email or call CH directly.";
+  "The assistant isn't available right now. You can still email or call CH directly.";
 
 function visitorHistory(messages: ChatMessage[]): VisitorMessage[] {
   return messages
@@ -226,8 +226,8 @@ export function AssistantWidget() {
             <p className="eyebrow text-muted-foreground">CH guide · AI assistant</p>
             <SheetTitle className="display text-2xl font-normal">How can we help?</SheetTitle>
             <SheetDescription className="text-sm leading-relaxed">
-              Answers come from an AI, not a person, and nothing here is sent to CH unless you use
-              the inquiry form. Please don't share passwords or financial details.
+              Answers come from an AI. The assistant doesn’t send the conversation to CH. Please
+              don’t share passwords or financial details.
             </SheetDescription>
           </SheetHeader>
 
@@ -328,17 +328,20 @@ export function AssistantWidget() {
                 {summary && pending === null && (
                   <>
                     <div className="mt-4 flex flex-wrap gap-2">
-                      <Button type="button" size="sm" onClick={addSummaryToForm}>
-                        Add to inquiry form
-                      </Button>
+                      {SITE.intakeFormsEnabled && (
+                        <Button type="button" size="sm" onClick={addSummaryToForm}>
+                          Add to inquiry form
+                        </Button>
+                      )}
                       <Button type="button" size="sm" variant="outline" onClick={copySummary}>
                         {copied ? <Check aria-hidden /> : <ClipboardCopy aria-hidden />}
                         {copied ? "Copied" : "Copy"}
                       </Button>
                     </div>
                     <p className="mt-3 text-xs text-muted-foreground">
-                      Review and edit it in the form before sending. Adding it does not send
-                      anything.
+                      {SITE.intakeFormsEnabled
+                        ? "Review and edit it in the form before sending. Adding it does not send anything."
+                        : "Review and copy anything you choose to share with CH."}
                     </p>
                   </>
                 )}

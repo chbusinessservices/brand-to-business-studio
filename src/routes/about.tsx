@@ -11,7 +11,7 @@ export const Route = createFileRoute("/about")({
     ),
   component: () => (
     <PageShell>
-      <About />
+      <About heading="h1" />
       <NextStep />
     </PageShell>
   ),
