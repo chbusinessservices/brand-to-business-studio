@@ -14,7 +14,7 @@ export const SITE = {
   founder: "Elias Chouchani",
   /** External booking page (Zoho Bookings). Set to null to hide every booking link. */
   bookingUrl: "https://zbooking.us/cjlJ1" as string | null,
-  // Re-enable only after both published intake flows can save requests.
+  // Re-enable only after the Contact and Business Backup Check handlers each save a labeled QA lead in production.
   intakeFormsEnabled: false,
   headline: "We build the business behind the brand.",
   supporting:
