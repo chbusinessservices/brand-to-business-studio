@@ -16,7 +16,7 @@ export const SITE = {
   bookingUrl: "https://zbooking.us/cjlJ1" as string | null,
   // Re-enable only after both intake handlers save a labeled QA lead in production.
   // After any server credential change, run the checks on a fresh production deployment.
-  intakeFormsEnabled: false,
+  intakeFormsEnabled: true,
   headline: "We build the business behind the brand.",
   supporting:
     "We help entrepreneurs and established businesses clarify their direction, strengthen their digital presence, connect with customers, and build the systems that support sustainable growth.",
