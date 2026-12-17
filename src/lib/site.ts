@@ -15,7 +15,7 @@ export const SITE = {
   /** External booking page (Zoho Bookings). Set to null to hide every booking link. */
   bookingUrl: "https://zbooking.us/cjlJ1" as string | null,
   // Re-enable only after both intake handlers save a labeled QA lead in production.
-  // Netlify Functions must load the current server credential before running those checks.
+  // After any server credential change, run the checks on a fresh production deployment.
   intakeFormsEnabled: false,
   headline: "We build the business behind the brand.",
   supporting:
