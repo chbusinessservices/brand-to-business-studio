@@ -71,7 +71,22 @@ export const submitInquiry = createServerFn({ method: "POST" })
     ]);
 
     if (ipCount.error || emailCount.error) {
-      console.error("[inquiry] rate-limit lookup failed", ipCount.error ?? emailCount.error);
+      const url = process.env.SUPABASE_URL ?? "";
+      const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+      const format = key.startsWith("sb_secret_")
+        ? "secret"
+        : key.startsWith("sb_publishable_")
+          ? "publishable"
+          : /^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(key)
+            ? "legacy-jwt"
+            : "unrecognized";
+      console.error("[inquiry] rate-limit lookup failed", {
+        error: ipCount.error ?? emailCount.error,
+        status: ipCount.error ? ipCount.status : emailCount.status,
+        project: /^https:\/\/([a-z]{20})\.supabase\.co\/?$/.exec(url)?.[1] ?? "unrecognized",
+        credentialFormat: format,
+        credentialWhitespace: /\s/.test(key),
+      });
       return {
         ok: false,
         code: "server_error",
