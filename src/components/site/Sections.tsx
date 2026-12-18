@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/accordion";
 import { Monogram } from "./Logo";
 import { InquiryForm } from "./InquiryForm";
+import { CH_ORGANIZATION, OrganizationSchema } from "./OrganizationSchema";
 import {
   ABOUT,
   DIRECT_CONTACT,
@@ -331,6 +332,7 @@ export function HowItWorks() {
 export function About({ heading: Heading = "h2" }: { heading?: "h1" | "h2" }) {
   return (
     <section id="about" aria-labelledby="about-title" className="border-b">
+      <OrganizationSchema />
       <div className={cn(wrap, "grid gap-12 py-20 md:grid-cols-12 md:py-28")}>
         <div className="md:col-span-4">
           <SectionLabel index="05">About</SectionLabel>
@@ -380,7 +382,11 @@ export function About({ heading: Heading = "h2" }: { heading?: "h1" | "h2" }) {
             <Monogram variant="onLight" size={44} />
             <div>
               <p className="font-medium">{SITE.founder}</p>
-              <p className="text-sm text-muted-foreground">Founder, {SITE.name}</p>
+              <p className="text-sm text-muted-foreground">Founder, {SITE.name} LLC · Established {SITE.established}</p>
+              <p className="mt-2 flex flex-wrap gap-3 text-sm">
+                <a className="underline underline-offset-4" href={CH_ORGANIZATION.sameAs[0]}>LinkedIn</a>
+                <a className="underline underline-offset-4" href={CH_ORGANIZATION.sameAs[1]}>Instagram</a>
+              </p>
             </div>
           </div>
         </div>
