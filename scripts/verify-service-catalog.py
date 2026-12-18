@@ -53,3 +53,14 @@ for url in urls:
   if link.startswith('/service-catalog/'): assert (root/link.lstrip('/')/'index.html').is_file(),link
  assert 'netlify.app' not in p.read_text()
 print('PASS: 31 IDs, prices, billing models, 36 pages/canonicals, links, JSON-LD, sitemap, llms.txt, 4 policy terms and no staging links.')
+# Owner-approved baseline scope details must be present in every hosted representation.
+from html import escape
+for row in rows:
+ a=row.get('approvedPackage',{})
+ assert a.get('name') and a.get('acceptance') and a.get('exclusions') and a.get('status')
+ assert row['kind']=='plan' or a.get('deliverables')
+ html=(root/urlsplit(row['url']).path.lstrip('/')/'index.html').read_text()
+ for k in ['name','acceptance','exclusions']+(['deliverables'] if row['kind']!='plan' else []):
+  assert a[k] in llms and escape(a[k],quote=False).replace('"','&quot;').replace("'",'&#39;') in html,(row['id'],k)
+ assert next(o for o in offers if o['itemOffered']['identifier']==row['id'])['itemOffered']['alternateName']==a['name']
+print('PASS: 31 approved baseline scopes, detail pages, llms.txt and schema alternate names.')
