@@ -1,0 +1,515 @@
+{
+  "organization": "CH Business Services",
+  "catalogType": "professional services",
+  "currency": "USD",
+  "pricingNote": "Starting prices are not binding quotes. Custom scopes agreed after discovery.",
+  "services": [
+    {
+      "id": "CH-B01",
+      "division": "BUILD",
+      "kind": "service",
+      "name": "Business Foundation Assessment",
+      "description": "Clarify the business model, audience, offer, priorities, and immediate foundation gaps.",
+      "url": "https://chbusinessservices.pro/service-catalog/build/business-foundation-assessment/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 250,
+        "period": null,
+        "display": "Starting at $250"
+      }
+    },
+    {
+      "id": "CH-B02",
+      "division": "BUILD",
+      "kind": "service",
+      "name": "Brand Strategy",
+      "description": "Positioning, audience, value proposition, messaging, and brand direction.",
+      "url": "https://chbusinessservices.pro/service-catalog/build/brand-strategy/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 500,
+        "period": null,
+        "display": "Starting at $500"
+      }
+    },
+    {
+      "id": "CH-B03",
+      "division": "BUILD",
+      "kind": "service",
+      "name": "Brand Identity Development",
+      "description": "A coherent visual identity direction and agreed core brand assets.",
+      "url": "https://chbusinessservices.pro/service-catalog/build/brand-identity-development/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 750,
+        "period": null,
+        "display": "Starting at $750"
+      }
+    },
+    {
+      "id": "CH-B04",
+      "division": "BUILD",
+      "kind": "service",
+      "name": "Company Profile & Presentation",
+      "description": "A professional company profile or presentation for customers and partners.",
+      "url": "https://chbusinessservices.pro/service-catalog/build/company-profile-and-presentation/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 350,
+        "period": null,
+        "display": "Starting at $350"
+      }
+    },
+    {
+      "id": "CH-B05",
+      "division": "BUILD",
+      "kind": "service",
+      "name": "Website Design & Development",
+      "description": "A purpose-built website with clear messaging, responsive layouts, and an inquiry path.",
+      "url": "https://chbusinessservices.pro/service-catalog/build/website-design-and-development/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 1500,
+        "period": null,
+        "display": "Starting at $1,500"
+      }
+    },
+    {
+      "id": "CH-B06",
+      "division": "BUILD",
+      "kind": "service",
+      "name": "Business Documentation",
+      "description": "Organized business documents, templates, and operating materials.",
+      "url": "https://chbusinessservices.pro/service-catalog/build/business-documentation/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 350,
+        "period": null,
+        "display": "Starting at $350"
+      }
+    },
+    {
+      "id": "CH-B07",
+      "division": "BUILD",
+      "kind": "service",
+      "name": "E-commerce Development",
+      "description": "An online storefront scoped to the catalog, customer journey, and required integrations.",
+      "url": "https://chbusinessservices.pro/service-catalog/build/e-commerce-development/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 2000,
+        "period": null,
+        "display": "Starting at $2,000"
+      }
+    },
+    {
+      "id": "CH-B08",
+      "division": "BUILD",
+      "kind": "package",
+      "name": "Business Foundation Package",
+      "description": "Scope and deliverables are agreed in writing after discovery.",
+      "url": "https://chbusinessservices.pro/service-catalog/build/business-foundation-package/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 650,
+        "period": null,
+        "display": "Starting at $650"
+      },
+      "scopeStatus": "custom scope confirmed in proposal"
+    },
+    {
+      "id": "CH-B09",
+      "division": "BUILD",
+      "kind": "package",
+      "name": "Professional Presence Package",
+      "description": "Scope and deliverables are agreed in writing after discovery.",
+      "url": "https://chbusinessservices.pro/service-catalog/build/professional-presence-package/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 1450,
+        "period": null,
+        "display": "Starting at $1,450"
+      },
+      "scopeStatus": "custom scope confirmed in proposal"
+    },
+    {
+      "id": "CH-B10",
+      "division": "BUILD",
+      "kind": "package",
+      "name": "Digital Launch Package",
+      "description": "Scope and deliverables are agreed in writing after discovery.",
+      "url": "https://chbusinessservices.pro/service-catalog/build/digital-launch-package/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 1850,
+        "period": null,
+        "display": "Starting at $1,850"
+      },
+      "scopeStatus": "custom scope confirmed in proposal"
+    },
+    {
+      "id": "CH-C01",
+      "division": "CONNECT",
+      "kind": "service",
+      "name": "Local SEO Setup",
+      "description": "Foundational local search setup and business profile optimization.",
+      "url": "https://chbusinessservices.pro/service-catalog/connect/local-seo-setup/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 500,
+        "period": null,
+        "display": "Starting at $500"
+      }
+    },
+    {
+      "id": "CH-C02",
+      "division": "CONNECT",
+      "kind": "service",
+      "name": "CRM Setup",
+      "description": "A practical contact and lead-management workspace with defined stages.",
+      "url": "https://chbusinessservices.pro/service-catalog/connect/crm-setup/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 750,
+        "period": null,
+        "display": "Starting at $750"
+      }
+    },
+    {
+      "id": "CH-C03",
+      "division": "CONNECT",
+      "kind": "service",
+      "name": "Lead Conversion System",
+      "description": "A structured inquiry-to-customer process with follow-up steps and ownership.",
+      "url": "https://chbusinessservices.pro/service-catalog/connect/lead-conversion-system/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 1250,
+        "period": null,
+        "display": "Starting at $1,250"
+      }
+    },
+    {
+      "id": "CH-C04",
+      "division": "CONNECT",
+      "kind": "service",
+      "name": "Email Automation",
+      "description": "Scoped email workflows for timely, consistent customer communication.",
+      "url": "https://chbusinessservices.pro/service-catalog/connect/email-automation/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 500,
+        "period": null,
+        "display": "Starting at $500"
+      }
+    },
+    {
+      "id": "CH-C05",
+      "division": "CONNECT",
+      "kind": "service",
+      "name": "AI Workflow Automation",
+      "description": "Practical automation of agreed repetitive workflows, with human review where needed.",
+      "url": "https://chbusinessservices.pro/service-catalog/connect/ai-workflow-automation/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 1000,
+        "period": null,
+        "display": "Starting at $1,000"
+      }
+    },
+    {
+      "id": "CH-C06",
+      "division": "CONNECT",
+      "kind": "service",
+      "name": "Social Media Strategy",
+      "description": "Channel priorities, content pillars, messaging, and an actionable publishing direction.",
+      "url": "https://chbusinessservices.pro/service-catalog/connect/social-media-strategy/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 500,
+        "period": null,
+        "display": "Starting at $500"
+      }
+    },
+    {
+      "id": "CH-C07",
+      "division": "CONNECT",
+      "kind": "service",
+      "name": "SEO Management",
+      "description": "Ongoing search optimization and agreed monthly activity.",
+      "url": "https://chbusinessservices.pro/service-catalog/connect/seo-management/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 500,
+        "period": "month",
+        "display": "Starting at $500/month"
+      }
+    },
+    {
+      "id": "CH-C08",
+      "division": "CONNECT",
+      "kind": "package",
+      "name": "Digital Visibility Package",
+      "description": "Scope and deliverables are agreed in writing after discovery.",
+      "url": "https://chbusinessservices.pro/service-catalog/connect/digital-visibility-package/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 850,
+        "period": null,
+        "display": "Starting at $850"
+      },
+      "scopeStatus": "custom scope confirmed in proposal"
+    },
+    {
+      "id": "CH-C09",
+      "division": "CONNECT",
+      "kind": "package",
+      "name": "Lead Management Package",
+      "description": "Scope and deliverables are agreed in writing after discovery.",
+      "url": "https://chbusinessservices.pro/service-catalog/connect/lead-management-package/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 1100,
+        "period": null,
+        "display": "Starting at $1,100"
+      },
+      "scopeStatus": "custom scope confirmed in proposal"
+    },
+    {
+      "id": "CH-C10",
+      "division": "CONNECT",
+      "kind": "package",
+      "name": "Customer Acquisition Package",
+      "description": "Scope and deliverables are agreed in writing after discovery.",
+      "url": "https://chbusinessservices.pro/service-catalog/connect/customer-acquisition-package/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 1750,
+        "period": null,
+        "display": "Starting at $1,750"
+      },
+      "scopeStatus": "custom scope confirmed in proposal"
+    },
+    {
+      "id": "CH-G01",
+      "division": "GROW",
+      "kind": "service",
+      "name": "Business Growth Roadmap",
+      "description": "A prioritized plan connecting business goals, opportunities, and execution steps.",
+      "url": "https://chbusinessservices.pro/service-catalog/grow/business-growth-roadmap/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 750,
+        "period": null,
+        "display": "Starting at $750"
+      }
+    },
+    {
+      "id": "CH-G02",
+      "division": "GROW",
+      "kind": "service",
+      "name": "Operations Audit",
+      "description": "A review of workflows, responsibilities, bottlenecks, and operational improvements.",
+      "url": "https://chbusinessservices.pro/service-catalog/grow/operations-audit/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 1000,
+        "period": null,
+        "display": "Starting at $1,000"
+      }
+    },
+    {
+      "id": "CH-G03",
+      "division": "GROW",
+      "kind": "service",
+      "name": "Standard Operating Procedures",
+      "description": "Clear, repeatable procedures for agreed recurring business activities.",
+      "url": "https://chbusinessservices.pro/service-catalog/grow/standard-operating-procedures/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 500,
+        "period": null,
+        "display": "Starting at $500"
+      }
+    },
+    {
+      "id": "CH-G04",
+      "division": "GROW",
+      "kind": "service",
+      "name": "Market Expansion Research",
+      "description": "Research into target markets, customer segments, competitors, and entry considerations.",
+      "url": "https://chbusinessservices.pro/service-catalog/grow/market-expansion-research/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 1500,
+        "period": null,
+        "display": "Starting at $1,500"
+      }
+    },
+    {
+      "id": "CH-G05",
+      "division": "GROW",
+      "kind": "service",
+      "name": "Vendor & Specialist Coordination",
+      "description": "Coordination of agreed third-party work, responsibilities, and handoffs.",
+      "url": "https://chbusinessservices.pro/service-catalog/grow/vendor-and-specialist-coordination/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 750,
+        "period": null,
+        "display": "Starting at $750"
+      }
+    },
+    {
+      "id": "CH-G06",
+      "division": "GROW",
+      "kind": "service",
+      "name": "Business Development Support",
+      "description": "Ongoing business development support under a defined monthly scope.",
+      "url": "https://chbusinessservices.pro/service-catalog/grow/business-development-support/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 1000,
+        "period": "month",
+        "display": "Starting at $1,000/month"
+      }
+    },
+    {
+      "id": "CH-G07",
+      "division": "GROW",
+      "kind": "service",
+      "name": "Growth Advisory",
+      "description": "Ongoing strategic guidance and progress reviews under an agreed scope.",
+      "url": "https://chbusinessservices.pro/service-catalog/grow/growth-advisory/",
+      "pricing": {
+        "model": "starting",
+        "currency": "USD",
+        "amount": 1000,
+        "period": "month",
+        "display": "Starting at $1,000/month"
+      }
+    },
+    {
+      "id": "CH-G08",
+      "division": "GROW",
+      "kind": "service",
+      "name": "Corporate Housing & Hospitality",
+      "description": "Specialized sourcing, partnership, and business-development engagements.",
+      "url": "https://chbusinessservices.pro/service-catalog/grow/corporate-housing-and-hospitality/",
+      "pricing": {
+        "model": "custom",
+        "currency": "USD",
+        "amount": null,
+        "period": null,
+        "display": "Custom proposal"
+      }
+    },
+    {
+      "id": "CH-M01",
+      "division": "MONTHLY",
+      "kind": "plan",
+      "name": "CH Essential",
+      "description": "Up to 4 hours of support/implementation, plus one 30-minute meeting",
+      "url": "https://chbusinessservices.pro/service-catalog/monthly/ch-essential/",
+      "pricing": {
+        "model": "fixed",
+        "currency": "USD",
+        "amount": 499,
+        "period": "month",
+        "display": "$499/month"
+      },
+      "capacity": "Up to 4 hours of support/implementation, plus one 30-minute meeting",
+      "includes": [
+        "One 30-minute monthly strategy meeting",
+        "One agreed website or digital-presence update (up to 2 hours)",
+        "Monthly business-presence review",
+        "Up to 2 additional hours of agreed support",
+        "Monthly activity summary"
+      ],
+      "exclusionsStatus": "Confirm applicable exclusions in written agreement."
+    },
+    {
+      "id": "CH-M02",
+      "division": "MONTHLY",
+      "kind": "plan",
+      "name": "CH Growth",
+      "description": "Up to 8 hours of support/implementation, plus two 45-minute meetings",
+      "url": "https://chbusinessservices.pro/service-catalog/monthly/ch-growth/",
+      "pricing": {
+        "model": "fixed",
+        "currency": "USD",
+        "amount": 999,
+        "period": "month",
+        "display": "$999/month"
+      },
+      "capacity": "Up to 8 hours of support/implementation, plus two 45-minute meetings",
+      "includes": [
+        "Two 45-minute strategy meetings",
+        "One monthly acquisition or operations initiative",
+        "CRM and lead-pipeline review",
+        "Up to two website or content updates",
+        "Monthly performance report",
+        "Priority email support"
+      ],
+      "exclusionsStatus": "Confirm applicable exclusions in written agreement."
+    },
+    {
+      "id": "CH-M03",
+      "division": "MONTHLY",
+      "kind": "plan",
+      "name": "CH Business Partner",
+      "description": "Up to 16 hours of support/implementation, plus two 60-minute meetings",
+      "url": "https://chbusinessservices.pro/service-catalog/monthly/ch-business-partner/",
+      "pricing": {
+        "model": "fixed",
+        "currency": "USD",
+        "amount": 1999,
+        "period": "month",
+        "display": "$1,999/month"
+      },
+      "capacity": "Up to 16 hours of support/implementation, plus two 60-minute meetings",
+      "includes": [
+        "Two 60-minute strategic meetings",
+        "Monthly business-development plan",
+        "One agreed implementation or improvement initiative",
+        "CRM and workflow oversight",
+        "Partnership and growth research",
+        "Monthly management report",
+        "Priority communication and project coordination"
+      ],
+      "exclusionsStatus": "Confirm applicable exclusions in written agreement."
+    }
+  ],
+  "paymentPolicy": [
+    "Projects under $1,000: 100% due before work begins.",
+    "Projects from $1,000 to $3,000: 60% upfront and 40% before final handover.",
+    "Projects above $3,000: 50% upfront, 30% at the agreed milestone, and 20% at completion.",
+    "Monthly plans are paid in advance."
+  ]
+}
