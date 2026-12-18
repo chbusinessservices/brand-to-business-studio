@@ -4,3 +4,8 @@ Disallow: /dashboard
 Disallow: /admin
 Disallow: /auth
 Disallow: /reset-password
+Disallow: /workspace
+Disallow: /portal
+Disallow: /invite
+Disallow: /api/
+Sitemap: https://chbusinessservices.pro/sitemap-services.xml

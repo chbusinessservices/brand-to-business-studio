@@ -1,0 +1,666 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://chbusinessservices.pro/#organization",
+  "name": "CH Business Services",
+  "url": "https://chbusinessservices.pro",
+  "description": "We build the business behind the brand.",
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "CH professional services",
+    "itemListElement": [
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/build/business-foundation-assessment/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/build/business-foundation-assessment/#service",
+          "identifier": "CH-B01",
+          "name": "Business Foundation Assessment",
+          "description": "Clarify the business model, audience, offer, priorities, and immediate foundation gaps.",
+          "serviceType": "BUILD",
+          "url": "https://chbusinessservices.pro/service-catalog/build/business-foundation-assessment/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 250
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/build/brand-strategy/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/build/brand-strategy/#service",
+          "identifier": "CH-B02",
+          "name": "Brand Strategy",
+          "description": "Positioning, audience, value proposition, messaging, and brand direction.",
+          "serviceType": "BUILD",
+          "url": "https://chbusinessservices.pro/service-catalog/build/brand-strategy/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 500
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/build/brand-identity-development/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/build/brand-identity-development/#service",
+          "identifier": "CH-B03",
+          "name": "Brand Identity Development",
+          "description": "A coherent visual identity direction and agreed core brand assets.",
+          "serviceType": "BUILD",
+          "url": "https://chbusinessservices.pro/service-catalog/build/brand-identity-development/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 750
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/build/company-profile-and-presentation/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/build/company-profile-and-presentation/#service",
+          "identifier": "CH-B04",
+          "name": "Company Profile & Presentation",
+          "description": "A professional company profile or presentation for customers and partners.",
+          "serviceType": "BUILD",
+          "url": "https://chbusinessservices.pro/service-catalog/build/company-profile-and-presentation/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 350
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/build/website-design-and-development/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/build/website-design-and-development/#service",
+          "identifier": "CH-B05",
+          "name": "Website Design & Development",
+          "description": "A purpose-built website with clear messaging, responsive layouts, and an inquiry path.",
+          "serviceType": "BUILD",
+          "url": "https://chbusinessservices.pro/service-catalog/build/website-design-and-development/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 1500
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/build/business-documentation/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/build/business-documentation/#service",
+          "identifier": "CH-B06",
+          "name": "Business Documentation",
+          "description": "Organized business documents, templates, and operating materials.",
+          "serviceType": "BUILD",
+          "url": "https://chbusinessservices.pro/service-catalog/build/business-documentation/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 350
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/build/e-commerce-development/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/build/e-commerce-development/#service",
+          "identifier": "CH-B07",
+          "name": "E-commerce Development",
+          "description": "An online storefront scoped to the catalog, customer journey, and required integrations.",
+          "serviceType": "BUILD",
+          "url": "https://chbusinessservices.pro/service-catalog/build/e-commerce-development/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 2000
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/build/business-foundation-package/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/build/business-foundation-package/#service",
+          "identifier": "CH-B08",
+          "name": "Business Foundation Package",
+          "description": "Scope and deliverables are agreed in writing after discovery.",
+          "serviceType": "BUILD",
+          "url": "https://chbusinessservices.pro/service-catalog/build/business-foundation-package/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 650
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/build/professional-presence-package/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/build/professional-presence-package/#service",
+          "identifier": "CH-B09",
+          "name": "Professional Presence Package",
+          "description": "Scope and deliverables are agreed in writing after discovery.",
+          "serviceType": "BUILD",
+          "url": "https://chbusinessservices.pro/service-catalog/build/professional-presence-package/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 1450
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/build/digital-launch-package/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/build/digital-launch-package/#service",
+          "identifier": "CH-B10",
+          "name": "Digital Launch Package",
+          "description": "Scope and deliverables are agreed in writing after discovery.",
+          "serviceType": "BUILD",
+          "url": "https://chbusinessservices.pro/service-catalog/build/digital-launch-package/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 1850
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/connect/local-seo-setup/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/connect/local-seo-setup/#service",
+          "identifier": "CH-C01",
+          "name": "Local SEO Setup",
+          "description": "Foundational local search setup and business profile optimization.",
+          "serviceType": "CONNECT",
+          "url": "https://chbusinessservices.pro/service-catalog/connect/local-seo-setup/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 500
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/connect/crm-setup/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/connect/crm-setup/#service",
+          "identifier": "CH-C02",
+          "name": "CRM Setup",
+          "description": "A practical contact and lead-management workspace with defined stages.",
+          "serviceType": "CONNECT",
+          "url": "https://chbusinessservices.pro/service-catalog/connect/crm-setup/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 750
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/connect/lead-conversion-system/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/connect/lead-conversion-system/#service",
+          "identifier": "CH-C03",
+          "name": "Lead Conversion System",
+          "description": "A structured inquiry-to-customer process with follow-up steps and ownership.",
+          "serviceType": "CONNECT",
+          "url": "https://chbusinessservices.pro/service-catalog/connect/lead-conversion-system/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 1250
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/connect/email-automation/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/connect/email-automation/#service",
+          "identifier": "CH-C04",
+          "name": "Email Automation",
+          "description": "Scoped email workflows for timely, consistent customer communication.",
+          "serviceType": "CONNECT",
+          "url": "https://chbusinessservices.pro/service-catalog/connect/email-automation/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 500
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/connect/ai-workflow-automation/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/connect/ai-workflow-automation/#service",
+          "identifier": "CH-C05",
+          "name": "AI Workflow Automation",
+          "description": "Practical automation of agreed repetitive workflows, with human review where needed.",
+          "serviceType": "CONNECT",
+          "url": "https://chbusinessservices.pro/service-catalog/connect/ai-workflow-automation/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 1000
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/connect/social-media-strategy/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/connect/social-media-strategy/#service",
+          "identifier": "CH-C06",
+          "name": "Social Media Strategy",
+          "description": "Channel priorities, content pillars, messaging, and an actionable publishing direction.",
+          "serviceType": "CONNECT",
+          "url": "https://chbusinessservices.pro/service-catalog/connect/social-media-strategy/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 500
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/connect/seo-management/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/connect/seo-management/#service",
+          "identifier": "CH-C07",
+          "name": "SEO Management",
+          "description": "Ongoing search optimization and agreed monthly activity.",
+          "serviceType": "CONNECT",
+          "url": "https://chbusinessservices.pro/service-catalog/connect/seo-management/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 500,
+          "unitText": "month"
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/connect/digital-visibility-package/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/connect/digital-visibility-package/#service",
+          "identifier": "CH-C08",
+          "name": "Digital Visibility Package",
+          "description": "Scope and deliverables are agreed in writing after discovery.",
+          "serviceType": "CONNECT",
+          "url": "https://chbusinessservices.pro/service-catalog/connect/digital-visibility-package/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 850
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/connect/lead-management-package/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/connect/lead-management-package/#service",
+          "identifier": "CH-C09",
+          "name": "Lead Management Package",
+          "description": "Scope and deliverables are agreed in writing after discovery.",
+          "serviceType": "CONNECT",
+          "url": "https://chbusinessservices.pro/service-catalog/connect/lead-management-package/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 1100
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/connect/customer-acquisition-package/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/connect/customer-acquisition-package/#service",
+          "identifier": "CH-C10",
+          "name": "Customer Acquisition Package",
+          "description": "Scope and deliverables are agreed in writing after discovery.",
+          "serviceType": "CONNECT",
+          "url": "https://chbusinessservices.pro/service-catalog/connect/customer-acquisition-package/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 1750
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/grow/business-growth-roadmap/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/grow/business-growth-roadmap/#service",
+          "identifier": "CH-G01",
+          "name": "Business Growth Roadmap",
+          "description": "A prioritized plan connecting business goals, opportunities, and execution steps.",
+          "serviceType": "GROW",
+          "url": "https://chbusinessservices.pro/service-catalog/grow/business-growth-roadmap/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 750
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/grow/operations-audit/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/grow/operations-audit/#service",
+          "identifier": "CH-G02",
+          "name": "Operations Audit",
+          "description": "A review of workflows, responsibilities, bottlenecks, and operational improvements.",
+          "serviceType": "GROW",
+          "url": "https://chbusinessservices.pro/service-catalog/grow/operations-audit/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 1000
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/grow/standard-operating-procedures/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/grow/standard-operating-procedures/#service",
+          "identifier": "CH-G03",
+          "name": "Standard Operating Procedures",
+          "description": "Clear, repeatable procedures for agreed recurring business activities.",
+          "serviceType": "GROW",
+          "url": "https://chbusinessservices.pro/service-catalog/grow/standard-operating-procedures/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 500
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/grow/market-expansion-research/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/grow/market-expansion-research/#service",
+          "identifier": "CH-G04",
+          "name": "Market Expansion Research",
+          "description": "Research into target markets, customer segments, competitors, and entry considerations.",
+          "serviceType": "GROW",
+          "url": "https://chbusinessservices.pro/service-catalog/grow/market-expansion-research/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 1500
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/grow/vendor-and-specialist-coordination/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/grow/vendor-and-specialist-coordination/#service",
+          "identifier": "CH-G05",
+          "name": "Vendor & Specialist Coordination",
+          "description": "Coordination of agreed third-party work, responsibilities, and handoffs.",
+          "serviceType": "GROW",
+          "url": "https://chbusinessservices.pro/service-catalog/grow/vendor-and-specialist-coordination/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 750
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/grow/business-development-support/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/grow/business-development-support/#service",
+          "identifier": "CH-G06",
+          "name": "Business Development Support",
+          "description": "Ongoing business development support under a defined monthly scope.",
+          "serviceType": "GROW",
+          "url": "https://chbusinessservices.pro/service-catalog/grow/business-development-support/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 1000,
+          "unitText": "month"
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/grow/growth-advisory/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/grow/growth-advisory/#service",
+          "identifier": "CH-G07",
+          "name": "Growth Advisory",
+          "description": "Ongoing strategic guidance and progress reviews under an agreed scope.",
+          "serviceType": "GROW",
+          "url": "https://chbusinessservices.pro/service-catalog/grow/growth-advisory/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "minPrice": 1000,
+          "unitText": "month"
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/grow/corporate-housing-and-hospitality/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/grow/corporate-housing-and-hospitality/#service",
+          "identifier": "CH-G08",
+          "name": "Corporate Housing & Hospitality",
+          "description": "Specialized sourcing, partnership, and business-development engagements.",
+          "serviceType": "GROW",
+          "url": "https://chbusinessservices.pro/service-catalog/grow/corporate-housing-and-hospitality/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/monthly/ch-essential/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/monthly/ch-essential/#service",
+          "identifier": "CH-M01",
+          "name": "CH Essential",
+          "description": "Up to 4 hours of support/implementation, plus one 30-minute meeting",
+          "serviceType": "MONTHLY",
+          "url": "https://chbusinessservices.pro/service-catalog/monthly/ch-essential/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "price": 499,
+          "unitText": "month"
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/monthly/ch-growth/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/monthly/ch-growth/#service",
+          "identifier": "CH-M02",
+          "name": "CH Growth",
+          "description": "Up to 8 hours of support/implementation, plus two 45-minute meetings",
+          "serviceType": "MONTHLY",
+          "url": "https://chbusinessservices.pro/service-catalog/monthly/ch-growth/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "price": 999,
+          "unitText": "month"
+        }
+      },
+      {
+        "@type": "Offer",
+        "url": "https://chbusinessservices.pro/service-catalog/monthly/ch-business-partner/",
+        "itemOffered": {
+          "@type": "Service",
+          "@id": "https://chbusinessservices.pro/service-catalog/monthly/ch-business-partner/#service",
+          "identifier": "CH-M03",
+          "name": "CH Business Partner",
+          "description": "Up to 16 hours of support/implementation, plus two 60-minute meetings",
+          "serviceType": "MONTHLY",
+          "url": "https://chbusinessservices.pro/service-catalog/monthly/ch-business-partner/",
+          "provider": {
+            "@id": "https://chbusinessservices.pro/#organization"
+          }
+        },
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "priceCurrency": "USD",
+          "price": 1999,
+          "unitText": "month"
+        }
+      }
+    ]
+  }
+}

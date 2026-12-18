@@ -51,6 +51,7 @@ function ServicesIndexPage() {
             Starting prices are shown in USD. Final pricing depends on scope, complexity, timelines,
             and agreed responsibilities.
           </p>
+          <p className="mt-5 text-sm"><a href="/service-catalog/" className="underline underline-offset-4">Browse individual service details <span aria-hidden="true">→</span></a></p>
         </header>
 
         <div className="mt-14 space-y-16">
@@ -177,3 +178,4 @@ function ServicesIndexPage() {
     </>
   );
 }
+
