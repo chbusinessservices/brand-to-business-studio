@@ -1,0 +1,185 @@
+{
+  "CH-B01": {
+    "name": "Business Foundation Assessment Report",
+    "deliverables": "One 60-minute discovery session; review 10 foundation areas; deliver a scored gap report and a 30-day prioritized action plan.",
+    "acceptance": "Report + action plan; one clarification round.",
+    "exclusions": "Implementation, market research and ongoing advisory."
+  },
+  "CH-B02": {
+    "name": "Brand Strategy Blueprint",
+    "deliverables": "One discovery workshop; one primary audience profile; positioning statement; value proposition; three messaging pillars; one-page brand direction.",
+    "acceptance": "Strategy document; one consolidated revision.",
+    "exclusions": "Logo design, copywriting for full website, research surveys."
+  },
+  "CH-B03": {
+    "name": "Brand Identity Starter System",
+    "deliverables": "One visual direction; one primary logo concept plus agreed variants; palette and typography; core usage sheet; final agreed digital files.",
+    "acceptance": "Approved assets and usage sheet; up to two consolidated revisions.",
+    "exclusions": "Naming, trademark clearance, photography, printing."
+  },
+  "CH-B04": {
+    "name": "Company Profile & Presentation Kit",
+    "deliverables": "One company profile or presentation of up to 8 pages/slides; narrative outline; design; print-ready PDF and editable source if agreed.",
+    "acceptance": "Approved 8-page PDF/deck; one consolidated revision.",
+    "exclusions": "Translation, printing, photography, extended copy development."
+  },
+  "CH-B05": {
+    "name": "Website Launch Package",
+    "deliverables": "One responsive brochure site up to 5 standard pages; basic navigation, inquiry form, page titles, accessibility checks and handover.",
+    "acceptance": "Functional agreed pages and inquiry-path test; one revision round.",
+    "exclusions": "Hosting, domain, premium tools, e-commerce, custom integrations, ongoing maintenance."
+  },
+  "CH-B06": {
+    "name": "Business Documentation Starter Kit",
+    "deliverables": "Inventory one business workstream; up to 4 agreed documents or templates; organized digital folder and simple usage guide.",
+    "acceptance": "Four editable templates or documents and index; one review round.",
+    "exclusions": "Legal drafting, accounting advice, certification, ongoing administration."
+  },
+  "CH-B07": {
+    "name": "E-commerce Store Launch",
+    "deliverables": "Configure one storefront platform; up to 10 products with supplied assets; core navigation and checkout path; one sandbox test; handover.",
+    "acceptance": "Agreed storefront and sandbox checkout test; one revision round.",
+    "exclusions": "Inventory, subscriptions, tax setup, shipping, payment provider fees, live activation."
+  },
+  "CH-B08": {
+    "name": "Business Foundation Bundle",
+    "deliverables": "One strategy session; foundational gap assessment; one-page audience/offer statement; 30-day priorities; two agreed business templates.",
+    "acceptance": "Action plan and two templates; one revision.",
+    "exclusions": "Full brand identity, custom technology and ongoing support."
+  },
+  "CH-B09": {
+    "name": "Professional Presence Bundle",
+    "deliverables": "One brand direction workshop; concise messaging guide; company profile up to 5 pages; business-presence improvement checklist.",
+    "acceptance": "Approved messaging and profile; one consolidated revision.",
+    "exclusions": "Full logo system, full website, marketing campaign or printing."
+  },
+  "CH-B10": {
+    "name": "Digital Launch Bundle",
+    "deliverables": "One brand/message review; up to 3 responsive website pages; one inquiry form; basic search metadata; launch checklist.",
+    "acceptance": "Agreed site pages and inquiry path tested; one revision.",
+    "exclusions": "Hosting, domain, ecommerce, paid ads, advanced integrations."
+  },
+  "CH-C01": {
+    "name": "Local SEO Setup",
+    "deliverables": "Review one location and its public business information; one business-profile update plan or approved optimization; local keyword shortlist; basic measurement checklist.",
+    "acceptance": "One profile checklist and baseline; one handover.",
+    "exclusions": "Paid ads, ranking guarantees, duplicate-location cleanup, ongoing SEO."
+  },
+  "CH-C02": {
+    "name": "CRM Setup Package",
+    "deliverables": "One agreed CRM workspace; up to 5 pipeline stages; agreed required fields; import template; one test lead; one 30-minute walkthrough.",
+    "acceptance": "Working test pipeline and handover guide.",
+    "exclusions": "CRM subscription, live data migration, ongoing admin, custom integrations."
+  },
+  "CH-C03": {
+    "name": "Lead Conversion System",
+    "deliverables": "Map one inquiry-to-sale workflow; up to 5 pipeline stages; 3 follow-up message templates; ownership checklist and key conversion metrics.",
+    "acceptance": "Process map and editable templates; one review round.",
+    "exclusions": "Paid acquisition, CRM license, ongoing outreach, guarantees."
+  },
+  "CH-C04": {
+    "name": "Email Automation Setup",
+    "deliverables": "Map one consent-based email workflow; up to 3 automated messages; one test audience and end-to-end test; handover notes.",
+    "acceptance": "Tested scoped workflow with reviewed copy.",
+    "exclusions": "Email-platform fees, new subscriber lists, mass sending or unsolicited contact."
+  },
+  "CH-C05": {
+    "name": "AI Workflow Automation Package",
+    "deliverables": "Select one repeatable workflow; one agreed automation prototype; human review points; 3 synthetic test cases and handover.",
+    "acceptance": "Documented workflow with three passing synthetic tests, subject to agreed criteria.",
+    "exclusions": "AI/API fees, confidential data ingestion, autonomous external actions, ongoing support."
+  },
+  "CH-C06": {
+    "name": "Social Media Strategy Kit",
+    "deliverables": "Up to 2 priority channels; 3 content pillars; 4-week calendar; 8 sample content prompts; basic measurement plan.",
+    "acceptance": "Editable calendar and messaging direction; one revision.",
+    "exclusions": "Content production, posting, moderation, ad spend."
+  },
+  "CH-C07": {
+    "name": "SEO Management Plan",
+    "deliverables": "Monthly review of one website; prioritize and implement agreed improvements within a defined monthly activity scope; monthly performance summary.",
+    "acceptance": "Monthly activity summary and agreed work log.",
+    "exclusions": "Ranking/traffic guarantees, paid placement, unlimited development and backlink purchasing."
+  },
+  "CH-C08": {
+    "name": "Digital Visibility Bundle",
+    "deliverables": "One digital presence review; one local profile optimization plan; 3 content priorities; 30-day visibility plan.",
+    "acceptance": "Baseline, prioritized checklist and plan.",
+    "exclusions": "Paid ads, ongoing SEO or content production."
+  },
+  "CH-C09": {
+    "name": "Lead Management Bundle",
+    "deliverables": "One CRM setup with up to 5 stages; basic inquiry capture mapping; two follow-up templates; team handover.",
+    "acceptance": "Test pipeline and templates; one revision.",
+    "exclusions": "Paid software, extensive migration and custom integration."
+  },
+  "CH-C10": {
+    "name": "Customer Acquisition Bundle",
+    "deliverables": "One customer journey map; 2 channel hypotheses; one CRM/follow-up flow; 3 approved message templates; 30-day test plan.",
+    "acceptance": "Acquisition plan, testable flow and templates.",
+    "exclusions": "Ad spend, live outreach, guaranteed leads, ongoing management."
+  },
+  "CH-G01": {
+    "name": "Business Growth Roadmap",
+    "deliverables": "One discovery session; review 3 opportunity areas; 90-day plan with up to 5 initiatives, owners and measures.",
+    "acceptance": "Prioritized roadmap and one review.",
+    "exclusions": "Implementation, financing advice or guaranteed performance."
+  },
+  "CH-G02": {
+    "name": "Operations Audit Report",
+    "deliverables": "Review up to 3 agreed workflows; map responsibilities and bottlenecks; identify up to 5 improvement priorities; review results.",
+    "acceptance": "Process maps and audit report; one revision.",
+    "exclusions": "Implementation, compliance certification and third-party audits."
+  },
+  "CH-G03": {
+    "name": "Standard Operating Procedures Kit",
+    "deliverables": "Document up to 3 recurring procedures; steps, role, inputs, output, checkpoints and editable template.",
+    "acceptance": "Three reviewed SOPs and handover checklist.",
+    "exclusions": "Legal, safety or regulatory certification, training delivery, ongoing updates."
+  },
+  "CH-G04": {
+    "name": "Market Expansion Research Brief",
+    "deliverables": "One target market; desk research into up to 5 competitors; customer segment overview; entry assumptions, risks and next steps.",
+    "acceptance": "Research brief with source list and review.",
+    "exclusions": "Primary field surveys, paid datasets, market-entry implementation or legal advice."
+  },
+  "CH-G05": {
+    "name": "Vendor & Specialist Coordination Package",
+    "deliverables": "One defined workstream; up to 3 approved vendors; responsibility and handoff tracker; kickoff and one status review.",
+    "acceptance": "Updated tracker and status summary.",
+    "exclusions": "Vendor payments, authority to sign, procurement commitments or indefinite coordination."
+  },
+  "CH-G06": {
+    "name": "Business Development Support Plan",
+    "deliverables": "Monthly agreed opportunity priorities; defined support workstream; opportunity log; monthly status summary and review.",
+    "acceptance": "Agreed monthly work log and opportunity tracker.",
+    "exclusions": "Guarantees of revenue, unapproved outreach, commissions or payment authority."
+  },
+  "CH-G07": {
+    "name": "Growth Advisory Plan",
+    "deliverables": "Monthly strategic review; one agreed growth theme; prioritized recommendations and follow-up action register.",
+    "acceptance": "Monthly review notes and action register.",
+    "exclusions": "Implementation hours, unlimited access, financial/legal/tax advice."
+  },
+  "CH-G08": {
+    "name": "Corporate Housing & Hospitality Engagement",
+    "deliverables": "Define target geography and engagement type; agree sourcing/partnership scope, deliverables, permissions and proposal milestones.",
+    "acceptance": "Written project-specific acceptance criteria before work starts.",
+    "exclusions": "No price or fixed scope assumed; lodging/real estate booking, representation and third-party commitments require appropriate authority."
+  },
+  "CH-M01": {
+    "name": "CH Essential",
+    "acceptance": "Monthly activity or management report and agreed work, subject to available plan capacity.",
+    "exclusions": "Confirm in the written agreement; historical exclusions were not provided. No additional benefit or hours implied."
+  },
+  "CH-M02": {
+    "name": "CH Growth",
+    "acceptance": "Monthly activity or management report and agreed work, subject to available plan capacity.",
+    "exclusions": "Confirm in the written agreement; historical exclusions were not provided. No additional benefit or hours implied."
+  },
+  "CH-M03": {
+    "name": "CH Business Partner",
+    "acceptance": "Monthly activity or management report and agreed work, subject to available plan capacity.",
+    "exclusions": "Confirm in the written agreement; historical exclusions were not provided. No additional benefit or hours implied."
+  }
+}
