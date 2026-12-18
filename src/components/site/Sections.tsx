@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/accordion";
 import { Monogram } from "./Logo";
 import { InquiryForm } from "./InquiryForm";
-import { CH_ORGANIZATION, OrganizationSchema } from "./OrganizationSchema";
+import { CH_ORGANIZATION, CH_GOOGLE_PROFILE_URL, CH_GOOGLE_REVIEW_URL, OrganizationSchema } from "./OrganizationSchema";
 import {
   ABOUT,
   DIRECT_CONTACT,
@@ -388,6 +388,12 @@ export function About({ heading: Heading = "h2" }: { heading?: "h1" | "h2" }) {
                 <a className="underline underline-offset-4" href={CH_ORGANIZATION.sameAs[1]}>Instagram</a>
               </p>
             </div>
+          </div>
+          <div className="mt-6 border-t pt-5">
+            <p className="flex flex-wrap gap-4 text-sm">
+              <a className="underline underline-offset-4" href={CH_GOOGLE_PROFILE_URL} target="_blank" rel="noopener noreferrer">CH on Google Maps</a>
+              <a className="underline underline-offset-4" href={CH_GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">Leave an honest Google review</a>
+            </p>
           </div>
         </div>
       </div>
