@@ -1,4 +1,7 @@
 // Public company identity approved by the owner and validated with Google Rich Results Test.
+export const CH_GOOGLE_PROFILE_URL = "https://www.google.com/maps/place/Ch+business+services/data=!4m2!3m1!1s0x0:0x5e68e5b5a4ca16bd";
+export const CH_GOOGLE_REVIEW_URL = "https://g.page/r/Cb0WyqS15WheEBM/review";
+
 export const CH_ORGANIZATION = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -8,6 +11,7 @@ export const CH_ORGANIZATION = {
   "url": "https://chbusinessservices.pro/",
   "slogan": "We build the business behind the brand.",
   "description": "We help entrepreneurs and established businesses clarify their direction, strengthen their digital presence, connect with customers, and build the systems that support sustainable growth.",
+  "telephone": "+1-929-515-5434",
   "email": "office@chbusinessservices.pro",
   "logo": "https://chbusinessservices.pro/ch-logo-dark.png",
   "founder": {
@@ -18,7 +22,8 @@ export const CH_ORGANIZATION = {
   "foundingDate": "2023",
   "sameAs": [
     "https://www.linkedin.com/company/ch-business-services-us/",
-    "https://www.instagram.com/ch_businessservices/"
+    "https://www.instagram.com/ch_businessservices/",
+    CH_GOOGLE_PROFILE_URL
   ],
   "areaServed": [
     {
