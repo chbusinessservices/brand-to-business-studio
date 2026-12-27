@@ -48,6 +48,9 @@ function InternalWorkspace() {
             </span>
           </div>
           <div className="flex items-center gap-3">
+            <a href="/command-center" className="hidden text-sm font-medium underline underline-offset-4 sm:inline">
+              AI Command Center
+            </a>
             {eligibility.dashboard && (
               <a href="/dashboard" className="hidden text-sm underline sm:inline">
                 Inquiry pipeline
