@@ -252,7 +252,7 @@ function CommandCenter() {
             </section>
           </div>
         ) : (
-          <OfficeView tasks={tasks} onStatus={updateTask} />
+          <OfficeView tasks={tasks} />
         )}
 
         <footer className="flex flex-col gap-2 border-t border-black/10 pt-5 text-[11px] text-[#85877e] sm:flex-row sm:items-center sm:justify-between">
@@ -281,7 +281,7 @@ function TaskQueue({ tasks, onStatus, onRemove }: { tasks: CommandTask[]; onStat
   </div>;
 }
 
-function OfficeView({ tasks, onStatus }: { tasks: CommandTask[]; onStatus: (id: string, status: TaskStatus) => void }) {
+function OfficeView({ tasks }: { tasks: CommandTask[] }) {
   return <section className="overflow-hidden rounded-2xl border border-[#263b32]/20 bg-[#1d2b25] p-5 text-white sm:p-8">
     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><p className="text-[10px] font-semibold uppercase tracking-[.22em] text-[#d7cba8]">Virtual headquarters / floor 01</p><h2 className="mt-2 text-2xl font-medium sm:text-3xl">The CH office</h2><p className="mt-2 max-w-xl text-sm text-white/60">A spatial command view of the six departments. This is a visual MVP; live agent runtimes will be connected in a later phase.</p></div><span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-[11px] text-white/70"><span className="h-1.5 w-1.5 rounded-full bg-[#d7cba8]" /> 6 work areas</span></div>
     <div className="relative mt-8 overflow-hidden rounded-xl border border-white/10 bg-[#24382f] p-4 sm:p-8" style={{ perspective: "1200px" }}>
