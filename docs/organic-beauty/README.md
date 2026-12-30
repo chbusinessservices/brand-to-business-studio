@@ -11,7 +11,7 @@ The existing Organic Beauty Co. organization exists in production as `2cb72137-1
 ## Recovered baseline
 Previously recorded project context describes a Shopify storefront, five visible haircare SKUs priced in a $14.99–$34.99 range, and a product business plus salon/head-spa concept for men and women. Confirm all products, prices, ingredients, claims, stock, services, location and dates with the client before external use. These are planning inputs, not verified live-store facts.
 
-## 12 deliverables
+## 13 deliverables
 1. Proposed 10% product-sales agreement — negotiation draft, unsigned.
 2. Client onboarding and access checklist.
 3. Inventory profitability model — formulas prepared; actual costs/stock missing.
@@ -24,6 +24,13 @@ Previously recorded project context describes a Shopify storefront, five visible
 10. Recurring revenue strategy.
 11. Commission reporting — proposed 10% model; no real sales imported.
 12. Commercial KPI dashboard and review cadence.
+13. US sales channel expansion strategy — DTC + wholesale priority ranking, channel economics, onboarding requirements, approval gates and 90-day roadmap. Internal strategy only; no channel application, outreach, listing, publishing or spending.
+
+## Sales channel decision
+- **DTC:** Shopify remains the owned commerce system; assess Google Merchant Center free listings, Pinterest and YouTube organic discovery first.
+- **Wholesale:** prioritize direct salon/spa/beauty retail relationships; evaluate Faire only after price floors, MOQ, fulfillment and payout economics are confirmed.
+- **Later-stage:** RangeMe free profile, eBay and Walmart only after product data, margin, compliance and operating capacity are ready.
+- **Investment:** $0 new fixed spend; platform transaction fees and all other variable costs require review and approval before activation.
 
 ## Six project milestones
 Business audit; product revenue activation; digital demand generation; marketplace readiness; salon pre-launch; performance review.
@@ -36,6 +43,7 @@ Included: strategy, operating templates, checklists, draft offers, reporting log
 - Organic Beauty Co. is absent from the active Asset 6 staging database. No client-specific persistence or portal test can be performed without an approved staging mapping.
 - Public website retrieval failed and Shopify admin access is not connected; the Shopify deliverable is an audit register, not a completed live audit.
 - Product costs, stock counts, actual SKU catalog, return history, payment fees, fulfillment costs, approved claims, salon menu/location and marketplace status were not provided.
+- Channel fee schedules and onboarding criteria can change; confirm current seller terms before any application. Actual Shopify processing, shipping, tax and SKU costs remain unknown.
 - No outreach, account connection, Shopify edit, marketplace submission, publishing, signing, production deployment or spending occurred.
 
 ## Release gates
