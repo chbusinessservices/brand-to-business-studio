@@ -9,6 +9,7 @@ import {
   ClipboardCheck,
   FileText,
   LockKeyhole,
+  Megaphone,
   Package,
   Repeat2,
   ShieldCheck,
@@ -52,6 +53,7 @@ const modules = [
   ["10", "Recurring revenue", "Strategy prepared", "Replenishment reminders first; subscriptions/memberships after validation.", Repeat2, "10-recurring-revenue-strategy.md"],
   ["11", "Commission reporting", "Template prepared", "Collected-net-sales basis, attribution, monthly close and correction controls.", ChartNoAxesCombined, "11-commission-reporting.md"],
   ["12", "Commercial KPI dashboard", "Definitions prepared", "Commerce, margin, organic demand, salon, wholesale and repeat metrics.", ChartNoAxesCombined, "12-commercial-kpi-dashboard.md"],
+  ["13", "US channel expansion strategy", "Roadmap prepared", "DTC + wholesale channel ranking, economics, onboarding checklists and 90-day plan.", Megaphone, "13-sales-channel-expansion-strategy.md"],
 ] as const;
 
 const money = (value: number) =>
@@ -119,9 +121,9 @@ function OrganicBeautyCommandCenter() {
         </section>
 
         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Metric label="Operational deliverables" value="12" note="Prepared in the working branch" />
+          <Metric label="Operational deliverables" value="13" note="Prepared in the working branch" />
           <Metric label="Proposed product commission" value="10%" note="Draft only — not signed" />
-          <Metric label="Organic pilot" value="30 days" note="Calendar prepared; not published" />
+          <Metric label="Sales model" value="DTC + B2B" note="US territory · low-cost approach" />
           <Metric label="Incremental spend" value="$0" note="No paid tools or campaigns added" />
         </section>
 
@@ -151,7 +153,7 @@ function OrganicBeautyCommandCenter() {
           <div className="mb-4 flex items-end justify-between gap-4">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-[#77786f]">Workstreams</p>
-              <h2 className="mt-1 text-2xl font-medium">12 operational deliverables</h2>
+              <h2 className="mt-1 text-2xl font-medium">13 operational deliverables</h2>
             </div>
             <span className="hidden text-xs text-[#77786f] sm:inline">Open each working document</span>
           </div>
