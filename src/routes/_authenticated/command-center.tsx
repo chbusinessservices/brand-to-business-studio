@@ -165,7 +165,7 @@ function CommandCenter() {
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" /> Internal workspace
             </span>
             <span className="hidden max-w-36 truncate text-xs text-muted-foreground md:block">{user.email}</span>
-            <a href="/dashboard" className="text-xs underline underline-offset-4">Inquiry pipeline</a>
+            <a href="/organic-beauty" className="text-xs underline underline-offset-4">Organic Beauty</a><a href="/dashboard" className="text-xs underline underline-offset-4">Inquiry pipeline</a>
           </div>
         </div>
       </header>
